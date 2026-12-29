@@ -1,5 +1,4 @@
 {
-  "color-space-for-untagged-svg-colors": "srgb",
   "fill-specializations": [
     {
       "value": {
@@ -17,28 +16,23 @@
     {
       "layers": [
         {
-          "glass": true,
           "image-name": "shape-1.svg",
           "name": "shape-1"
         },
         {
-          "glass": true,
           "image-name": "shape-2.svg",
           "name": "shape-2"
         },
         {
-          "glass": true,
           "image-name": "shape-3.svg",
           "name": "shape-3"
         },
         {
-          "glass": true,
           "image-name": "shape-4.svg",
           "name": "shape-4"
         }
       ],
       "lighting": "individual",
-      "name": "FluxMusic mark",
       "shadow": {
         "kind": "neutral",
         "opacity": 0.5
