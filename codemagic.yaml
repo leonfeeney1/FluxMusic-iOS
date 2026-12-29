@@ -1,0 +1,73 @@
+workflows:
+  lastwave-ipa:
+    name: FluxMusic unsigned IPA
+    max_build_duration: 60
+    instance_type: mac_mini_m4
+    environment:
+      xcode: latest
+    scripts:
+      - name: Install XcodeGen
+        script: |
+          curl -fsSL -o "$CM_BUILD_DIR/xcodegen.zip" "https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip"
+          echo "85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b  $CM_BUILD_DIR/xcodegen.zip" | shasum -a 256 -c
+          unzip -q "$CM_BUILD_DIR/xcodegen.zip" -d "$CM_BUILD_DIR"
+          echo "PATH=$CM_BUILD_DIR/xcodegen/bin:$PATH" >> $CM_ENV
+      - name: Embed secrets (optional)
+        script: python3 scripts/embed_secrets.py
+      - name: Generate project
+        script: |
+          rm -rf LastWave/Resources/Icons/AppIconBlack.icon LastWave/Resources/Icons/AppIconWhite.icon LastWave/Resources/Icons/AppIconGreen.icon LastWave/Resources/Icons/AppIconRed.icon LastWave/Resources/Icons/AppIconBlue.icon LastWave/Resources/Icons/AppIconPurple.icon LastWave/Resources/Icons/AppIconOrange.icon LastWave/Resources/Icons/AppIconPink.icon LastWave/Resources/Icons/AppIconTeal.icon
+          xcodegen generate
+      - name: Build unsigned device app
+        script: |
+          xcodebuild build -project LastWave.xcodeproj -scheme LastWave -configuration Release \
+            -destination "generic/platform=iOS" -derivedDataPath build/device \
+            CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO
+      - name: Add alternate icon PNG fallbacks
+        script: |
+          pip3 install --quiet pillow
+          python3 - <<'PYEOF'
+          import plistlib, os
+          from PIL import Image
+          app='build/device/Build/Products/Release-iphoneos/LastWave.app'
+          logo=Image.open('LastWave/Resources/Assets.xcassets/AppIcon.appiconset/icon-1024.png').convert('RGB')
+          # Hue shifts (0-255) recolour the emerald-amber liquid F per alternate.
+          icons={'AppIconBlack':None,'AppIconWhite':'invert','AppIconGreen':-18,'AppIconRed':105,'AppIconBlue':62,'AppIconPurple':88,'AppIconOrange':-42,'AppIconPink':128,'AppIconTeal':18}
+          for name,shift in icons.items():
+              if shift is None: art=logo
+              elif shift=='invert': art=Image.eval(logo, lambda v: 255-v)
+              else:
+                  h,sat,val=logo.convert('HSV').split()
+                  h=h.point(lambda v,sh=shift: (v+sh)%256)
+                  art=Image.merge('HSV',(h,sat,val)).convert('RGB')
+              for size,suffix in [(120,'60x60@2x'),(180,'60x60@3x'),(152,'76x76@2x~ipad'),(167,'83.5x83.5@2x~ipad')]:
+                  art.resize((size,size),Image.LANCZOS).save(os.path.join(app,f'{name}{suffix}.png'))
+          p=os.path.join(app,'Info.plist'); d=plistlib.load(open(p,'rb'))
+          for key in ['CFBundleIcons','CFBundleIcons~ipad']:
+              alt=d.setdefault(key,{}).setdefault('CFBundleAlternateIcons',{})
+              for name in icons:
+                  alt[name]={'CFBundleIconFiles':[name+'60x60',name+'76x76',name+'83.5x83.5'],'UIPrerenderedIcon':True}
+          plistlib.dump(d,open(p,'wb'))
+          print('icon fallbacks added')
+          PYEOF
+      - name: Package unsigned IPA
+        script: |
+          APP=build/device/Build/Products/Release-iphoneos/LastWave.app
+          python3 - <<'PYEOF'
+          import plistlib
+          for src,dst,bid in [('LastWaveWidgets/LastWaveWidgets.entitlements','/tmp/widgets.entitlements','me.starford.fluxmusic.widgets'),('LastWave/LastWave.entitlements','/tmp/app.entitlements','me.starford.fluxmusic')]:
+              try: d=plistlib.load(open(src,'rb'))
+              except Exception: d={}
+              d['application-identifier']='ABCDE12345.'+bid
+              d['com.apple.developer.team-identifier']='ABCDE12345'
+              plistlib.dump(d,open(dst,'wb'))
+          PYEOF
+          codesign --force --sign - --entitlements /tmp/widgets.entitlements "$APP/PlugIns/LastWaveWidgets.appex"
+          codesign --force --sign - --entitlements /tmp/app.entitlements "$APP"
+          mkdir -p Payload && ditto "$APP" Payload/LastWave.app
+          zip -9 -qry FluxMusic.ipa Payload
+          ls -lh FluxMusic.ipa
+      - name: Check the IPA
+        script: python3 scripts/check_ipa.py FluxMusic.ipa
+    artifacts:
+      - FluxMusic.ipa
