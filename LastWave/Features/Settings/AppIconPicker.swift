@@ -21,13 +21,13 @@ enum AppIcon: String, CaseIterable, Identifiable {
         switch self {
         case .black: (.black, .white)
         case .white: (.white, .black)
-        case .green: (Color(red: 0.749, green: 0.953, blue: 0.047), Color(red: 0.008, green: 0.235, blue: 0.259))
-        case .red: (Color(red: 0.878, green: 0.141, blue: 0.227), .white)
-        case .blue: (Color(red: 0.145, green: 0.388, blue: 0.922), .white)
-        case .purple: (Color(red: 0.486, green: 0.227, blue: 0.929), .white)
-        case .orange: (Color(red: 0.976, green: 0.451, blue: 0.086), .white)
-        case .pink: (Color(red: 0.925, green: 0.282, blue: 0.600), .white)
-        case .teal: (Color(red: 0.051, green: 0.580, blue: 0.533), .white)
+        case .green: (.black, Color(red: 0.063, green: 0.725, blue: 0.506))
+        case .red: (.black, Color(red: 0.937, green: 0.267, blue: 0.267))
+        case .blue: (.black, Color(red: 0.231, green: 0.510, blue: 0.965))
+        case .purple: (.black, Color(red: 0.659, green: 0.333, blue: 0.969))
+        case .orange: (.black, Color(red: 0.976, green: 0.451, blue: 0.086))
+        case .pink: (.black, Color(red: 0.925, green: 0.282, blue: 0.600))
+        case .teal: (.black, Color(red: 0.078, green: 0.722, blue: 0.651))
         }
     }
 

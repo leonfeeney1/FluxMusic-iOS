@@ -16,7 +16,6 @@ workflows:
         script: python3 scripts/embed_secrets.py
       - name: Generate project
         script: |
-          rm -rf LastWave/Resources/Icons/AppIconBlack.icon LastWave/Resources/Icons/AppIconWhite.icon LastWave/Resources/Icons/AppIconGreen.icon LastWave/Resources/Icons/AppIconRed.icon LastWave/Resources/Icons/AppIconBlue.icon LastWave/Resources/Icons/AppIconPurple.icon LastWave/Resources/Icons/AppIconOrange.icon LastWave/Resources/Icons/AppIconPink.icon LastWave/Resources/Icons/AppIconTeal.icon
           xcodegen generate
       - name: Build unsigned device app
         script: |
@@ -31,7 +30,7 @@ workflows:
           from PIL import Image
           app='build/device/Build/Products/Release-iphoneos/LastWave.app'
           from PIL import ImageOps
-          logo=Image.open('LastWave/Resources/Assets.xcassets/AppIcon.appiconset/icon-1024.png').convert('RGB')
+          logo=Image.open('LastWave/Resources/Assets.xcassets/AppIconFallback.appiconset/icon-1024.png').convert('RGB')
           icons={'AppIconBlack':(255,255,255),'AppIconWhite':'invert','AppIconGreen':(16,185,129),'AppIconRed':(239,68,68),'AppIconBlue':(59,130,246),'AppIconPurple':(168,85,247),'AppIconOrange':(249,115,22),'AppIconPink':(236,72,153),'AppIconTeal':(20,184,166)}
           for name,color in icons.items():
               art=ImageOps.invert(logo) if color=='invert' else ImageOps.colorize(logo.convert('L'),black=(0,0,0),white=color)
@@ -41,7 +40,7 @@ workflows:
           for key in ['CFBundleIcons','CFBundleIcons~ipad']:
               alt=d.setdefault(key,{}).setdefault('CFBundleAlternateIcons',{})
               for name in icons:
-                  alt[name]={'CFBundleIconFiles':[name+'60x60',name+'76x76',name+'83.5x83.5'],'UIPrerenderedIcon':True}
+                  alt.setdefault(name,{'CFBundleIconFiles':[name+'60x60',name+'76x76',name+'83.5x83.5'],'UIPrerenderedIcon':True})
           plistlib.dump(d,open(p,'wb'))
           print('icon fallbacks added')
           PYEOF
