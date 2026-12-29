@@ -8,6 +8,15 @@ enum AppIcon: String, CaseIterable, Identifiable {
 
     var alternateName: String { "AppIcon\(rawValue.capitalized)" }
 
+    /// Actual alternate-icon artwork bundled by the packaging step, so previews match the home screen.
+    var previewImage: UIImage? {
+        for name in ["\(alternateName)60x60@3x", "\(alternateName)60x60@2x"] {
+            if let path = Bundle.main.path(forResource: name, ofType: "png"),
+               let image = UIImage(contentsOfFile: path) { return image }
+        }
+        return nil
+    }
+
     var colors: (background: Color, lines: Color) {
         switch self {
         case .black: (.black, .white)
@@ -67,11 +76,19 @@ struct AppIconPicker: View {
     private func label(_ icon: AppIcon, isOn: Bool) -> some View {
         let shape = RoundedRectangle(cornerRadius: Self.side * 0.225, style: .continuous)
         return VStack(spacing: 8) {
-            WaveMark()
-                .fill(icon.colors.lines)
-                .frame(width: Self.side * 0.69, height: Self.side * 0.76)
-                .frame(width: Self.side, height: Self.side)
-                .background(icon.colors.background, in: shape)
+            Group {
+                if let preview = icon.previewImage {
+                    Image(uiImage: preview).resizable().scaledToFill()
+                } else {
+                    WaveMark()
+                        .fill(icon.colors.lines)
+                        .frame(width: Self.side * 0.69, height: Self.side * 0.76)
+                        .frame(width: Self.side, height: Self.side)
+                        .background(icon.colors.background, in: shape)
+                }
+            }
+            .frame(width: Self.side, height: Self.side)
+            .clipShape(shape)
                 .overlay { shape.stroke(.primary.opacity(0.15), lineWidth: 0.5) }
                 .padding(4)
                 .overlay {
