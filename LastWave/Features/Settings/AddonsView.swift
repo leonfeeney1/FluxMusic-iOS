@@ -20,7 +20,7 @@ struct AddonsView: View {
             } else {
                 List {
                     Section {
-                    SettingsPageHeader(symbol: "puzzlepiece.extension", title: "Your Addons", detail: "\(addons.count) installed \u00B7 asked top to bottom, first match plays")
+                    SettingsPageHeader(symbol: "puzzlepiece.extension", title: "Your Addons", detail: "\(addons.count) installed \u{00B7} asked top to bottom, first match plays")
                         .openRow()
                     NavigationLink { AddonHealthView() } label: {
                         HStack(spacing: 14) {

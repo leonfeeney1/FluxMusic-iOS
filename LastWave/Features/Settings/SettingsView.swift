@@ -40,9 +40,9 @@ struct SettingsView: View {
                     .font(.title2.weight(.light))
                     .foregroundStyle(Color.waveSecondary)
                     .accessibilityHidden(true)
-                Text("No settings match \u201C\(query)\u201D")
+                Text("No settings match \u{201C}\(query)\u{201D}")
                     .appTextFont(.subheadline, weight: .semibold)
-                Text("Try \u201Cquality\u201D, \u201Ctheme\u201D, \u201Ccache\u201D or \u201Clyrics\u201D.")
+                Text("Try \u{201C}quality\u{201D}, \u{201C}theme\u{201D}, \u{201C}cache\u{201D} or \u{201C}lyrics\u{201D}.")
                     .appTextFont(.footnote)
                     .foregroundStyle(Color.waveSecondary)
             }

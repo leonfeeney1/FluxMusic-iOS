@@ -202,7 +202,7 @@ struct CachedSongsView: View {
                 }
             } else {
                 List {
-                    SettingsPageHeader(symbol: "internaldrive", title: "Cached Songs", detail: "\(entries.count.formatted()) songs \u00B7 \(services.playCache.totalBytes.formatted(.byteCount(style: .file))) kept for offline replay")
+                    SettingsPageHeader(symbol: "internaldrive", title: "Cached Songs", detail: "\(entries.count.formatted()) songs \u{00B7} \(services.playCache.totalBytes.formatted(.byteCount(style: .file))) kept for offline replay")
                         .openRow()
                     Section {
                         ForEach(entries, id: \.track.id) { entry in
@@ -449,7 +449,7 @@ struct DiagnosticLogView: View {
             } else {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 16) {
-                        SettingsPageHeader(symbol: "stethoscope", title: "Diagnostic Log", detail: "On this device only \u00B7 nothing is sent automatically")
+                        SettingsPageHeader(symbol: "stethoscope", title: "Diagnostic Log", detail: "On this device only \u{00B7} nothing is sent automatically")
                         Text(text)
                             .font(.caption.monospaced())
                             .frame(maxWidth: .infinity, alignment: .leading)
