@@ -4,6 +4,7 @@ struct ArtistView: View {
     let summary: ArtistSummary
 
     @Environment(AppServices.self) private var services
+    @Environment(Navigator.self) private var navigator
     @Environment(\.horizontalSizeClass) private var sizeClass
     @State private var detail: ArtistDetail?
     @State private var showsAllSongs = false
@@ -57,6 +58,10 @@ struct ArtistView: View {
                     Text(shown.subtitle ?? "Artist").font(.subheadline).foregroundStyle(Color.waveSecondary)
                 }
                 PlayBar(tracks: songs, canDownload: false)
+                Button("Enter Artist World", systemImage: "globe") {
+                    navigator.open(.artistWorld(shown))
+                }
+                .buttonStyle(WavePillStyle(isProminent: false))
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }

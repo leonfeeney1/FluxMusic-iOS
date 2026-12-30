@@ -16,6 +16,9 @@ final class PlayerEngine: PlayerControlling {
     private(set) var qualityMessage: String?
     private(set) var smartArrangeNote: String?
     var allowsAutoplay = true
+    /// Playlist whose saved Mix recipe governs transitions, when the
+    /// queue was started from it. Nil keeps global Between Songs.
+    private(set) var playlistMixID: String?
     var staysAwake = false { didSet { keepAwake() } }
     private var list = PlayQueue() { didSet { saveQueue() } }
     private var song: PreparedSong?
@@ -155,7 +158,12 @@ final class PlayerEngine: PlayerControlling {
     }
 
     func play(_ tracks: [Track], startingAt index: Int) {
+        play(tracks, startingAt: index, playlistMixID: nil)
+    }
+
+    func play(_ tracks: [Track], startingAt index: Int, playlistMixID: String?) {
         guard !tracks.isEmpty else { return }
+        self.playlistMixID = playlistMixID
         list.replace(with: tracks, startingAt: index)
         failures = 0
         startCurrent()
@@ -668,9 +676,30 @@ final class PlayerEngine: PlayerControlling {
 
     // MARK: Mixing
 
+    /// The saved Playlist Mix transition for current -> next, when this
+    /// queue came from a playlist with Mix turned on.
+    private var playlistTransition: PlaylistTransition? {
+        guard let playlistMixID, let current = list.current, let nextIndex = list.nextIndex,
+              list.entries.indices.contains(nextIndex) else { return nil }
+        let config = PlaylistMixStore.config(for: playlistMixID)
+        guard config.isEnabled else { return nil }
+        return config.transition(from: current.track, to: list.entries[nextIndex].track)
+    }
+
     private func mixes(into next: QueueEntry?) -> Bool {
-        guard let next, let current = list.current, settings.transition != .gapless, next.id != current.id,
+        if let playlistMixID {
+            // A playlist with Mix off keeps clean joins even when the
+            // global setting would blend; Mix on blends even when the
+            // global setting is gapless.
+            guard PlaylistMixStore.config(for: playlistMixID).isEnabled else { return false }
+        } else {
+            guard settings.transition != .gapless else { return false }
+        }
+        guard let next, let current = list.current, next.id != current.id,
               current.track.podcast == nil, next.track.podcast == nil else { return false }
+        // A saved Playlist Mix recipe is explicit: it blends even
+        // same-album neighbours the listener put in this playlist.
+        if playlistTransition != nil { return true }
         // Albums played in order keep the joins their artists gave them.
         let album = current.track.album?.id
         return list.isShuffled || album == nil || album != next.track.album?.id
@@ -709,8 +738,13 @@ final class PlayerEngine: PlayerControlling {
     }
 
     private var mixStyle: MixStyle {
+        if let transition = playlistTransition {
+            return transition.type == .automix
+                ? .automatic(length: transition.duration, matchesBeats: (settings.matchesBeats || settings.smartAudioAlignment) && rate == 1, intensity: transition.intensity)
+                : .fade(transition.duration)
+        }
         // At another speed the tempos no longer say anything.
-        settings.transition == .automix
+        return settings.transition == .automix
             ? .automatic(length: settings.automixLength, matchesBeats: (settings.matchesBeats || settings.smartAudioAlignment) && rate == 1, intensity: settings.automixIntensity) : .fade(settings.crossfade)
     }
 
@@ -757,6 +791,9 @@ final class PlayerEngine: PlayerControlling {
         // headroom a 90s start was missing, with margin for a slow fetch.
         if (duration - now) / Double(max(rate, 0.25)) <= 150 { planMix(into: upcoming, style) }
         var plan = self.plan ?? .fade(style.plainLength, from: duration, to: nextTrack?.duration)
+        if let transition = playlistTransition {
+            plan.apply(transition, outgoingDuration: duration)
+        }
         guard upcoming.item.status == .readyToPlay, deck.status == .readyToPlay else { return }
         if now > plan.cueOut {
             // After a jump, or because the next song was slow: whatever still fits.
@@ -799,7 +836,7 @@ final class PlayerEngine: PlayerControlling {
             var shown = plan
             if settings.transition == .crossfade { shown.notes.outcome = .crossfade }
             lastMix = MixStatus(
-                plan: shown, isAutomatic: settings.transition == .automix, old: before, new: now, start: .now.addingTimeInterval(delay), rate: Double(rate)
+                plan: shown, isAutomatic: playlistTransition?.type == .automix || (playlistMixID == nil && settings.transition == .automix), old: before, new: now, start: .now.addingTimeInterval(delay), rate: Double(rate)
             )
         }
         mix = RunningMix(plan, from: (old, song), to: (deck, upcoming), rate: rate, delay: delay) { [weak self] in self?.finishMix() }
@@ -1115,6 +1152,7 @@ final class PlayerEngine: PlayerControlling {
                 parametricPreamp: settings.parametricEnabled ? settings.parametricPreamp : 0,
                 pitchSemitones: settings.pitchSemitones
             )
+            song.equalizer.setEcho(amount: settings.remixEcho, seconds: settings.remixEchoDelay)
         }
     }
 
@@ -1132,7 +1170,7 @@ final class PlayerEngine: PlayerControlling {
 
     private func watch() {
         withObservationTracking {
-            _ = (settings.equalizer, settings.headphones, settings.normalizeLoudness, settings.loudnessLevel, settings.autoplay, settings.transition, settings.vocalCut, settings.stereoWidth, settings.smartArrange, settings.automixIntensity, settings.parametricEnabled, settings.parametricFilters, settings.parametricPreamp, settings.pitchSemitones)
+            _ = (settings.equalizer, settings.headphones, settings.normalizeLoudness, settings.loudnessLevel, settings.autoplay, settings.transition, settings.vocalCut, settings.stereoWidth, settings.smartArrange, settings.automixIntensity, settings.parametricEnabled, settings.parametricFilters, settings.parametricPreamp, settings.pitchSemitones, settings.remixEcho, settings.remixEchoDelay)
             _ = list.current.map { library.isLiked($0.track.id) }
         } onChange: { [weak self] in
             Task { @MainActor [weak self] in

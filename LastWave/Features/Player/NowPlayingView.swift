@@ -85,6 +85,7 @@ struct NowPlayingView: View {
                         tallCanvas(over: palette)
                     }
                 }
+                .modifier(DirectorGrade())
                 .ignoresSafeArea()
                 .animation(.smooth(duration: 0.8), value: palette)
         }
@@ -580,6 +581,8 @@ private struct PlayerMoreMenu: View, Equatable {
     @Environment(Navigator.self) private var navigator
     @State private var showingDNA = false
     @State private var showingKaraoke = false
+    @State private var showingRemixLab = false
+    @State private var showingDirector = false
     @State private var askingEnableAddon = false
     @State private var askingInstallAddon = false
 
@@ -607,6 +610,8 @@ private struct PlayerMoreMenu: View, Equatable {
             TrackMenu(track: track)
             Button("Song DNA", systemImage: "waveform.path.ecg") { showingDNA = true }
             Button("Karaoke / Vocal Cut", systemImage: "mic.fill") { showingKaraoke = true }
+            Button("Remix Lab", systemImage: "slider.horizontal.3") { showingRemixLab = true }
+            Button("Video Director", systemImage: "video.fill") { showingDirector = true }
             Section {
                 Button("Jam", systemImage: "person.2.wave.2.fill") { navigator.open(.jam) }
                 SpeedPicker().equatable()
@@ -629,6 +634,8 @@ private struct PlayerMoreMenu: View, Equatable {
         .accessibilityLabel("More")
         .sheet(isPresented: $showingDNA) { SongDNAView(track: track) }
         .sheet(isPresented: $showingKaraoke) { KaraokeSheet() }
+        .sheet(isPresented: $showingRemixLab) { RemixLabView() }
+        .sheet(isPresented: $showingDirector) { VideoDirectorView() }
         .alert("Addon Is Off", isPresented: $askingEnableAddon) {
             Button("Turn On & Upgrade") {
                 for addon in services.addons.addons where !addon.isEnabled {

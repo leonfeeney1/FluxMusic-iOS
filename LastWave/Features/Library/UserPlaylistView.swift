@@ -11,6 +11,7 @@ struct UserPlaylistView: View {
     @State private var isRenaming = false
     @State private var isDeleting = false
     @State private var isScrolled = false
+    @State private var showsMix = false
 
     var body: some View {
         if let playlist = services.library.playlists.first(where: { $0.id == id }) {
@@ -26,7 +27,8 @@ struct UserPlaylistView: View {
             tracks: playlist.tracks,
             sort: sort,
             remove: { services.library.removeTracks(at: $0, from: id) },
-            move: { services.library.moveTracks(in: id, fromOffsets: $0, toOffset: $1) }
+            move: { services.library.moveTracks(in: id, fromOffsets: $0, toOffset: $1) },
+            playlistMixID: id.uuidString
         ) {
             header(playlist).openRow()
             if playlist.tracks.isEmpty {
@@ -60,6 +62,7 @@ struct UserPlaylistView: View {
                         Button("Download All", systemImage: "arrow.down.circle") { services.downloads.download(playlist.tracks) }
                         SongSortPicker(sort: $sort, originalName: "Playlist Order")
                     }
+                    Button("Playlist Mix…", systemImage: "arrow.triangle.merge") { showsMix = true }
                     Button("Rename…", systemImage: "pencil") {
                         name = playlist.name
                         isRenaming = true
@@ -73,6 +76,9 @@ struct UserPlaylistView: View {
                     }
                 }
             }
+        }
+        .sheet(isPresented: $showsMix) {
+            PlaylistMixView(playlistID: id.uuidString, playlistName: playlist.name, tracks: playlist.tracks)
         }
         .playlistNameAlert("Rename Playlist", isPresented: $isRenaming, name: $name, confirm: "Rename", fallback: playlist.name) {
             services.library.renamePlaylist(id, to: $0)

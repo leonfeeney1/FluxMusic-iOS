@@ -170,6 +170,7 @@ private struct StatsContent: View {
                 ListeningHeatmapCard(stats: stats)
                 SonicFingerprintCard(stats: stats)
                 StreakGardenCard(stats: stats)
+                SonicGardenEntry()
                 StreakCard(stats: stats, tint: tint.accent)
                 TimeMachineCard()
                 RecordsSection(stats: stats)

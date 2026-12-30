@@ -16,7 +16,8 @@ enum Route: Hashable {
     case settingsFolder(SettingsFolder)
     /// Playlists of a connected account, to import from.
     case accountPlaylists(MusicService)
-    case podcasts, recognition, jam, stats
+    case podcasts, recognition, jam, stats, sonicGarden
+    case artistWorld(ArtistSummary)
     case podcast(PodcastShow)
 }
 
@@ -149,6 +150,8 @@ extension View {
             case .recognition: RecognitionView()
             case .jam: JamView()
             case .stats: StatsView()
+            case .sonicGarden: SonicGardenView()
+            case .artistWorld(let artist): ArtistWorldView(summary: artist)
             case .customizeHome: CustomizeHomeView()
             case .cachedSongs: CachedSongsView()
             case .appleMusicLibrary: AppleMusicLibraryView()

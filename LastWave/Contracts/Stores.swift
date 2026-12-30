@@ -68,6 +68,8 @@ protocol PlayerControlling: AnyObject, Observable {
     func livePosition(at date: Date) -> TimeInterval
 
     func play(_ tracks: [Track], startingAt index: Int)
+    /// Plays with a saved Playlist Mix recipe attached to the queue.
+    func play(_ tracks: [Track], startingAt index: Int, playlistMixID: String?)
     func resume()
     func pause()
     func next()
@@ -106,6 +108,7 @@ extension PlayerControlling {
     func restoreYouTubeQuality() {}
     func clearQualityMessage() {}
     func jumpToBestPart() async -> Bool { false }
+    func play(_ tracks: [Track], startingAt index: Int, playlistMixID: String?) { play(tracks, startingAt: index) }
 
     var current: Track? { currentEntry?.track }
     var currentEntry: QueueEntry? {

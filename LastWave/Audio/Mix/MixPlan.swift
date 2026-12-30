@@ -1,7 +1,7 @@
 import Foundation
 
 /// How boldly Automix mixes, Apple Music style: barely there, musical, or full DJ.
-enum AutomixIntensity: String, CaseIterable, Equatable, Sendable {
+enum AutomixIntensity: String, CaseIterable, Codable, Hashable, Sendable {
     case subtle, balanced, dj
 
     /// Longest beat-matched mix, in bars, when the songs fit well.

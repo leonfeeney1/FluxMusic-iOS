@@ -7,6 +7,8 @@ struct SongList<Header: View>: View {
     /// Offsets into `tracks`, whatever is shown.
     let remove: (IndexSet) -> Void
     var move: ((IndexSet, Int) -> Void)?
+    /// Saved Playlist Mix recipe to attach when playback starts here.
+    var playlistMixID: String?
     /// Rows of a `waveList`.
     @ViewBuilder let header: Header
 
@@ -20,10 +22,10 @@ struct SongList<Header: View>: View {
         List {
             if filter.isEmpty {
                 header
-                if !tracks.isEmpty { PlayButtons(tracks: shown) }
+                if !tracks.isEmpty { PlayButtons(tracks: shown, playlistMixID: playlistMixID) }
             }
             ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
-                TrackRow(track: item.track) { services.player.play(shown, startingAt: index) }
+                TrackRow(track: item.track) { services.player.play(shown, startingAt: index, playlistMixID: playlistMixID) }
                     .cardRow(index: index, count: items.count, isPadded: true)
             }
             .onDelete { offsets in remove(IndexSet(offsets.map { items[$0].index })) }
@@ -62,6 +64,7 @@ extension View {
 /// Play and Shuffle as a row of a `waveList`.
 struct PlayButtons: View {
     let tracks: [Track]
+    var playlistMixID: String?
 
     @Environment(AppServices.self) private var services
     @Environment(\.horizontalSizeClass) private var sizeClass
@@ -89,7 +92,7 @@ struct PlayButtons: View {
 
     private func start(shuffled: Bool) {
         guard let first = shuffled ? tracks.indices.randomElement() : tracks.indices.first else { return }
-        services.player.play(tracks, startingAt: first)
+        services.player.play(tracks, startingAt: first, playlistMixID: playlistMixID)
         services.player.setShuffled(shuffled)
         starts += 1
     }

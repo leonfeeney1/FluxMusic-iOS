@@ -551,7 +551,7 @@ private struct PlaylistCard: View {
                 }
                 .overlay(alignment: .bottomTrailing) {
                     if !playlist.tracks.isEmpty {
-                        Button { services.player.play(playlist.tracks, startingAt: 0) } label: {
+                        Button { services.player.play(playlist.tracks, startingAt: 0, playlistMixID: playlist.id.uuidString) } label: {
                             Image(systemName: "play.fill").font(.caption.weight(.bold))
                                 .foregroundStyle(Color.waveOnAccent)
                                 .frame(width: 32, height: 32)
@@ -573,8 +573,8 @@ private struct PlaylistCard: View {
         .buttonStyle(.plain)
         .contextMenu {
             if !playlist.tracks.isEmpty {
-                Button("Play", systemImage: "play.fill") { services.player.play(playlist.tracks, startingAt: 0) }
-                Button("Shuffle", systemImage: "shuffle") { services.player.play(playlist.tracks.shuffled(), startingAt: 0) }
+                Button("Play", systemImage: "play.fill") { services.player.play(playlist.tracks, startingAt: 0, playlistMixID: playlist.id.uuidString) }
+                Button("Shuffle", systemImage: "shuffle") { services.player.play(playlist.tracks.shuffled(), startingAt: 0, playlistMixID: playlist.id.uuidString) }
             }
             Button(isPinned ? "Unpin Playlist" : "Pin Playlist", systemImage: isPinned ? "pin.slash" : "pin") {
                 var ids = pinnedIDs.split(separator: ",").map(String.init)
