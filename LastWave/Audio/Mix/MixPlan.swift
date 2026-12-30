@@ -140,6 +140,11 @@ struct MixPlan: Equatable, Sendable {
     /// Echo-out on the outgoing song: wet amount 0 to 1 and the repeat spacing in seconds.
     var echoAmount = 0.0
     var echoSeconds: TimeInterval = 0.375
+    /// Metrolist filter ingredient id (0 = none); see PlaylistMix.
+    var filterStyle = 0
+    /// Hand-drawn Custom volume curves: (u, value) points, 0...1.
+    var customVolumeOut: [(Double, Double)]?
+    var customVolumeIn: [(Double, Double)]?
     var notes = MixNotes()
 
     /// Default seconds for the new song to return to its own tempo.
@@ -159,6 +164,9 @@ struct MixPlan: Equatable, Sendable {
     /// Volumes at `progress`, 0 to 1.
     func volumes(at progress: Double) -> (outgoing: Double, incoming: Double) {
         let raw = min(max(progress, 0), 1)
+        if let customVolumeOut, let customVolumeIn {
+            return (Self.curve(customVolumeOut, at: raw), Self.curve(customVolumeIn, at: raw))
+        }
         // Energy-aware shape: a biased hand-over spends more of the mix on one side, smoothly.
         let bias = min(max(fadeBias, 0.2), 0.8)
         let time = bias == 0.5 ? raw : pow(raw, exp((bias - 0.5) * 2))
@@ -174,6 +182,41 @@ struct MixPlan: Equatable, Sendable {
         // Two loud songs that peak on the same beat would clip. With one low end between them there is more room.
         let trim = min(1, (shape == .bassSwap ? 1.4 : 1.2) / (outgoing + incoming))
         return (outgoing * trim, incoming * trim)
+    }
+
+    private static func curve(_ points: [(Double, Double)], at u: Double) -> Double {
+        let sorted = points.sorted { $0.0 < $1.0 }
+        guard let first = sorted.first, let last = sorted.last else { return 0 }
+        if u <= first.0 { return min(max(first.1, 0), 1) }
+        if u >= last.0 { return min(max(last.1, 0), 1) }
+        for (a, b) in zip(sorted, sorted.dropFirst()) where u >= a.0 && u <= b.0 {
+            let part = b.0 > a.0 ? (u - a.0) / (b.0 - a.0) : 1
+            return min(max(a.1 + (b.1 - a.1) * part, 0), 1)
+        }
+        return 0
+    }
+
+    /// Filter ingredient as bass-shelf gain/cutoff per side. Low-pass
+    /// styles thin the song from the top via a rising shelf cut;
+    /// high-pass styles cut the low end. Approximation of Metrolist's
+    /// true biquad sweeps with the tap FluxMusic has.
+    func filter(at progress: Double) -> (outGain: Double, outCutoff: Double, inGain: Double, inCutoff: Double)? {
+        guard filterStyle != 0 else { return nil }
+        let p = min(max(progress, 0), 1)
+        let smooth = p * p * (3 - 2 * p)
+        // (outgoing kind, incoming kind): -1 low-pass, 1 high-pass, 0 none
+        let kinds: (Int, Int) = switch filterStyle {
+        case 10: (-1, 0); case 9: (0, -1); case 11: (-1, -1); case 13: (1, -1)
+        case 6: (1, 0); case 5: (0, 1); case 7: (1, 1); case 12: (-1, 1)
+        case 14: (1, 0); case 15: (-1, 0); default: (0, 0)
+        }
+        func side(_ kind: Int, outgoing: Bool) -> (Double, Double) {
+            guard kind != 0 else { return (0, 150) }
+            let amount = outgoing ? smooth : 1 - smooth
+            return kind < 0 ? (-18 * amount, 150 * pow(16, amount)) : (-24 * amount, 150 * pow(8, amount))
+        }
+        let out = side(kinds.0, outgoing: true), into = side(kinds.1, outgoing: false)
+        return (out.0, out.1, into.0, into.1)
     }
 
     /// Low end of both songs in dB.

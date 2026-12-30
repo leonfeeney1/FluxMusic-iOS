@@ -44,6 +44,14 @@ final class RunningMix {
                 old.song.equalizer.setBass(bass.outgoing, below: cutoff.outgoing)
                 new.song.equalizer.setBass(bass.incoming, below: cutoff.incoming)
             }
+            if let filter = plan.filter(at: progress) {
+                if plan.bassSwap == nil || filter.outGain < bass.outgoing {
+                    old.song.equalizer.setBass(filter.outGain, below: filter.outCutoff)
+                }
+                if plan.bassSwap == nil || filter.inGain < bass.incoming {
+                    new.song.equalizer.setBass(filter.inGain, below: filter.inCutoff)
+                }
+            }
             if plan.echoAmount > 0 {
                 // Echo-out builds over the last half of the blend.
                 let ramp = min(max((progress - 0.45) / 0.55, 0), 1)

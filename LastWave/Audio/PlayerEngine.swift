@@ -739,9 +739,11 @@ final class PlayerEngine: PlayerControlling {
 
     private var mixStyle: MixStyle {
         if let transition = playlistTransition {
-            return transition.type == .automix
-                ? .automatic(length: transition.duration, matchesBeats: (settings.matchesBeats || settings.smartAudioAlignment) && rate == 1, intensity: transition.intensity)
-                : .fade(transition.duration)
+            let bpm = list.current.flatMap { MixAnalysisStore.analysis(for: $0.track.id)?.bpm }
+            let length = transition.blendSeconds(bpm: bpm)
+            return transition.style == .none
+                ? .fade(0.3)
+                : .automatic(length: length, matchesBeats: transition.beatMatch && rate == 1, intensity: transition.intensity)
         }
         // At another speed the tempos no longer say anything.
         return settings.transition == .automix
@@ -769,6 +771,8 @@ final class PlayerEngine: PlayerControlling {
             if let plan {
                 self.facts[old.id] = TrackFacts(bpm: plan.notes.oldBPM, key: plan.notes.oldKey, energy: self.facts[old.id]?.energy)
                 self.facts[new.id] = TrackFacts(bpm: plan.notes.newBPM, key: plan.notes.newKey, energy: self.facts[new.id]?.energy)
+                MixAnalysisStore.save(bpm: plan.notes.oldBPM, key: plan.notes.oldKey, for: old.id)
+                MixAnalysisStore.save(bpm: plan.notes.newBPM, key: plan.notes.newKey, for: new.id)
             }
             // Clear even on failure, so a later tick can listen again
             // instead of fading blind — after the retry pause above.
@@ -836,7 +840,7 @@ final class PlayerEngine: PlayerControlling {
             var shown = plan
             if settings.transition == .crossfade { shown.notes.outcome = .crossfade }
             lastMix = MixStatus(
-                plan: shown, isAutomatic: playlistTransition?.type == .automix || (playlistMixID == nil && settings.transition == .automix), old: before, new: now, start: .now.addingTimeInterval(delay), rate: Double(rate)
+                plan: shown, isAutomatic: playlistTransition != nil || (playlistMixID == nil && settings.transition == .automix), old: before, new: now, start: .now.addingTimeInterval(delay), rate: Double(rate)
             )
         }
         mix = RunningMix(plan, from: (old, song), to: (deck, upcoming), rate: rate, delay: delay) { [weak self] in self?.finishMix() }

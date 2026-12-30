@@ -12,7 +12,9 @@ YouTube playback also follows these projects of the
 [Metrolist group](https://github.com/MetrolistGroup), Copyright their contributors, GPL-3.0,
 rewritten in Swift and changed for this app in December 2026:
 
-- [Metrolist](https://github.com/MetrolistGroup/Metrolist): `LastWave/Audio/OpusInMP4.swift`
+- [Metrolist](https://github.com/MetrolistGroup/Metrolist): `LastWave/Audio/OpusInMP4.swift`,
+  and the Mix feature model (presets, bars, beat matching, Volume/EQ/Filter/Effects
+  ingredients and transition editor) adapted in `LastWave/Features/Library/PlaylistMix.swift`
 - [InnerTubeX](https://github.com/MetrolistGroup/innertubex): `LastWave/Audio/SabrSession.swift`,
   `LastWave/Resources/Scripts/attestation.js`, `LastWave/Services/YouTube/YouTubeAttestation.swift` and the
   list of players in `LastWave/Services/YouTube/YouTubeStreamResolver.swift`
