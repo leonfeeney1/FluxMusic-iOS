@@ -79,12 +79,13 @@ struct AppIconPicker: View {
             Group {
                 if let preview = icon.previewImage {
                     Image(uiImage: preview).resizable().scaledToFill()
+                } else if icon == .white {
+                    Image("FluxLogo").resizable().scaledToFill().colorInvert()
                 } else {
-                    WaveMark()
-                        .fill(icon.colors.lines)
-                        .frame(width: Self.side * 0.69, height: Self.side * 0.76)
-                        .frame(width: Self.side, height: Self.side)
-                        .background(icon.colors.background, in: shape)
+                    // Exact FluxMusic mark; multiply tints the white shapes
+                    // to the variant colour while the black ground stays black.
+                    Image("FluxLogo").resizable().scaledToFill()
+                        .colorMultiply(icon.colors.lines)
                 }
             }
             .frame(width: Self.side, height: Self.side)
