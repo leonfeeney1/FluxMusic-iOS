@@ -48,7 +48,7 @@ struct RecognitionView: View {
                 .animation(reduceMotion ? nil : .spring(duration: 0.55, bounce: 0.25), value: stageKey)
                 if !history.isEmpty && !isListening { historySection }
                 Text("A fingerprint of the sound is sent to Shazam. The recording itself stays on this iPhone and isn't saved.")
-                    .font(.footnote).foregroundStyle(Color.waveSecondary).multilineTextAlignment(.center)
+                    .appTextFont(.footnote).foregroundStyle(Color.waveSecondary).multilineTextAlignment(.center)
             }
             .frame(maxWidth: .infinity).padding(.top, 20)
             .animation(reduceMotion ? nil : .spring(duration: 0.5, bounce: 0.2), value: isListening)
@@ -153,7 +153,7 @@ struct RecognitionView: View {
             HStack {
                 Text("Recently Named").fontWeight(.semibold)
                 Spacer()
-                Button("Clear") { historyData = Data() }.font(.footnote)
+                Button("Clear") { historyData = Data() }.appTextFont(.footnote)
             }
             ForEach(history.prefix(8)) { entry in
                 Button { replay(entry.song) } label: {
@@ -161,7 +161,7 @@ struct RecognitionView: View {
                         Artwork(url: entry.song.artworkURL, side: 44)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(entry.song.title).fontWeight(.semibold).lineLimit(1)
-                            Text(entry.song.artist).font(.footnote).foregroundStyle(Color.waveSecondary).lineLimit(1)
+                            Text(entry.song.artist).appTextFont(.footnote).foregroundStyle(Color.waveSecondary).lineLimit(1)
                         }
                         Spacer()
                         Image(systemName: "play.circle.fill").foregroundStyle(Color.waveAccent)

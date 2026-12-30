@@ -41,7 +41,7 @@ struct WrappedCard: View {
                 if showsPlayButton {
                     Button { showingStory = true } label: {
                         Label("Play Wrapped", systemImage: "play.fill")
-                            .font(.headline.weight(.black))
+                            .appTextFont(.headline, weight: .black)
                             .lineLimit(1).fixedSize(horizontal: true, vertical: false)
                             .foregroundStyle(Color.waveOnAccent)
                             .padding(.horizontal, 20).padding(.vertical, 12)
@@ -53,7 +53,7 @@ struct WrappedCard: View {
                     let image = Image(uiImage: picture)
                     ShareLink(item: image, preview: SharePreview(title, image: image)) {
                         Label("Share", systemImage: "square.and.arrow.up")
-                            .font(.headline.weight(.bold))
+                            .appTextFont(.headline, weight: .bold)
                             .lineLimit(1).fixedSize(horizontal: true, vertical: false)
                             .foregroundStyle(Color.waveAccent)
                             .padding(.horizontal, 18).padding(.vertical, 12)
@@ -77,10 +77,10 @@ struct WrappedCard: View {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 4) {
                     Label("LASTWAVE WRAPPED", systemImage: "sparkles")
-                        .font(.caption.weight(.black)).tracking(1.2)
+                        .appTextFont(.caption, weight: .black).tracking(1.2)
                         .lineLimit(1).fixedSize(horizontal: true, vertical: false)
                     Text("Your \(period) Wrapped")
-                        .font(.system(size: 38, weight: .black, design: .rounded))
+                        .appTextFont(size: 38, weight: .black)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -100,10 +100,10 @@ struct WrappedCard: View {
             if stats.total.hasTime {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(Int(stats.total.time / 60).formatted())
-                        .font(.system(size: 54, weight: .black, design: .rounded))
+                        .appTextFont(size: 54, weight: .black)
                         .lineLimit(1).minimumScaleFactor(0.5)
                     Text("MINUTES LISTENED")
-                        .font(.caption.weight(.black)).tracking(2)
+                        .appTextFont(.caption, weight: .black).tracking(2)
                         .foregroundStyle(.white.opacity(0.8))
                 }
             }
@@ -124,11 +124,11 @@ struct WrappedCard: View {
             HStack {
                 if let part = stats.dayParts.max(by: { $0.value < $1.value })?.key {
                     Text("\(part.listener) · mostly \(part.title.lowercased())")
-                        .font(.subheadline.weight(.bold))
+                        .appTextFont(.subheadline, weight: .bold)
                         .lineLimit(1).minimumScaleFactor(0.7)
                 }
                 Spacer(minLength: 0)
-                Text("FluxMusic").font(.headline.weight(.black))
+                Text("FluxMusic").appTextFont(.headline, weight: .black)
             }
         }
         .foregroundStyle(.white)
@@ -168,18 +168,18 @@ struct WrappedCard: View {
     private func line(_ label: String, _ value: String) -> some View {
         VStack(alignment: .leading, spacing: 1) {
             Text(label.uppercased())
-                .font(.caption2.weight(.black)).tracking(1.5)
+                .appTextFont(.caption2, weight: .black).tracking(1.5)
                 .foregroundStyle(.white.opacity(0.75))
-            Text(value).font(.title3.weight(.black))
+            Text(value).appTextFont(.title3, weight: .black)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
 
     private func figure(_ value: String, _ label: String) -> some View {
         VStack(alignment: .leading, spacing: 1) {
-            Text(value).font(.title2.weight(.black)).lineLimit(1).minimumScaleFactor(0.6)
+            Text(value).appTextFont(.title2, weight: .black).lineLimit(1).minimumScaleFactor(0.6)
             Text(label.uppercased())
-                .font(.caption2.weight(.bold)).tracking(1)
+                .appTextFont(.caption2, weight: .bold).tracking(1)
                 .foregroundStyle(.white.opacity(0.75))
                 .lineLimit(1)
         }

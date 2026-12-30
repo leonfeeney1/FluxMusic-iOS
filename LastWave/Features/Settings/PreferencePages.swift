@@ -147,7 +147,7 @@ struct StorageGroup: View {
             }
             Toggle("Filter Non-Music", isOn: Binding(get: { settings.filterNonMusic }, set: { settings.filterNonMusic = $0 })).waveToggle()
             if let importNote = services.localMusic.importNote {
-                Text(importNote).font(.footnote).foregroundStyle(Color.waveSecondary)
+                Text(importNote).appTextFont(.footnote).foregroundStyle(Color.waveSecondary)
             }
         }
         AppleGroup(title: "Apple Music Library", footer: "Shows songs already in your device music library. They play through the system music player; cloud or protected songs may need the Music app or a subscription.") {
@@ -253,13 +253,13 @@ struct AppleMusicLibraryView: View {
                                 VStack(alignment: .leading, spacing: 1) {
                                     Text(song.title ?? "Unknown Title").lineLimit(1)
                                     Text([song.artist, song.albumTitle].compactMap { $0 }.joined(separator: " · "))
-                                        .font(.subheadline)
+                                        .appTextFont(.subheadline)
                                         .foregroundStyle(Color.waveSecondary)
                                         .lineLimit(1)
                                 }
                                 Spacer(minLength: 0)
                                 if song.isCloudItem {
-                                    Text("Cloud").font(.caption).foregroundStyle(Color.waveSecondary)
+                                    Text("Cloud").appTextFont(.caption).foregroundStyle(Color.waveSecondary)
                                 }
                             }
                             .contentShape(.rect)

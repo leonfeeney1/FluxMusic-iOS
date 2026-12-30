@@ -28,7 +28,7 @@ struct StatTile: View {
         VStack(alignment: .leading, spacing: 2) {
             Text(value).waveFont(.number).lineLimit(1).minimumScaleFactor(0.6)
             Text(label).waveFont(.label).foregroundStyle(Color.waveSecondary)
-            if let detail { Text(detail).font(.footnote).foregroundStyle(Color.waveSecondary) }
+            if let detail { Text(detail).appTextFont(.footnote).foregroundStyle(Color.waveSecondary) }
         }
         .frame(maxHeight: .infinity, alignment: .top)
         .waveCard(padding: 16)
@@ -91,7 +91,7 @@ struct HeroCard: View {
             // Without all plays the period before is cut short, and the comparison would be wrong.
             if isComplete, let change = stats.changeText {
                 Label(change, systemImage: (stats.change ?? 0) < 0 ? "arrow.down.right" : "arrow.up.right")
-                    .font(.subheadline.weight(.medium))
+                    .appTextFont(.subheadline, weight: .medium)
                     .padding(.horizontal, 12)
                     .padding(.vertical, 8)
                     .background(.white.opacity(0.14), in: .rect(cornerRadius: 16, style: .continuous))
@@ -102,9 +102,9 @@ struct HeroCard: View {
                     Artwork(url: topSong.artworkURL, side: 52, track: topSong.track)
                         .clipShape(.rect(cornerRadius: 8, style: .continuous))
                     VStack(alignment: .leading, spacing: 1) {
-                        Text("Top Song").font(.caption.weight(.semibold)).foregroundStyle(Color.waveSecondary)
-                        Text(topSong.title).font(.headline).lineLimit(1)
-                        Text("\(topSong.subtitle ?? "") · \(counted(topSong.plays, "play"))").font(.subheadline).foregroundStyle(Color.waveSecondary).lineLimit(1)
+                        Text("Top Song").appTextFont(.caption, weight: .semibold).foregroundStyle(Color.waveSecondary)
+                        Text(topSong.title).appTextFont(.headline).lineLimit(1)
+                        Text("\(topSong.subtitle ?? "") · \(counted(topSong.plays, "play"))").appTextFont(.subheadline).foregroundStyle(Color.waveSecondary).lineLimit(1)
                     }
                     Spacer(minLength: 0)
                 }
@@ -114,7 +114,7 @@ struct HeroCard: View {
             }
             if total.hasTime, total.playsWithoutLength > 0 {
                 Text("\(counted(total.playsWithoutLength, "play")) without a known length \(total.playsWithoutLength == 1 ? "is" : "are") not in the time.")
-                    .font(.footnote)
+                    .appTextFont(.footnote)
                     .padding(.top, 8)
             }
         }
@@ -172,7 +172,7 @@ struct TimelineCard: View {
             if let selected {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(text(selected)).waveFont(.number)
-                    Text(stats.range.barTitle(selected.start)).font(.footnote).foregroundStyle(Color.waveSecondary)
+                    Text(stats.range.barTitle(selected.start)).appTextFont(.footnote).foregroundStyle(Color.waveSecondary)
                 }
                 .accessibilityElement(children: .combine)
             }
@@ -268,7 +268,7 @@ struct ClockCard: View {
             VStack(alignment: .leading, spacing: 20) {
                 VStack(alignment: .leading, spacing: 2) {
                     WaveSectionTitle(main.listener)
-                    Text("You listen most around \(hourName(busiest)).").font(.subheadline).foregroundStyle(Color.waveSecondary)
+                    Text("You listen most around \(hourName(busiest)).").appTextFont(.subheadline).foregroundStyle(Color.waveSecondary)
                 }
                 clock(busiest: busiest).accessibilityHidden(true)
                 let layout = size.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12)) : AnyLayout(HStackLayout(spacing: 0))
@@ -281,7 +281,7 @@ struct ClockCard: View {
                                 .frame(height: 24)
                                 .accessibilityHidden(true)
                             Text(parts[part, default: 0], format: .percent.precision(.fractionLength(0))).waveFont(.button)
-                            Text(part.title).font(.caption).foregroundStyle(Color.waveSecondary).lineLimit(1).minimumScaleFactor(0.7)
+                            Text(part.title).appTextFont(.caption).foregroundStyle(Color.waveSecondary).lineLimit(1).minimumScaleFactor(0.7)
                         }
                         .frame(maxWidth: .infinity)
                         .accessibilityElement(children: .combine)
@@ -302,7 +302,7 @@ struct ClockCard: View {
             ClockRays(shares: shares.enumerated().map { $0.offset == busiest ? $0.element : 0 }, growth: growth).stroke(tint, style: stroke)
             VStack(spacing: 0) {
                 Text(hourName(busiest, minutes: false)).waveFont(.number)
-                Text(counted(stats.hours[busiest], "play")).font(.footnote).foregroundStyle(Color.waveSecondary)
+                Text(counted(stats.hours[busiest], "play")).appTextFont(.footnote).foregroundStyle(Color.waveSecondary)
             }
             .lineLimit(1)
             .minimumScaleFactor(0.5)
@@ -319,7 +319,7 @@ struct ClockCard: View {
     }
 
     private func label(_ hour: Int) -> some View {
-        Text(hourName(hour, minutes: false)).font(.system(size: 12, weight: .medium)).foregroundStyle(Color.waveSecondary).fixedSize()
+        Text(hourName(hour, minutes: false)).appTextFont(size: 12, weight: .medium).foregroundStyle(Color.waveSecondary).fixedSize()
     }
 }
 
@@ -362,13 +362,13 @@ struct StreakCard: View {
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 0) {
                     Text(text(stats.currentStreak)).waveFont(.title)
-                    Text("Current streak").font(.subheadline).foregroundStyle(Color.waveSecondary)
+                    Text("Current streak").appTextFont(.subheadline).foregroundStyle(Color.waveSecondary)
                 }
                 .accessibilityElement(children: .combine)
                 Spacer(minLength: 0)
                 VStack(alignment: .trailing, spacing: 0) {
                     Text(text(stats.longestStreak)).waveFont(.button)
-                    Text("Longest").font(.subheadline).foregroundStyle(Color.waveSecondary)
+                    Text("Longest").appTextFont(.subheadline).foregroundStyle(Color.waveSecondary)
                 }
                 .accessibilityElement(children: .combine)
             }
@@ -405,7 +405,7 @@ private struct DayGrid: View {
                 HStack(spacing: 0) {
                     ForEach(0..<7) { day in
                         Text(calendar.veryShortStandaloneWeekdaySymbols[(calendar.firstWeekday - 1 + day) % 7])
-                            .font(.caption2.weight(.semibold))
+                            .appTextFont(.caption2, weight: .semibold)
                             .foregroundStyle(Color.waveSecondary)
                             .frame(maxWidth: .infinity)
                     }
@@ -479,7 +479,7 @@ struct TopSection: View {
                 }
             }
             if items.isEmpty {
-                Text("These plays don't name any \(kind == .albums ? "albums" : "artists").").font(.subheadline).foregroundStyle(Color.waveSecondary).waveCard()
+                Text("These plays don't name any \(kind == .albums ? "albums" : "artists").").appTextFont(.subheadline).foregroundStyle(Color.waveSecondary).waveCard()
             }
             if winners > 0 {
                 Podium(items: Array(items.prefix(winners)), isArtists: kind == .artists, tint: tint) { play($0, in: items) }.id(kind)
@@ -550,8 +550,8 @@ private struct Podium: View {
             Artwork(url: item.artworkURL, side: cover, isCircle: isArtists, track: item.track)
                 .shadow(color: .black.opacity(index == 0 ? 0.25 : 0), radius: 12, y: 6)
             VStack(spacing: 1) {
-                Text(item.title).font(.subheadline.weight(.semibold))
-                Text(counted(item.plays, "play")).font(.caption).foregroundStyle(Color.waveSecondary)
+                Text(item.title).appTextFont(.subheadline, weight: .semibold)
+                Text(counted(item.plays, "play")).appTextFont(.caption).foregroundStyle(Color.waveSecondary)
             }
             .lineLimit(1)
             Text((index + 1).formatted())
@@ -589,12 +589,12 @@ private struct TopRow: View {
                 .frame(minWidth: 20)
             Artwork(url: item.artworkURL, side: Metrics.rowArtwork, isCircle: isArtist, track: item.track)
             VStack(alignment: .leading, spacing: 2) {
-                Text(item.title).font(.body).lineLimit(size.isAccessibilitySize ? 3 : 1)
+                Text(item.title).appTextFont(.body).lineLimit(size.isAccessibilitySize ? 3 : 1)
                 let layout = size.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(spacing: 12))
                 layout {
                     if let subtitle = item.subtitle {
                         Text(subtitle)
-                            .font(.subheadline)
+                            .appTextFont(.subheadline)
                             .lineLimit(size.isAccessibilitySize ? 3 : 1)
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }

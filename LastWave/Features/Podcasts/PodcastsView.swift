@@ -104,7 +104,7 @@ private struct PodcastContent: View {
                 Artwork(url: page.show.artworkURL, side: 120)
                 VStack(alignment: .leading, spacing: 6) {
                     Text(page.show.title).waveFont(.title).lineLimit(3).accessibilityAddTraits(.isHeader)
-                    if let publisher = page.show.publisher { Text(publisher).font(.subheadline).foregroundStyle(Color.waveSecondary) }
+                    if let publisher = page.show.publisher { Text(publisher).appTextFont(.subheadline).foregroundStyle(Color.waveSecondary) }
                 }
             }
             Button(isFollowed ? "Following" : "Follow", systemImage: isFollowed ? "checkmark" : "plus") {
@@ -162,9 +162,9 @@ private struct ShowShelf: View {
                         NavigationLink(value: Route.podcast(show)) {
                             VStack(alignment: .leading, spacing: 4) {
                                 Artwork(url: show.artworkURL, side: Metrics.cardArtwork).padding(.bottom, 4)
-                                Text(show.title).font(.subheadline.weight(.semibold)).lineLimit(2)
+                                Text(show.title).appTextFont(.subheadline, weight: .semibold).lineLimit(2)
                                 if let publisher = show.publisher {
-                                    Text(publisher).font(.footnote).foregroundStyle(Color.waveSecondary).lineLimit(1)
+                                    Text(publisher).appTextFont(.footnote).foregroundStyle(Color.waveSecondary).lineLimit(1)
                                 }
                             }
                             .multilineTextAlignment(.leading)
@@ -225,8 +225,8 @@ private struct EpisodeRow: View {
                 HStack(spacing: 12) {
                     Artwork(url: episode.track.artworkURL, side: 64)
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(episode.track.title).font(.body.weight(isCurrent ? .bold : .medium)).lineLimit(2)
-                        Text(details(progress)).font(.footnote).foregroundStyle(Color.waveSecondary).lineLimit(1)
+                        Text(episode.track.title).appTextFont(.body, weight: isCurrent ? .bold : .medium).lineLimit(2)
+                        Text(details(progress)).appTextFont(.footnote).foregroundStyle(Color.waveSecondary).lineLimit(1)
                         if let progress, !progress.isFinished {
                             ProgressView(value: progress.fraction).tint(Color.waveAccent).accessibilityLabel("Heard")
                         }

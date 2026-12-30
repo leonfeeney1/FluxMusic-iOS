@@ -31,11 +31,11 @@ struct DownloadsView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(services.downloads.totalBytes, format: .byteCount(style: .file)).waveFont(.display)
                     Text("\(songCount(groups.finished.count)) on this device")
-                        .font(.subheadline)
+                        .appTextFont(.subheadline)
                         .foregroundStyle(Color.waveSecondary)
                     if services.settings.smartCacheEnabled {
                         Text("Smart Cache on · limit \(Int64(services.settings.smartCacheCapMB) * 1_000_000, format: .byteCount(style: .file))")
-                            .font(.footnote)
+                            .appTextFont(.footnote)
                             .foregroundStyle(Color.waveAccent)
                     }
                 }
@@ -173,7 +173,7 @@ private struct DownloadRow<Trailing: View>: View {
                     }
                     Text(status).lineLimit(isError ? nil : 1).monospacedDigit()
                 }
-                .font(.subheadline)
+                .appTextFont(.subheadline)
                 .foregroundStyle(Color.waveSecondary)
             }
             .accessibilityElement(children: .combine)

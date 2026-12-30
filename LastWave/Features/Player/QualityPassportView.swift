@@ -14,7 +14,7 @@ struct QualityPassportView: View {
                         header(quality)
                         rows(quality)
                         Text("Delivered values come from the stream itself. If an addon cannot give the quality you asked for, FluxMusic plays the best it offered and says so here.")
-                            .font(.footnote)
+                            .appTextFont(.footnote)
                             .foregroundStyle(Color.waveSecondary)
                     }
                 } else {
@@ -41,10 +41,10 @@ struct QualityPassportView: View {
                 .waveFont(.section)
                 .foregroundStyle(Color.waveAccent)
             if let track = services.player.current {
-                Text(track.title).font(.headline).lineLimit(1)
-                Text(track.artistLine).font(.subheadline).foregroundStyle(Color.waveSecondary).lineLimit(1)
+                Text(track.title).appTextFont(.headline).lineLimit(1)
+                Text(track.artistLine).appTextFont(.subheadline).foregroundStyle(Color.waveSecondary).lineLimit(1)
             }
-            Text(verdict(quality)).font(.subheadline)
+            Text(verdict(quality)).appTextFont(.subheadline)
         }
         .waveCard()
     }

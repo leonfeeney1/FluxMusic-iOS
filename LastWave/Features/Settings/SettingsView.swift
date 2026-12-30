@@ -42,10 +42,10 @@ extension SettingsView {
                             .accessibilityHidden(true)
                         VStack(alignment: .leading, spacing: 1) {
                             Text(folder.title)
-                                .font(.body)
+                                .appTextFont(.body)
                                 .foregroundStyle(Color.primary)
                             Text(folder.detail)
-                                .font(.footnote)
+                                .appTextFont(.footnote)
                                 .foregroundStyle(Color.waveSecondary)
                                 .lineLimit(1)
                         }
@@ -134,7 +134,7 @@ struct SettingsFolderView: View {
                 .accessibilityValue(settings.directSource.title)
             }
             Text(settings.directSource.detail)
-                .font(.footnote)
+                .appTextFont(.footnote)
                 .foregroundStyle(Color.waveSecondary)
             RouteRow(title: "Equalizer", value: equalizerSummary(settings.equalizer), route: .equalizer)
             RouteRow(title: "Headphones", value: settings.headphones.isEmpty ? "None" : settings.headphones.count.formatted(), route: .headphones)
@@ -169,7 +169,7 @@ struct SettingsFolderView: View {
                 }
                 Slider(value: Binding(get: { settings.tempo }, set: { services.player.setRate(Float($0)) }), in: 0.5...2, step: 0.05)
                 Text("Speeds up or slows down the song; pitch stays put. Also in the player menu.")
-                    .font(.footnote).foregroundStyle(Color.waveSecondary)
+                    .appTextFont(.footnote).foregroundStyle(Color.waveSecondary)
             }
             VStack(alignment: .leading, spacing: 8) {
                 HStack {
@@ -183,7 +183,7 @@ struct SettingsFolderView: View {
                     Button("Reset Pitch") { settings.pitchSemitones = 0 }
                 }
                 Text("Raises or lowers the key without changing tempo. Extreme shifts can sound grainy.")
-                    .font(.footnote).foregroundStyle(Color.waveSecondary)
+                    .appTextFont(.footnote).foregroundStyle(Color.waveSecondary)
             }
         }
     }
@@ -254,7 +254,7 @@ struct SettingsFolderView: View {
     @ViewBuilder private func appearance(settings: AppSettings) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("THEME")
-                .font(.footnote)
+                .appTextFont(.footnote)
                 .foregroundStyle(Color.waveSecondary)
                 .padding(.horizontal, 16)
                 .accessibilityAddTraits(.isHeader)
@@ -462,7 +462,7 @@ struct AppleGroup<Content: View>: View {
         VStack(alignment: .leading, spacing: 8) {
             if let title {
                 Text(title.uppercased())
-                    .font(.footnote)
+                    .appTextFont(.footnote)
                     .foregroundStyle(Color.waveSecondary)
                     .padding(.horizontal, 16)
                     .accessibilityAddTraits(.isHeader)
@@ -479,7 +479,7 @@ struct AppleGroup<Content: View>: View {
             .liquidGlassCard(radius: 12)
             if let footer {
                 Text(footer)
-                    .font(.footnote)
+                    .appTextFont(.footnote)
                     .foregroundStyle(Color.waveSecondary)
                     .padding(.horizontal, 16)
             }
@@ -530,12 +530,12 @@ private struct ThemePickerGroup: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline) {
                 Text("COLOUR THEME")
-                    .font(.footnote)
+                    .appTextFont(.footnote)
                     .foregroundStyle(Color.waveSecondary)
                     .accessibilityAddTraits(.isHeader)
                 Spacer(minLength: 0)
                 Text(followsIcon ? "\(current.title) · from icon" : current.title)
-                    .font(.footnote.weight(.semibold))
+                    .appTextFont(.footnote, weight: .semibold)
                     .foregroundStyle(Color.waveAccent)
             }
             .padding(.horizontal, 16)
@@ -565,7 +565,7 @@ private struct ThemePickerGroup: View {
                 } label: {
                     Label(followsIcon ? "Matching App Icon" : "Match App Icon",
                           systemImage: followsIcon ? "checkmark.circle.fill" : "app.badge")
-                        .font(.subheadline.weight(.semibold))
+                        .appTextFont(.subheadline, weight: .semibold)
                         .padding(.horizontal, 14)
                         .frame(height: 36)
                         .background(Color.waveControl, in: .capsule)
@@ -573,7 +573,7 @@ private struct ThemePickerGroup: View {
                 .buttonStyle(.plain)
                 .foregroundStyle(followsIcon ? Color.waveAccent : Color.primary)
                 Text("Tap a card — the whole app changes instantly.")
-                    .font(.footnote)
+                    .appTextFont(.footnote)
                     .foregroundStyle(Color.waveSecondary)
             }
             .padding(.horizontal, 16)
@@ -645,7 +645,7 @@ private struct ThemePreviewCard: View {
                                       lineWidth: isCurrent ? 2.5 : 0.5)
                 }
                 Text(theme.title)
-                    .font(.subheadline.weight(isCurrent ? .bold : .medium))
+                    .appTextFont(.subheadline, weight: isCurrent ? .bold : .medium)
                     .foregroundStyle(isCurrent ? Color.primary : Color.waveSecondary)
                     .padding(.top, 7)
             }

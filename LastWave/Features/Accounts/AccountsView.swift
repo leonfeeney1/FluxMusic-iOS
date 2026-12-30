@@ -14,7 +14,7 @@ struct AccountsView: View {
         WaveScrollPage {
             VStack(alignment: .leading, spacing: Metrics.gridGap) {
                 Text("Bring your playlists and liked songs along. Music plays with or without an account.")
-                    .font(.subheadline)
+                    .appTextFont(.subheadline)
                     .foregroundStyle(Color.waveSecondary)
                 ForEach(MusicService.allCases) { service in
                     AccountCard(
@@ -23,7 +23,7 @@ struct AccountsView: View {
                     )
                 }
                 Text("Logins stay in this device's keychain and are only ever sent to the service itself.")
-                    .font(.footnote)
+                    .appTextFont(.footnote)
                     .foregroundStyle(Color.waveSecondary)
             }
         }
@@ -58,7 +58,7 @@ private struct AccountCard: View {
                     Artwork(url: account.artworkURL, side: 48, isCircle: true)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(service.title).waveFont(.section)
-                        Text(account.name).font(.subheadline).foregroundStyle(Color.waveSecondary)
+                        Text(account.name).appTextFont(.subheadline).foregroundStyle(Color.waveSecondary)
                     }
                 }
                 .accessibilityElement(children: .combine)
@@ -70,7 +70,7 @@ private struct AccountCard: View {
             } else {
                 VStack(alignment: .leading, spacing: 4) {
                     WaveSectionTitle(service.title)
-                    Text(service.pitch).font(.subheadline).foregroundStyle(Color.waveSecondary)
+                    Text(service.pitch).appTextFont(.subheadline).foregroundStyle(Color.waveSecondary)
                 }
             }
             let isConnected = account?.isExpired == false
@@ -104,7 +104,7 @@ private struct AccountCard: View {
             Toggle("Sync Likes and Playlists", isOn: Binding { sync.isOn } set: { sync.setOn($0) }).waveToggle()
             Toggle("Sync History", isOn: Binding { history.isOn } set: { history.setOn($0) }).waveToggle()
             Text("Changes go both ways. Playlists you delete in one place stay in the other.")
-                .font(.footnote)
+                .appTextFont(.footnote)
                 .foregroundStyle(Color.waveSecondary)
             if let problem = sync.problem ?? history.problem { ProblemLabel(problem) }
             if sync.isOn || history.isOn {
@@ -127,7 +127,7 @@ private struct AccountCard: View {
                     .frame(minHeight: Metrics.minTapTarget)
                     .disabled(isRunning)
                 }
-                .font(.footnote)
+                .appTextFont(.footnote)
             }
         }
     }
@@ -181,7 +181,7 @@ struct ProblemLabel: View {
         } icon: {
             Image(systemName: "exclamationmark.circle.fill").foregroundStyle(.red)
         }
-        .font(.subheadline)
+        .appTextFont(.subheadline)
     }
 }
 
@@ -199,7 +199,7 @@ private struct PasteLoginView: View {
         NavigationStack {
             WaveScrollPage {
                 VStack(alignment: .leading, spacing: 12) {
-                    Text(service.pasteHelp).font(.subheadline).foregroundStyle(Color.waveSecondary)
+                    Text(service.pasteHelp).appTextFont(.subheadline).foregroundStyle(Color.waveSecondary)
                     HStack(spacing: 12) {
                         SecretField(title: service == .spotify ? "sp_dc" : "Cookies", text: $text)
                             .onSubmit(connect)
@@ -294,7 +294,7 @@ private struct ChannelPicker: View {
             Artwork(url: channel.artworkURL, side: 40, isCircle: true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(channel.name)
-                if let handle = channel.handle { Text(handle).font(.footnote).foregroundStyle(Color.waveSecondary) }
+                if let handle = channel.handle { Text(handle).appTextFont(.footnote).foregroundStyle(Color.waveSecondary) }
             }
             Spacer(minLength: 0)
             if channel.isActive { Image(systemName: "checkmark").font(.body.bold()).accessibilityHidden(true) }

@@ -12,7 +12,7 @@ struct ListeningHeatmapCard: View {
             VStack(alignment: .leading, spacing: 16) {
                 VStack(alignment: .leading, spacing: 2) {
                     WaveSectionTitle("Listening Map")
-                    Text(summary(peak: peak)).font(.subheadline).foregroundStyle(Color.waveSecondary)
+                    Text(summary(peak: peak)).appTextFont(.subheadline).foregroundStyle(Color.waveSecondary)
                 }
                 grid(peak: peak)
                 legend
@@ -36,7 +36,7 @@ struct ListeningHeatmapCard: View {
             ForEach(0..<7, id: \.self) { day in
                 HStack(spacing: 3) {
                     Text(Self.days[day])
-                        .font(.caption2)
+                        .appTextFont(.caption2)
                         .foregroundStyle(Color.waveSecondary)
                         .frame(width: 30, alignment: .leading)
                     ForEach(0..<24, id: \.self) { hour in
@@ -50,7 +50,7 @@ struct ListeningHeatmapCard: View {
                 Spacer().frame(width: 30)
                 ForEach([0, 6, 12, 18], id: \.self) { hour in
                     Text(hourName(hour, minutes: false))
-                        .font(.caption2)
+                        .appTextFont(.caption2)
                         .foregroundStyle(Color.waveSecondary)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
@@ -69,13 +69,13 @@ struct ListeningHeatmapCard: View {
 
     private var legend: some View {
         HStack(spacing: 6) {
-            Text("Less").font(.caption2).foregroundStyle(Color.waveSecondary)
+            Text("Less").appTextFont(.caption2).foregroundStyle(Color.waveSecondary)
             ForEach([0.18, 0.4, 0.65, 1.0], id: \.self) { opacity in
                 RoundedRectangle(cornerRadius: 2, style: .continuous)
                     .fill(Color.waveAccent.opacity(opacity))
                     .frame(width: 14, height: 14)
             }
-            Text("More").font(.caption2).foregroundStyle(Color.waveSecondary)
+            Text("More").appTextFont(.caption2).foregroundStyle(Color.waveSecondary)
             Spacer()
         }
         .accessibilityHidden(true)

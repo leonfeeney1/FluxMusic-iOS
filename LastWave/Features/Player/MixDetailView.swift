@@ -82,9 +82,9 @@ struct MixDetail: View {
     private var diagnostics: some View {
         VStack(alignment: .leading, spacing: 6) {
             WaveSectionTitle("Diagnostics")
-            Text(outcomeLine).font(.subheadline.weight(.semibold))
-            if let confidence = confidenceLine { Text(confidence).font(.footnote).foregroundStyle(Color.waveSecondary) }
-            Text(detailLine).font(.footnote).foregroundStyle(Color.waveSecondary)
+            Text(outcomeLine).appTextFont(.subheadline, weight: .semibold)
+            if let confidence = confidenceLine { Text(confidence).appTextFont(.footnote).foregroundStyle(Color.waveSecondary) }
+            Text(detailLine).appTextFont(.footnote).foregroundStyle(Color.waveSecondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .waveCard()
@@ -122,8 +122,8 @@ struct MixDetail: View {
         VStack(alignment: .leading, spacing: 8) {
             WaveSectionTitle(title)
             content().accessibilityHidden(true)
-            Text(calculation).font(.subheadline.weight(.semibold)).monospacedDigit()
-            if !note.isEmpty { Text(note).font(.footnote).foregroundStyle(Color.waveSecondary) }
+            Text(calculation).appTextFont(.subheadline, weight: .semibold).monospacedDigit()
+            if !note.isEmpty { Text(note).appTextFont(.footnote).foregroundStyle(Color.waveSecondary) }
         }
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -195,14 +195,14 @@ private struct SongRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
                     Circle().fill(color).frame(width: 8, height: 8)
-                    Text(label).font(.footnote).foregroundStyle(Color.waveSecondary)
+                    Text(label).appTextFont(.footnote).foregroundStyle(Color.waveSecondary)
                 }
-                Text(track.title).font(.subheadline.weight(.semibold)).lineLimit(1)
+                Text(track.title).appTextFont(.subheadline, weight: .semibold).lineLimit(1)
             }
             Spacer(minLength: 8)
             VStack(alignment: .trailing, spacing: 0) {
                 Text(bpm.map { $0.formatted(.number.precision(.fractionLength(1))) } ?? "–").waveFont(.title).monospacedDigit()
-                Text("BPM").font(.caption2).foregroundStyle(Color.waveSecondary)
+                Text("BPM").appTextFont(.caption2).foregroundStyle(Color.waveSecondary)
             }
             .fixedSize()
         }
@@ -254,7 +254,7 @@ private struct TempoGraph: View {
     }
 
     private func label(_ bpm: Double, at point: CGPoint, anchor: UnitPoint, in context: GraphicsContext) {
-        let text = Text(bpm.formatted(.number.precision(.fractionLength(0...1)))).font(.caption.weight(.semibold)).foregroundStyle(Color.waveSecondary)
+        let text = Text(bpm.formatted(.number.precision(.fractionLength(0...1)))).appTextFont(.caption, weight: .semibold).foregroundStyle(Color.waveSecondary)
         context.draw(text, at: point, anchor: anchor)
     }
 }
@@ -319,7 +319,7 @@ private struct MixScale {
         for (time, name) in names {
             context.fill(Path(CGRect(x: x(time), y: 0, width: 1, height: height)), with: .color(.primary.opacity(0.14)))
             guard let name else { continue }
-            context.draw(Text(name).font(.caption2).foregroundStyle(Color.waveSecondary), at: CGPoint(x: x(time) + 5, y: height), anchor: .bottomLeading)
+            context.draw(Text(name).appTextFont(.caption2).foregroundStyle(Color.waveSecondary), at: CGPoint(x: x(time) + 5, y: height), anchor: .bottomLeading)
         }
     }
 

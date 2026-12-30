@@ -47,7 +47,7 @@ struct LibraryView: View {
     private func header() -> some View {
         VStack(alignment: .leading, spacing: 2) {
             HStack(spacing: 12) {
-                Text("Library").font(.largeTitle.weight(.bold)).accessibilityAddTraits(.isHeader)
+                Text("Library").appTextFont(.largeTitle, weight: .bold).accessibilityAddTraits(.isHeader)
                 Spacer(minLength: 0)
                 NavigationLink(value: Route.settings) {
                     Image(systemName: "gearshape")
@@ -116,10 +116,10 @@ struct LibraryView: View {
                     .foregroundStyle(Color.waveAccent)
                     .frame(width: 28)
                     .accessibilityHidden(true)
-                Text(title).font(.body)
+                Text(title).appTextFont(.body)
                 Spacer(minLength: 0)
                 if !typeSize.isAccessibilitySize {
-                    Text(detail).font(.footnote).foregroundStyle(Color.waveSecondary).lineLimit(1)
+                    Text(detail).appTextFont(.footnote).foregroundStyle(Color.waveSecondary).lineLimit(1)
                 }
                 Image(systemName: "chevron.right").font(.caption2.weight(.semibold)).foregroundStyle(Color.waveSecondary.opacity(0.6)).accessibilityHidden(true)
             }
@@ -145,7 +145,7 @@ struct LibraryView: View {
     private func sectionHeader<Trailing: View>(_ title: String, @ViewBuilder trailing: () -> Trailing) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline, spacing: 12) {
-                Text(title).font(.title2.weight(.bold)).accessibilityAddTraits(.isHeader)
+                Text(title).appTextFont(.title2, weight: .bold).accessibilityAddTraits(.isHeader)
                 Spacer(minLength: 0)
                 trailing()
             }
@@ -159,7 +159,7 @@ struct LibraryView: View {
     }
 
     private func seeAll(_ title: String, route: Route) -> some View {
-        NavigationLink(value: route) { Text(title).font(.subheadline) }
+        NavigationLink(value: route) { Text(title).appTextFont(.subheadline) }
             .foregroundStyle(Color.waveAccent)
     }
 
@@ -201,8 +201,8 @@ struct LibraryView: View {
                 .overlay { RoundedRectangle(cornerRadius: 8, style: .continuous).strokeBorder(Color.primary.opacity(0.08), lineWidth: 0.5) }
                 .shadow(color: .black.opacity(0.18), radius: 8, y: 3)
             VStack(alignment: .leading, spacing: 1) {
-                Text(title).font(.subheadline.weight(.semibold)).lineLimit(1)
-                Text(detail).font(.footnote).foregroundStyle(Color.waveSecondary).lineLimit(1)
+                Text(title).appTextFont(.subheadline, weight: .semibold).lineLimit(1)
+                Text(detail).appTextFont(.footnote).foregroundStyle(Color.waveSecondary).lineLimit(1)
             }
         }
         .contentShape(.rect)
@@ -246,8 +246,8 @@ struct LibraryView: View {
                                                 .strokeBorder(Color.primary.opacity(0.08), lineWidth: 0.5)
                                         }
                                     VStack(alignment: .leading, spacing: 1) {
-                                        Text(track.title).font(.subheadline).lineLimit(1)
-                                        Text(track.artistLine).font(.footnote).foregroundStyle(Color.waveSecondary).lineLimit(1)
+                                        Text(track.title).appTextFont(.subheadline).lineLimit(1)
+                                        Text(track.artistLine).appTextFont(.footnote).foregroundStyle(Color.waveSecondary).lineLimit(1)
                                     }
                                 }.frame(width: 148)
                             }.buttonStyle(.plain)
@@ -272,7 +272,7 @@ struct LibraryView: View {
 
             if library.playlists.isEmpty {
                 Text("No playlists yet. Create one, or import a playlist you already have.")
-                    .font(.subheadline).foregroundStyle(Color.waveSecondary)
+                    .appTextFont(.subheadline).foregroundStyle(Color.waveSecondary)
                     .padding(.horizontal, Metrics.margin)
             } else {
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 16, alignment: .top),
@@ -302,7 +302,7 @@ struct LibraryView: View {
                                     .foregroundStyle(Color.waveAccent)
                             }
                             .accessibilityHidden(true)
-                        Text("Import Playlist").font(.body)
+                        Text("Import Playlist").appTextFont(.body)
                         Spacer(minLength: 0)
                         Image(systemName: "chevron.right")
                             .font(.caption.weight(.semibold))
@@ -344,7 +344,7 @@ struct LibraryView: View {
                             NavigationLink(value: Route.artist(artist)) {
                                 VStack(spacing: 6) {
                                     Artwork(url: artist.artworkURL, side: 76, isCircle: true)
-                                    Text(artist.name).font(.subheadline).lineLimit(1).frame(width: 84)
+                                    Text(artist.name).appTextFont(.subheadline).lineLimit(1).frame(width: 84)
                                 }
                             }.buttonStyle(.plain)
                         }
@@ -385,8 +385,8 @@ struct LibraryView: View {
                 .frame(width: 28)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 1) {
-                Text(title).font(.body)
-                Text(detail).font(.footnote).foregroundStyle(Color.waveSecondary).lineLimit(2)
+                Text(title).appTextFont(.body)
+                Text(detail).appTextFont(.footnote).foregroundStyle(Color.waveSecondary).lineLimit(2)
             }
             Spacer(minLength: 0)
             Image(systemName: "chevron.right")
@@ -458,8 +458,8 @@ struct LibraryView: View {
                                             .strokeBorder(Color.primary.opacity(0.08), lineWidth: 0.5)
                                     }
                                 VStack(alignment: .leading, spacing: 1) {
-                                    Text(track.title).font(.callout).lineLimit(1)
-                                    Text(track.artistLine).font(.subheadline).foregroundStyle(Color.waveSecondary).lineLimit(1)
+                                    Text(track.title).appTextFont(.callout).lineLimit(1)
+                                    Text(track.artistLine).appTextFont(.subheadline).foregroundStyle(Color.waveSecondary).lineLimit(1)
                                 }
                                 Spacer(minLength: 0)
                                 Image(systemName: "play.fill").font(.footnote).foregroundStyle(Color.waveAccent)
@@ -491,7 +491,7 @@ struct LibraryView: View {
                         Button { navigator.open(.artist(artist)) } label: {
                             HStack(spacing: 12) {
                                 Artwork(url: artist.artworkURL, side: Metrics.rowArtwork, isCircle: true)
-                                Text(artist.name).font(.body).lineLimit(1)
+                                Text(artist.name).appTextFont(.body).lineLimit(1)
                                 Spacer(minLength: 0)
                             }
                             .padding(.horizontal, 16)
@@ -563,9 +563,9 @@ private struct PlaylistCard: View {
                     }
                 }
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(playlist.name).font(.subheadline.weight(.semibold)).lineLimit(2)
+                    Text(playlist.name).appTextFont(.subheadline, weight: .semibold).lineLimit(2)
                     Text(songCount(playlist.tracks.count))
-                        .font(.footnote).foregroundStyle(Color.waveSecondary)
+                        .appTextFont(.footnote).foregroundStyle(Color.waveSecondary)
                 }
             }
             .contentShape(.rect)

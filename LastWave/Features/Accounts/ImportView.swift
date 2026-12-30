@@ -36,7 +36,7 @@ struct ImportView: View {
                     .padding(.horizontal, 16)
                     .frame(minHeight: 60)
                     .connectedRow(index: 0, count: 1)
-                    Text("Public playlists on Spotify, Apple Music and YouTube.").font(.footnote).foregroundStyle(Color.waveSecondary)
+                    Text("Public playlists on Spotify, Apple Music and YouTube.").appTextFont(.footnote).foregroundStyle(Color.waveSecondary)
                     Button("Import", action: importLink)
                         .prominentAction()
                         .disabled(link.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
@@ -93,7 +93,7 @@ private struct ImportStateCard: View {
                 VStack(alignment: .leading, spacing: 8) {
                     Text(title).waveFont(.section)
                     ProgressView(value: Double(done), total: Double(max(total, 1))).tint(Color.waveAccent)
-                    Text("\(done) of \(total) songs").font(.subheadline).monospacedDigit().foregroundStyle(Color.waveSecondary)
+                    Text("\(done) of \(total) songs").appTextFont(.subheadline).monospacedDigit().foregroundStyle(Color.waveSecondary)
                 }
                 Button("Cancel") { services.importer.reset() }.secondaryAction()
             case .finished(let result): finished(result)
@@ -109,10 +109,10 @@ private struct ImportStateCard: View {
     private func finished(_ result: ImportResult) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(result.title).waveFont(.section)
-            Text("\(songCount(result.found)) imported").font(.subheadline).foregroundStyle(Color.waveSecondary)
+            Text("\(songCount(result.found)) imported").appTextFont(.subheadline).foregroundStyle(Color.waveSecondary)
             if result.isCutShort {
                 Text("The public page only lists the first songs. Sign in to the service to import all of them.")
-                    .font(.subheadline)
+                    .appTextFont(.subheadline)
                     .foregroundStyle(Color.waveSecondary)
             }
         }
@@ -121,7 +121,7 @@ private struct ImportStateCard: View {
                 LazyVStack(alignment: .leading, spacing: 8) {
                     ForEach(Array(result.missing.enumerated()), id: \.offset) { Text($1) }
                 }
-                .font(.subheadline)
+                .appTextFont(.subheadline)
                 .foregroundStyle(Color.waveSecondary)
                 .padding(.top, 8)
             }
@@ -182,7 +182,7 @@ struct AccountPlaylistsView: View {
                 cover().accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title).lineLimit(2)
-                    if let subtitle { Text(subtitle).font(.subheadline).foregroundStyle(Color.waveSecondary).lineLimit(1) }
+                    if let subtitle { Text(subtitle).appTextFont(.subheadline).foregroundStyle(Color.waveSecondary).lineLimit(1) }
                 }
                 Spacer(minLength: 0)
                 Image(systemName: "square.and.arrow.down").foregroundStyle(Color.waveSecondary).accessibilityHidden(true)

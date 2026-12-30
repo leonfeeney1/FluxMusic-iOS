@@ -126,10 +126,10 @@ struct ShelfHeader: View {
             HStack(alignment: .lastTextBaseline, spacing: Metrics.gridGap) {
                 VStack(alignment: .leading, spacing: 1) {
                     if let subtitle {
-                        Text(subtitle).font(.subheadline).foregroundStyle(Color.waveSecondary).lineLimit(1)
+                        Text(subtitle).appTextFont(.subheadline).foregroundStyle(Color.waveSecondary).lineLimit(1)
                     }
                     Text(title)
-                        .font(.title2.weight(.bold))
+                        .appTextFont(.title2, weight: .bold)
                         .lineLimit(1)
                         .accessibilityAddTraits(.isHeader)
                 }
@@ -144,7 +144,7 @@ struct ShelfHeader: View {
                                     .accessibilityHidden(true)
                             }
                         }
-                        .font(.subheadline)
+                        .appTextFont(.subheadline)
                         .foregroundStyle(Color.waveAccent)
                         .frame(minHeight: Metrics.minTapTarget)
                         .contentShape(.rect)
@@ -164,7 +164,7 @@ struct ChipStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.subheadline.weight(.semibold))
+            .appTextFont(.subheadline, weight: .semibold)
             .lineLimit(1)
             .foregroundStyle(isOn ? Color.waveOnAccent : Color.primary)
             .padding(.horizontal, 14)
@@ -228,11 +228,11 @@ private struct CardText: View {
         VStack(alignment: item.isArtist ? .center : .leading, spacing: 1) {
             HStack(alignment: .firstTextBaseline, spacing: 4) {
                 // Subheadline is 15pt and footnote 13pt at the default size.
-                Text(item.title).font(.subheadline.weight(.semibold)).lineLimit(1)
+                Text(item.title).appTextFont(.subheadline, weight: .semibold).lineLimit(1)
                 if item.isExplicit { ExplicitBadge() }
             }
             if let caption = item.caption(on: pageArtist), !caption.isEmpty {
-                Text(caption).font(.footnote).foregroundStyle(Color.waveSecondary).lineLimit(1)
+                Text(caption).appTextFont(.footnote).foregroundStyle(Color.waveSecondary).lineLimit(1)
             }
         }
         .multilineTextAlignment(item.isArtist ? .center : .leading)
@@ -259,10 +259,10 @@ struct ItemRow: View {
                         .modifier(EditorialArtworkCorners(isCircle: item.isArtist))
                     VStack(alignment: .leading, spacing: 1) {
                         HStack(spacing: 4) {
-                            Text(item.title).font(.body).lineLimit(1)
+                            Text(item.title).appTextFont(.body).lineLimit(1)
                             if item.isExplicit { ExplicitBadge() }
                         }
-                        Text(item.labelledCaption).font(.subheadline).foregroundStyle(Color.waveSecondary).lineLimit(1)
+                        Text(item.labelledCaption).appTextFont(.subheadline).foregroundStyle(Color.waveSecondary).lineLimit(1)
                     }
                     Spacer(minLength: 0)
                 }

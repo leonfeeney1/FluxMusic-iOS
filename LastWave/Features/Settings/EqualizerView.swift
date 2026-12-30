@@ -34,7 +34,7 @@ struct EqualizerView: View {
                 .background(Color.waveCard)
                 .clipShape(.rect(cornerRadius: Metrics.cardRadius, style: .continuous))
                 Text("Lower the preamp if raised bands sound distorted.")
-                    .font(.footnote)
+                    .appTextFont(.footnote)
                     .foregroundStyle(Color.waveSecondary)
             }
             .modifier(OffState(isOn: settings.equalizer.isEnabled))
@@ -100,7 +100,7 @@ struct EqualizerView: View {
                 }
                 Spacer(minLength: 0)
                 Text("\(frequencyLabel(filter.frequency))Hz · \(gainLabel(filter.gain)) dB · Q \(filter.quality.formatted(.number.precision(.fractionLength(2))))")
-                    .font(.footnote).foregroundStyle(Color.waveSecondary).monospacedDigit()
+                    .appTextFont(.footnote).foregroundStyle(Color.waveSecondary).monospacedDigit()
                 Button(role: .destructive) {
                     if settings.parametricFilters.indices.contains(index) { settings.parametricFilters.remove(at: index) }
                 } label: {
@@ -109,21 +109,21 @@ struct EqualizerView: View {
                 .accessibilityLabel("Remove filter \(index + 1)")
             }
             HStack(spacing: 8) {
-                Text("Freq").font(.caption).foregroundStyle(Color.waveSecondary).frame(width: 36, alignment: .leading)
+                Text("Freq").appTextFont(.caption).foregroundStyle(Color.waveSecondary).frame(width: 36, alignment: .leading)
                 Slider(value: Binding(
                     get: { log10(max(filter.frequency, 20)) },
                     set: { if settings.parametricFilters.indices.contains(index) { settings.parametricFilters[index].frequency = pow(10, $0) } }
                 ), in: log10(20.0)...log10(20_000.0))
             }
             HStack(spacing: 8) {
-                Text("Gain").font(.caption).foregroundStyle(Color.waveSecondary).frame(width: 36, alignment: .leading)
+                Text("Gain").appTextFont(.caption).foregroundStyle(Color.waveSecondary).frame(width: 36, alignment: .leading)
                 Slider(value: Binding(
                     get: { filter.gain },
                     set: { if settings.parametricFilters.indices.contains(index) { settings.parametricFilters[index].gain = $0 } }
                 ), in: -12...12, step: 0.5)
             }
             HStack(spacing: 8) {
-                Text("Q").font(.caption).foregroundStyle(Color.waveSecondary).frame(width: 36, alignment: .leading)
+                Text("Q").appTextFont(.caption).foregroundStyle(Color.waveSecondary).frame(width: 36, alignment: .leading)
                 Slider(value: Binding(
                     get: { filter.quality },
                     set: { if settings.parametricFilters.indices.contains(index) { settings.parametricFilters[index].quality = $0 } }
@@ -241,7 +241,7 @@ private struct Fader: View {
             .overlay { VerticalDrag(isEnabled: isEnabled, pointsPerDecibel: pointsPerDecibel, gain: $gain) }
             Text(label)
         }
-        .font(.caption)
+        .appTextFont(.caption)
         .lineLimit(1)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(spokenLabel)

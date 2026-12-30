@@ -43,7 +43,7 @@ struct TrackRow: View {
                     VStack(alignment: .leading, spacing: 1) {
                         HStack(spacing: 4) {
                             Text(track.title)
-                                .font(.callout.weight(isCurrent ? .semibold : .regular))
+                                .appTextFont(.callout, weight: isCurrent ? .semibold : .regular)
                                 .foregroundStyle(isCurrent ? Color.waveAccent : Color.primary)
                                 .lineLimit(1)
                             if track.isExplicit { ExplicitBadge() }
@@ -57,7 +57,7 @@ struct TrackRow: View {
                             }
                             Text(track.artistLine).lineLimit(1)
                         }
-                        .font(.subheadline)
+                        .appTextFont(.subheadline)
                         .foregroundStyle(Color.waveSecondary)
                     }
                     Spacer(minLength: 0)
@@ -162,7 +162,7 @@ struct TrackRow: View {
             }
             .frame(width: 18, height: 18)
             Text(min(1, max(0, fraction)), format: .percent.precision(.fractionLength(0)))
-                .font(.caption2)
+                .appTextFont(.caption2)
                 .monospacedDigit()
                 .foregroundStyle(Color.waveSecondary)
         }

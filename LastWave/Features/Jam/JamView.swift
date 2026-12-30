@@ -96,8 +96,8 @@ private struct JamRoomView: View {
                 HStack(spacing: 12) {
                     Artwork(track: track, side: Metrics.rowArtwork)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(track.title).font(.body.weight(.medium)).lineLimit(1)
-                        Text(track.artistLine).font(.subheadline).foregroundStyle(Color.waveSecondary).lineLimit(1)
+                        Text(track.title).appTextFont(.body, weight: .medium).lineLimit(1)
+                        Text(track.artistLine).appTextFont(.subheadline).foregroundStyle(Color.waveSecondary).lineLimit(1)
                     }
                 }
             }
@@ -107,7 +107,7 @@ private struct JamRoomView: View {
                 ForEach(Array(room.upNext.enumerated()), id: \.offset) { _, song in
                     VStack(alignment: .leading, spacing: 2) {
                         Text(song.title).lineLimit(1)
-                        Text(song.artist).font(.subheadline).foregroundStyle(Color.waveSecondary).lineLimit(1)
+                        Text(song.artist).appTextFont(.subheadline).foregroundStyle(Color.waveSecondary).lineLimit(1)
                     }
                 }
             }
@@ -171,9 +171,9 @@ private struct JamChat: View {
             ForEach(services.jam.messages.suffix(20)) { bubble($0) }
             if let answered {
                 HStack {
-                    Text("Replying to \(answered.sender)").font(.footnote).foregroundStyle(Color.waveSecondary)
+                    Text("Replying to \(answered.sender)").appTextFont(.footnote).foregroundStyle(Color.waveSecondary)
                     Spacer(minLength: 0)
-                    Button("Cancel") { self.answered = nil }.font(.footnote)
+                    Button("Cancel") { self.answered = nil }.appTextFont(.footnote)
                 }
             }
             HStack(spacing: 8) {
@@ -191,7 +191,7 @@ private struct JamChat: View {
         let isMine = message.senderID == room.userID
         return VStack(alignment: .leading, spacing: 4) {
             if !isMine { Text(message.sender).waveFont(.label).foregroundStyle(Color.waveSecondary) }
-            if let quote = message.quote { Text(quote).font(.footnote).lineLimit(2).opacity(0.7) }
+            if let quote = message.quote { Text(quote).appTextFont(.footnote).lineLimit(2).opacity(0.7) }
             Text(message.text)
         }
         .foregroundStyle(isMine ? Color.waveOnAccent : Color.primary)

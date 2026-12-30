@@ -102,7 +102,7 @@ struct NowPlayingView: View {
         .overlay(alignment: .top) {
             if let gestureNote {
                 Label(gestureNote, systemImage: "hand.tap.fill")
-                    .font(.subheadline.weight(.semibold))
+                    .appTextFont(.subheadline, weight: .semibold)
                     .padding(.horizontal, 16)
                     .padding(.vertical, 10)
                     .background(.ultraThinMaterial, in: .capsule)
@@ -532,7 +532,7 @@ private struct TrackHeading: View {
                     if track.isExplicit { ExplicitBadge() }
                 }
                 subtitle
-                    .font(.subheadline)
+                    .appTextFont(.subheadline)
                     .foregroundStyle(Color.primary.opacity(PlayerInk.secondary))
                     .lineLimit(1)
                     .truncationMode(.tail)

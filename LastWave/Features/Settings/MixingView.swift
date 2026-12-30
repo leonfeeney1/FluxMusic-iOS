@@ -9,7 +9,7 @@ struct MixingView: View {
         WaveScrollPage {
             VStack(alignment: .leading, spacing: 12) {
                 WaveSegments(options: SongTransition.allCases, selection: $settings.transition) { $0.rawValue.capitalized }
-                Text(note(for: settings.transition)).font(.footnote).foregroundStyle(Color.waveSecondary)
+                Text(note(for: settings.transition)).appTextFont(.footnote).foregroundStyle(Color.waveSecondary)
             }
             switch settings.transition {
             case .gapless: EmptyView()
@@ -37,7 +37,7 @@ struct MixingView: View {
                 ConnectedGroup(title: "Smart Arrange", footer: "Like Spotify: orders what is coming next by tempo, key and energy so Automix transitions land. Albums played in order are left alone.") {
                     Toggle("Smart Arrange", isOn: $settings.smartArrange).waveToggle()
                     if settings.smartArrange, let note = services.player.smartArrangeNote {
-                        Text(note).font(.footnote).foregroundStyle(Color.waveSecondary)
+                        Text(note).appTextFont(.footnote).foregroundStyle(Color.waveSecondary)
                     }
                 }
             }
@@ -88,7 +88,7 @@ private struct LengthRow: View {
             } maximumValueLabel: {
                 Text(range.upperBound.formatted())
             }
-            .font(.footnote)
+            .appTextFont(.footnote)
             .foregroundStyle(Color.waveSecondary)
             .accessibilityValue(text)
             .padding(.bottom, 6)

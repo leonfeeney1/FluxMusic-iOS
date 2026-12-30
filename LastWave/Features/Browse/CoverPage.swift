@@ -163,7 +163,7 @@ struct CoverPage<Content: View>: View {
         .toolbar {
             ToolbarItem(placement: .principal) {
                 Text(title)
-                    .font(.headline)
+                    .appTextFont(.headline)
                     .lineLimit(1)
                     .opacity(isTitleInBar ? 1 : 0)
                     .animation(.smooth(duration: 0.2), value: isTitleInBar)
@@ -237,7 +237,7 @@ struct PlayBar: View {
             if canDownload {
                 DownloadButton(tracks: tracks)
                     .labelStyle(.iconOnly)
-                    .font(.headline)
+                    .appTextFont(.headline)
                     .foregroundStyle(Color.waveAccent)
                     .frame(width: 44, height: 44)
                     .liquidGlassCard(radius: 10)
@@ -253,7 +253,7 @@ struct PlayBar: View {
 
     private func block(_ title: String, symbol: String) -> some View {
         Label(title, systemImage: symbol)
-            .font(.headline)
+            .appTextFont(.headline)
             .foregroundStyle(Color.waveAccent)
             .lineLimit(1)
             .frame(maxWidth: .infinity, minHeight: 44)
@@ -279,7 +279,7 @@ struct ExpandableText: View {
                     .lineLimit(isExpanded ? nil : 3)
                     .multilineTextAlignment(.leading)
                 Text(isExpanded ? "less" : "more")
-                    .font(.footnote.weight(.semibold))
+                    .appTextFont(.footnote, weight: .semibold)
                     .foregroundStyle(Color.waveAccent)
             }
             .frame(maxWidth: .infinity, minHeight: Metrics.minTapTarget, alignment: .leading)

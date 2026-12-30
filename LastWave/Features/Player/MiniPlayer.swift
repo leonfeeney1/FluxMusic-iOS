@@ -42,7 +42,7 @@ struct MiniPlayer: View {
                         }
                     VStack(alignment: .leading, spacing: 2) {
                         Text(track?.title ?? "")
-                            .font(.system(size: 15, weight: .semibold))
+                            .appTextFont(size: 15, weight: .semibold)
                             .truncationMode(.tail)
                         HStack(spacing: 5) {
                             if let track, case .done = services.downloads.state(for: track.id) {
@@ -53,7 +53,7 @@ struct MiniPlayer: View {
                                     .accessibilityLabel("Cached for offline")
                             }
                             Text(player.failureMessage ?? track?.artistLine ?? "")
-                                .font(.system(size: 13))
+                                .appTextFont(size: 13)
                                 .foregroundStyle(Color.primary.opacity(PlayerInk.secondary))
                                 .truncationMode(.tail)
                         }

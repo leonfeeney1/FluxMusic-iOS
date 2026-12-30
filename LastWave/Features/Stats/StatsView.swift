@@ -41,7 +41,7 @@ struct StatsView: View {
                     WaveSegments(options: StatsRange.allCases, selection: $range, title: \.title)
                     if let note = note(for: key) {
                         Label(note, systemImage: "wifi.exclamationmark")
-                            .font(.footnote)
+                            .appTextFont(.footnote)
                             .foregroundStyle(Color.waveSecondary)
                     }
                 }
@@ -80,8 +80,8 @@ struct StatsView: View {
 
     private var title: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text("Replay").font(.largeTitle.weight(.bold)).accessibilityAddTraits(.isHeader)
-            Text("Your listening, ranked.").font(.subheadline).foregroundStyle(Color.waveSecondary)
+            Text("Replay").appTextFont(.largeTitle, weight: .bold).accessibilityAddTraits(.isHeader)
+            Text("Your listening, ranked.").appTextFont(.subheadline).foregroundStyle(Color.waveSecondary)
         }
     }
 

@@ -78,7 +78,7 @@ struct HeadphonesView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(profile.displayName)
                         Text("\(presetName(profile.equalizer)) · Volume \(Int((profile.volume * 100).rounded()))%")
-                            .font(.footnote).foregroundStyle(Color.waveSecondary)
+                            .appTextFont(.footnote).foregroundStyle(Color.waveSecondary)
                     }
                     Spacer(minLength: 0)
                     Image(systemName: "checkmark").fontWeight(.bold).foregroundStyle(Color.waveAccent)
@@ -116,7 +116,7 @@ struct HeadphonesView: View {
                                     VStack(alignment: .leading, spacing: 2) {
                                         Text(profile.displayName)
                                         Text("\(route) · \(presetName(profile.equalizer)) · Volume \(Int((profile.volume * 100).rounded()))%")
-                                            .font(.footnote).foregroundStyle(Color.waveSecondary)
+                                            .appTextFont(.footnote).foregroundStyle(Color.waveSecondary)
                                     }
                                     Spacer(minLength: 0)
                                     Menu {
@@ -220,7 +220,7 @@ private struct HeadphoneRow<Trailing: View>: View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(model.name)
-                Text(model.source).font(.footnote).foregroundStyle(Color.waveSecondary)
+                Text(model.source).appTextFont(.footnote).foregroundStyle(Color.waveSecondary)
             }
             Spacer(minLength: 0)
             trailing

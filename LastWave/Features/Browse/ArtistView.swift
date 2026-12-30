@@ -54,8 +54,8 @@ struct ArtistView: View {
             }
             VStack(alignment: .leading, spacing: Metrics.gridGap) {
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(shown.name).font(.largeTitle.weight(.bold)).accessibilityAddTraits(.isHeader)
-                    Text(shown.subtitle ?? "Artist").font(.subheadline).foregroundStyle(Color.waveSecondary)
+                    Text(shown.name).appTextFont(.largeTitle, weight: .bold).accessibilityAddTraits(.isHeader)
+                    Text(shown.subtitle ?? "Artist").appTextFont(.subheadline).foregroundStyle(Color.waveSecondary)
                 }
                 PlayBar(tracks: songs, canDownload: false)
                 Button("Enter Artist World", systemImage: "globe") {
@@ -89,7 +89,7 @@ struct ArtistView: View {
         VStack(alignment: .leading, spacing: 10) {
             ShelfHeader(title: "About")
             ExpandableText(text: text)
-                .font(.subheadline)
+                .appTextFont(.subheadline)
                 .foregroundStyle(Color.waveSecondary)
         }
         .padding(.horizontal, Metrics.margin)

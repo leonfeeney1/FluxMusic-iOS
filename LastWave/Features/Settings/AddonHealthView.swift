@@ -19,7 +19,7 @@ struct AddonHealthView: View {
                         AddonHealthRow(addon: addon).cardRow(index: index, count: addons.count)
                     }
                     Text("Each test asks the addon for its manifest and times the answer. Addresses are never shown in errors.")
-                        .font(.footnote)
+                        .appTextFont(.footnote)
                         .foregroundStyle(Color.waveSecondary)
                         .padding(.top, 12)
                         .openRow()
@@ -63,9 +63,9 @@ private struct AddonHealthRow: View {
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(addon.name)
-                Text(detail).font(.footnote).foregroundStyle(Color.waveSecondary)
+                Text(detail).appTextFont(.footnote).foregroundStyle(Color.waveSecondary)
                 if let check = services.addons.lastCheck(of: addon.id) {
-                    Text(checkLine(check)).font(.footnote).foregroundStyle(Color.waveSecondary).monospacedDigit()
+                    Text(checkLine(check)).appTextFont(.footnote).foregroundStyle(Color.waveSecondary).monospacedDigit()
                 }
             }
             Spacer(minLength: 0)

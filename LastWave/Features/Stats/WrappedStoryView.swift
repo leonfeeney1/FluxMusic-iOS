@@ -96,7 +96,7 @@ struct WrappedStoryView: View {
             VStack(spacing: 12) {
                 segments
                 HStack(spacing: 10) {
-                    Label("FluxMusic Wrapped", systemImage: "sparkles").font(.subheadline.weight(.black))
+                    Label("FluxMusic Wrapped", systemImage: "sparkles").appTextFont(.subheadline, weight: .black)
                     Spacer()
                     if !topTracks.isEmpty {
                         Button { toggleMute() } label: {
@@ -114,7 +114,7 @@ struct WrappedStoryView: View {
                 if let current = services.player.current, !muted {
                     HStack(spacing: 8) {
                         Image(systemName: "music.note").font(.caption.weight(.bold))
-                        Text(current.title).font(.caption.weight(.bold)).lineLimit(1).truncationMode(.tail)
+                        Text(current.title).appTextFont(.caption, weight: .bold).lineLimit(1).truncationMode(.tail)
                         EqualizerBars()
                     }
                     .padding(.horizontal, 14).padding(.vertical, 8)
@@ -241,7 +241,7 @@ struct WrappedStoryView: View {
             StorySlide(spacing: 18 * fit, scrollable: true) {
                 Image(systemName: "music.note").font(.system(size: 66 * fit, weight: .black))
                 giant("Nothing\nyet", fit: fit)
-                Text("Play some songs and your Wrapped will write itself.").font(.title3)
+                Text("Play some songs and your Wrapped will write itself.").appTextFont(.title3)
                 doneButton
             }
         case .intro:
@@ -251,7 +251,7 @@ struct WrappedStoryView: View {
                 glassPill("\(counted(stats.total.plays, "play")) · \(counted(stats.songCount, "song")) · \(counted(stats.artistCount, "artist"))")
                 if !topTracks.isEmpty {
                     Label("Sound on — your top songs are playing", systemImage: "speaker.wave.2.fill")
-                        .font(.headline).multilineTextAlignment(.center)
+                        .appTextFont(.headline).multilineTextAlignment(.center)
                         .lineLimit(2).minimumScaleFactor(0.75)
                 }
                 glassPill("Tap to continue — hold to pause")
@@ -262,7 +262,7 @@ struct WrappedStoryView: View {
                 if stats.total.hasTime {
                     CountUp(value: Int(stats.total.time / 60), size: 92 * fit)
                     giant("minutes", fit: fit, alignment: .leading)
-                    Text("That is \(listeningTime(stats.total.time)) of music.").font(.title3.weight(.semibold))
+                    Text("That is \(listeningTime(stats.total.time)) of music.").appTextFont(.title3, weight: .semibold)
                     if stats.total.time >= 86_400 {
                         glassPill("Nearly \(String(format: "%.1f", stats.total.time / 86_400)) full days of listening")
                     }
@@ -292,7 +292,7 @@ struct WrappedStoryView: View {
                     Artwork(url: song.artworkURL, side: 258 * fit, track: song.track)
                         .shadow(color: .black.opacity(0.45), radius: 30, y: 16)
                     giant(song.title, fit: fit)
-                    if let subtitle = song.subtitle { Text(subtitle).font(.title2.weight(.semibold)) }
+                    if let subtitle = song.subtitle { Text(subtitle).appTextFont(.title2, weight: .semibold) }
                     glassPill("Played \(counted(song.plays, "time")) — and playing right now")
                 }
             }
@@ -301,7 +301,7 @@ struct WrappedStoryView: View {
                 StorySlide(spacing: 18 * fit) {
                     eyebrow("On repeat, on vinyl")
                     VinylArtwork(url: song.artworkURL, track: song.track, spinning: !muted && !reduceMotion, diameter: 284 * fit)
-                    Text(song.title).font(.title.weight(.black)).multilineTextAlignment(.center).lineLimit(2)
+                    Text(song.title).appTextFont(.title, weight: .black).multilineTextAlignment(.center).lineLimit(2)
                     glassPill("Side A: your \(period.lowercased())")
                 }
             }
@@ -328,7 +328,7 @@ struct WrappedStoryView: View {
                     }
                 }
                 if revealed < artists.count {
-                    Text("Revealing…").font(.headline).foregroundStyle(.white.opacity(0.8))
+                    Text("Revealing…").appTextFont(.headline).foregroundStyle(.white.opacity(0.8))
                 }
             }
         case .topAlbums:
@@ -343,9 +343,9 @@ struct WrappedStoryView: View {
                                 .rotationEffect(.degrees(i % 2 == 0 ? -1.5 : 1.5))
                                 .shadow(color: .black.opacity(0.4), radius: 14, y: 8)
                             Text("\(i + 1). \(album.title)")
-                                .font(.headline.weight(.black)).lineLimit(1)
+                                .appTextFont(.headline, weight: .black).lineLimit(1)
                             Text(counted(album.plays, "play"))
-                                .font(.subheadline.weight(.bold))
+                                .appTextFont(.subheadline, weight: .bold)
                                 .foregroundStyle(.white.opacity(0.8))
                         }
                     }
@@ -363,7 +363,7 @@ struct WrappedStoryView: View {
                     }
                 }
                 if revealed < songs.count {
-                    Text("Revealing…").font(.headline).foregroundStyle(.white.opacity(0.8))
+                    Text("Revealing…").appTextFont(.headline).foregroundStyle(.white.opacity(0.8))
                 }
             }
         case .persona:
@@ -374,7 +374,7 @@ struct WrappedStoryView: View {
                     giant(part.key.listener, fit: fit)
                     glassPill("\(Int((part.value * 100).rounded()))% of plays in the \(part.key.title.lowercased())")
                     if let hour = stats.busiestHour {
-                        Text("Busiest hour: \(hourName(hour))").font(.title3.weight(.semibold))
+                        Text("Busiest hour: \(hourName(hour))").appTextFont(.title3, weight: .semibold)
                     }
                 }
             }
@@ -385,7 +385,7 @@ struct WrappedStoryView: View {
                 giant("active\ndays", fit: fit)
                 if stats.longestStreak.days > 1 { glassPill("Longest streak: \(stats.longestStreak.days) days") }
                 if stats.currentStreak.days > 1 {
-                    Text("Current streak: \(stats.currentStreak.days) days").font(.title3.weight(.semibold))
+                    Text("Current streak: \(stats.currentStreak.days) days").appTextFont(.title3, weight: .semibold)
                 }
             }
         case .busiest:
@@ -409,7 +409,7 @@ struct WrappedStoryView: View {
 
     private func giant(_ text: String, fit: CGFloat = 1, alignment: TextAlignment = .center) -> some View {
         Text(text)
-            .font(.system(size: 60 * fit, weight: .black, design: .rounded))
+            .appTextFont(size: 60 * fit, weight: .black)
             .multilineTextAlignment(alignment)
             .lineLimit(3)
             .minimumScaleFactor(0.4)
@@ -420,7 +420,7 @@ struct WrappedStoryView: View {
 
     private func eyebrow(_ text: String) -> some View {
         Text(text.uppercased())
-            .font(.subheadline.weight(.black))
+            .appTextFont(.subheadline, weight: .black)
             .tracking(2)
             .multilineTextAlignment(.center)
             .lineLimit(2).minimumScaleFactor(0.65)
@@ -433,16 +433,16 @@ struct WrappedStoryView: View {
 
     private func rankRow(_ rank: Int, _ song: ListeningStats.TopItem, fit: CGFloat = 1, isCircle: Bool = false) -> some View {
         HStack(spacing: 12) {
-            Text("\(rank)").font(.system(size: 32 * fit, weight: .black, design: .rounded)).frame(width: 36 * fit)
+            Text("\(rank)").appTextFont(size: 32 * fit, weight: .black).frame(width: 36 * fit)
             Artwork(url: song.artworkURL, side: 50 * fit, isCircle: isCircle, track: song.track)
             VStack(alignment: .leading, spacing: 1) {
-                Text(song.title).font(.headline).lineLimit(1)
+                Text(song.title).appTextFont(.headline).lineLimit(1)
                 if let subtitle = song.subtitle {
-                    Text(subtitle).font(.subheadline).foregroundStyle(.white.opacity(0.78)).lineLimit(1)
+                    Text(subtitle).appTextFont(.subheadline).foregroundStyle(.white.opacity(0.78)).lineLimit(1)
                 }
             }
             Spacer(minLength: 0)
-            Text(counted(song.plays, "play")).font(.subheadline.weight(.bold))
+            Text(counted(song.plays, "play")).appTextFont(.subheadline, weight: .bold)
         }
         .padding(.horizontal, 14).padding(.vertical, 8 * fit)
         .background(.white.opacity(0.16), in: .rect(cornerRadius: 20, style: .continuous))
@@ -450,7 +450,7 @@ struct WrappedStoryView: View {
     }
 
     private func glassPill(_ text: String) -> some View {
-        Text(text).font(.headline).multilineTextAlignment(.center)
+        Text(text).appTextFont(.headline).multilineTextAlignment(.center)
             .lineLimit(3).minimumScaleFactor(0.7)
             .fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, 18).padding(.vertical, 10)
@@ -460,7 +460,7 @@ struct WrappedStoryView: View {
 
     private var doneButton: some View {
         Button("Done") { dismiss() }
-            .font(.headline.weight(.black)).foregroundStyle(.black)
+            .appTextFont(.headline, weight: .black).foregroundStyle(.black)
             .padding(.horizontal, 38).padding(.vertical, 15)
             .background(.white, in: .capsule)
     }
@@ -545,7 +545,7 @@ private struct Marquee: View {
             let offset = -CGFloat((t * 55).truncatingRemainder(dividingBy: 320))
             GeometryReader { geo in
                 Text(String(repeating: text, count: 4))
-                    .font(.headline.weight(.black)).tracking(2)
+                    .appTextFont(.headline, weight: .black).tracking(2)
                     .lineLimit(1).fixedSize()
                     .offset(x: offset)
                     .frame(width: geo.size.width, alignment: .leading)
@@ -641,7 +641,7 @@ private struct CountUp: View {
     @State private var shown = 0
     var body: some View {
         Text(shown.formatted())
-            .font(.system(size: size, weight: .black, design: .rounded))
+            .appTextFont(size: size, weight: .black)
             .minimumScaleFactor(0.5).lineLimit(1)
             .contentTransition(.numericText(value: Double(shown)))
             .shadow(color: .black.opacity(0.25), radius: 12, y: 6)

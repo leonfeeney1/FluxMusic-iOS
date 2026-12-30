@@ -293,7 +293,7 @@ struct UpdateBanner: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Update Available").waveFont(.label)
                     Text("FluxMusic \(release.version) is out. See About below to download it.")
-                        .font(.footnote)
+                        .appTextFont(.footnote)
                         .foregroundStyle(Color.waveSecondary)
                 }
                 Spacer(minLength: 0)
@@ -329,7 +329,7 @@ struct AboutSection: View {
             }
             .waveCard()
             Text("FluxMusic is free software under the GNU General Public License, version 3, based on LastWave by Clash Projects. It comes with no warranty. Settings folders, Siri shortcuts, vocal cut and backup ideas adapted from K007-K/BitChord (GPL-3.0).")
-                .font(.footnote)
+                .appTextFont(.footnote)
                 .foregroundStyle(Color.waveSecondary)
         }
     }
@@ -346,7 +346,7 @@ struct AboutSection: View {
                 Text("Version \(checker.currentVersion) (\(checker.currentBuild))")
                     .foregroundStyle(Color.waveSecondary)
                 Text("leonfeeney1/FluxMusic-iOS")
-                    .font(.footnote)
+                    .appTextFont(.footnote)
                     .foregroundStyle(Color.waveSecondary)
             }
             Spacer(minLength: 0)
@@ -358,7 +358,7 @@ struct AboutSection: View {
         switch checker.state {
         case .idle:
             Text("Updates come from FluxMusic on GitHub.")
-                .font(.footnote).foregroundStyle(Color.waveSecondary)
+                .appTextFont(.footnote).foregroundStyle(Color.waveSecondary)
         case .checking:
             HStack(spacing: 10) {
                 ProgressView()
@@ -382,35 +382,35 @@ struct AboutSection: View {
                         Text(ipa.size, format: .byteCount(style: .file))
                     }
                 }
-                .font(.footnote)
+                .appTextFont(.footnote)
                 .foregroundStyle(Color.waveSecondary)
                 if let notes = release.body, !notes.isEmpty {
                     DisclosureGroup("Release Notes") {
                         Text(notes)
-                            .font(.footnote)
+                            .appTextFont(.footnote)
                             .foregroundStyle(Color.waveSecondary)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(.top, 6)
                     }
-                    .font(.footnote.weight(.semibold))
+                    .appTextFont(.footnote, weight: .semibold)
                 }
                 Text("iOS can't install sideloaded apps directly. Download the IPA here, then share it to ESign (merge entitlements) to install.")
-                    .font(.footnote)
+                    .appTextFont(.footnote)
                     .foregroundStyle(Color.waveSecondary)
             }
         case .failed(let message):
             Label(message, systemImage: "exclamationmark.triangle.fill")
-                .font(.footnote)
+                .appTextFont(.footnote)
                 .foregroundStyle(Color.waveSecondary)
         }
         if let notice = checker.notice {
             Label(notice, systemImage: "clock.arrow.circlepath")
-                .font(.footnote)
+                .appTextFont(.footnote)
                 .foregroundStyle(Color.waveSecondary)
         }
         if let downloadError = checker.downloadError {
             Label(downloadError, systemImage: "exclamationmark.triangle.fill")
-                .font(.footnote)
+                .appTextFont(.footnote)
                 .foregroundStyle(Color.waveSecondary)
         }
     }
@@ -422,7 +422,7 @@ struct AboutSection: View {
                 ProgressView(value: progress)
                     .tint(Color.waveAccent)
                 Text("Downloading IPA… \(progress, format: .percent.precision(.fractionLength(0)))")
-                    .font(.footnote)
+                    .appTextFont(.footnote)
                     .foregroundStyle(Color.waveSecondary)
             }
         } else if let ipa = checker.downloadedIPA {

@@ -56,9 +56,9 @@ struct AlbumGrid<MenuItems: View>: View {
                 Text(album.title).lineLimit(typeSize.isAccessibilitySize ? nil : 2)
                 if album.isExplicit { ExplicitBadge() }
             }
-            .font(.subheadline)
+            .appTextFont(.subheadline)
             Text(album.artists.map(\.name).formatted(.list(type: .and, width: .narrow)))
-                .font(.footnote)
+                .appTextFont(.footnote)
                 .foregroundStyle(Color.waveSecondary)
                 .lineLimit(1)
         }

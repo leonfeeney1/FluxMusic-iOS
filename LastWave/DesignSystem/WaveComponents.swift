@@ -242,7 +242,7 @@ struct WaveSectionHeader: View {
                 if let seeAll {
                     Button(action: seeAll) {
                         HStack(spacing: 2) {
-                            Text("See All").font(.subheadline)
+                            Text("See All").appTextFont(.subheadline)
                             Image(systemName: "chevron.right").font(.caption.weight(.semibold))
                         }
                         .foregroundStyle(Color.waveAccent)

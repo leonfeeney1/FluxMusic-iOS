@@ -95,7 +95,7 @@ struct AppIconPicker: View {
                     if isOn { RoundedRectangle(cornerRadius: Self.side * 0.225 + 4, style: .continuous).stroke(Color.waveAccent, lineWidth: 2) }
                 }
             Text(icon.rawValue.capitalized)
-                .font(.footnote.weight(isOn ? .bold : .medium))
+                .appTextFont(.footnote, weight: isOn ? .bold : .medium)
                 .foregroundStyle(isOn ? Color.primary : Color.waveSecondary)
         }
         .frame(maxWidth: .infinity)

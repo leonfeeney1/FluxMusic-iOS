@@ -40,7 +40,7 @@ struct SongCollectionView: View {
                     songs
                     if let length = SongTotals.length(of: tracks) {
                         Text(length)
-                            .font(.footnote)
+                            .appTextFont(.footnote)
                             .foregroundStyle(Color.waveSecondary)
                             .padding(.top, 12)
                             .padding(.bottom, Metrics.gridGap)
@@ -116,20 +116,20 @@ struct SongCollectionView: View {
         return VStack(alignment: isCentred ? .center : .leading, spacing: Metrics.gridGap) {
             VStack(alignment: isCentred ? .center : .leading, spacing: 2) {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text(shown.title).font(.title2.weight(.bold)).accessibilityAddTraits(.isHeader)
+                    Text(shown.title).appTextFont(.title2, weight: .bold).accessibilityAddTraits(.isHeader)
                     if shown.isExplicit { ExplicitBadge() }
                 }
                 .multilineTextAlignment(isCentred ? .center : .leading)
                 if !artists.isEmpty {
                     artistButton
-                        .font(.title3.weight(.semibold))
+                        .appTextFont(.title3, weight: .semibold)
                         .foregroundStyle(Color.waveAccent)
                 }
-                Text(meta).font(.footnote).foregroundStyle(Color.waveSecondary)
+                Text(meta).appTextFont(.footnote).foregroundStyle(Color.waveSecondary)
             }
             PlayBar(tracks: tracks)
             if let text = page?.about {
-                ExpandableText(text: text).font(.footnote).foregroundStyle(Color.waveSecondary)
+                ExpandableText(text: text).appTextFont(.footnote).foregroundStyle(Color.waveSecondary)
             }
             EditorialHairline()
         }

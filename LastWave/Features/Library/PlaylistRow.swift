@@ -11,7 +11,7 @@ struct PlaylistRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(playlist.name).lineLimit(2)
                 Text(songCount(playlist.tracks.count))
-                    .font(.subheadline)
+                    .appTextFont(.subheadline)
                     .foregroundStyle(Color.waveSecondary)
             }
             Spacer(minLength: 0)

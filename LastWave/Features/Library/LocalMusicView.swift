@@ -26,10 +26,10 @@ struct LocalMusicView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(store.totalBytes, format: .byteCount(style: .file)).waveFont(.display)
                         Text("\(songCount(store.tracks.count)) on this device · plays offline")
-                            .font(.subheadline)
+                            .appTextFont(.subheadline)
                             .foregroundStyle(Color.waveSecondary)
                         if let note = store.importNote {
-                            Text(note).font(.footnote).foregroundStyle(Color.waveAccent)
+                            Text(note).appTextFont(.footnote).foregroundStyle(Color.waveAccent)
                         }
                     }
                     .padding(.vertical, 12)

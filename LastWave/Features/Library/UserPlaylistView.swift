@@ -50,7 +50,7 @@ struct UserPlaylistView: View {
             // The name is already in the header, so the bar shows it only once that has scrolled away.
             ToolbarItem(placement: .principal) {
                 Text(playlist.name)
-                    .font(.headline)
+                    .appTextFont(.headline)
                     .lineLimit(1)
                     .opacity(isScrolled ? 1 : 0)
                     .accessibilityHidden(!isScrolled)
@@ -95,7 +95,7 @@ struct UserPlaylistView: View {
                     .waveFont(.display)
                     .accessibilityAddTraits(.isHeader)
                 Text(summary(playlist.tracks))
-                    .font(.footnote)
+                    .appTextFont(.footnote)
                     .foregroundStyle(Color.waveSecondary)
             }
             .multilineTextAlignment(isWide ? .leading : .center)

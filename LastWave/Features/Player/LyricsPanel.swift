@@ -94,7 +94,7 @@ private struct LyricsList: View {
                         }
                         if !source.isEmpty {
                             Text("Lyrics from \(source)")
-                                .font(.footnote)
+                                .appTextFont(.footnote)
                                 .foregroundStyle(Color.primary.opacity(PlayerInk.secondary))
                                 .padding(.top, 24)
                         }
@@ -186,6 +186,7 @@ private struct LyricsList: View {
             line: line, romanized: services.settings.showRomanizedLyrics ? line.romanized ?? reading.romanized[line.id] : nil,
             translation: reading.translated[line.id], isTimed: isTimed, isLit: !isTimed || current.lit.contains(line.id),
             style: style, alignment: services.settings.lyricsAlignment,
+            fontChoice: services.settings.lyricsFont,
             translationTogether: services.settings.lyricsTranslationTogether
         ) {
             services.player.seek(to: line.start)
@@ -261,6 +262,9 @@ private struct LyricRow: View, Equatable {
     let isTimed: Bool
     let isLit: Bool
     var style: LyricsStyle = .wave
+    /// In the equality below: an equatable row must not swallow a font
+    /// change made in Lyrics Options while the panel is open.
+    var fontChoice: WaveFontChoice = .rounded
     var alignment: LyricsAlignment = .auto
     var translationTogether = true
     let action: () -> Void
@@ -272,6 +276,7 @@ private struct LyricRow: View, Equatable {
         lhs.line == rhs.line && lhs.romanized == rhs.romanized && lhs.translation == rhs.translation
             && lhs.isTimed == rhs.isTimed && lhs.isLit == rhs.isLit && lhs.style == rhs.style
             && lhs.alignment == rhs.alignment && lhs.translationTogether == rhs.translationTogether
+            && lhs.fontChoice == rhs.fontChoice
     }
 
     var body: some View {
@@ -294,7 +299,7 @@ private struct LyricRow: View, Equatable {
     @Environment(AppServices.self) private var services
 
     private var lyricFont: Font {
-        services.settings.lyricsFont.font(size: line.role == .background ? 20 : isTimed ? 34 : 22)
+        fontChoice.font(size: line.role == .background ? 20 : isTimed ? 34 : 22)
     }
 
     private var scale: CGFloat {
@@ -323,12 +328,12 @@ private struct LyricRow: View, Equatable {
                     .font(lyricFont)
                 if let romanized, !romanized.isEmpty {
                     Text(romanized)
-                        .font(.body)
+                        .font(fontChoice.font(size: 17, weight: .regular))
                         .foregroundStyle(Color.primary.opacity(isLit ? PlayerInk.secondary : PlayerInk.otherLyric))
                 }
                 if let translation {
                     Text(translation)
-                        .font(.body.weight(.medium))
+                        .font(fontChoice.font(size: 17, weight: .medium))
                         .foregroundStyle(Color.primary.opacity(isLit ? PlayerInk.secondary : PlayerInk.otherLyric))
                 }
             }
@@ -347,6 +352,9 @@ private struct LyricText: View {
     let line: LyricLine
     let isLit: Bool
     var style: LyricsStyle = .wave
+    /// In the equality below: an equatable row must not swallow a font
+    /// change made in Lyrics Options while the panel is open.
+    var fontChoice: WaveFontChoice = .rounded
 
     @Environment(AppServices.self) private var services
     @Environment(\.colorScheme) private var scheme

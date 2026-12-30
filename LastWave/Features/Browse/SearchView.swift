@@ -20,7 +20,7 @@ private struct SearchScreen: View {
             VStack(alignment: .leading, spacing: 10) {
                 if !isFocused, navigator.searchQuery.isEmpty {
                     VStack(alignment: .leading, spacing: 10) {
-                        Text("Search").font(.largeTitle.weight(.bold)).accessibilityAddTraits(.isHeader)
+                        Text("Search").appTextFont(.largeTitle, weight: .bold).accessibilityAddTraits(.isHeader)
                         EditorialHairline()
                     }
                 }
@@ -190,7 +190,7 @@ private struct SearchLanding: View {
     private func shortcut(_ title: String, symbol: String, to route: Route) -> some View {
         NavigationLink(value: route) {
             Label(title, systemImage: symbol)
-                .font(.headline)
+                .appTextFont(.headline)
                 .foregroundStyle(Color.waveAccent)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
@@ -206,7 +206,7 @@ private struct SearchLanding: View {
         VStack(alignment: .leading, spacing: 8) {
             Image(systemName: symbol).font(.title3.weight(.semibold)).accessibilityHidden(true)
             Spacer(minLength: 0)
-            Text(name).font(.headline).lineLimit(1)
+            Text(name).appTextFont(.headline).lineLimit(1)
         }
         .padding(12)
         .frame(maxWidth: .infinity, minHeight: 76, alignment: .leading)
@@ -295,14 +295,14 @@ private struct SearchResultsView: View {
                         .modifier(EditorialArtworkCorners(isCircle: item.isArtist))
                     VStack(alignment: .leading, spacing: 1) {
                         Text("Top Result")
-                            .font(.caption.weight(.semibold))
+                            .appTextFont(.caption, weight: .semibold)
                             .textCase(.uppercase)
                             .foregroundStyle(Color.waveSecondary)
                         HStack(alignment: .firstTextBaseline, spacing: 6) {
-                            Text(item.title).font(.title3.weight(.bold)).lineLimit(2)
+                            Text(item.title).appTextFont(.title3, weight: .bold).lineLimit(2)
                             if item.isExplicit { ExplicitBadge() }
                         }
-                        Text(item.labelledCaption).font(.subheadline).foregroundStyle(Color.waveSecondary).lineLimit(1)
+                        Text(item.labelledCaption).appTextFont(.subheadline).foregroundStyle(Color.waveSecondary).lineLimit(1)
                     }
                     .multilineTextAlignment(.leading)
                     Spacer(minLength: 0)
@@ -404,7 +404,7 @@ private struct AppleSearchField: View {
 
             if isFocused.wrappedValue {
                 Button("Cancel", action: cancel)
-                    .font(.body)
+                    .appTextFont(.body)
                     .foregroundStyle(Color.waveAccent)
                     .frame(minHeight: Metrics.minTapTarget)
                     .contentShape(.rect)

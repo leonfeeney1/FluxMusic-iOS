@@ -100,7 +100,7 @@ struct ConnectedGroup<Content: View>: View {
             if let title {
                 // iOS grouped-list header: small, secondary, uppercase.
                 Text(title)
-                    .font(.footnote.weight(.semibold))
+                    .appTextFont(.footnote, weight: .semibold)
                     .textCase(.uppercase)
                     .foregroundStyle(Color.waveSecondary)
                     .padding(.leading, 16)
@@ -115,7 +115,7 @@ struct ConnectedGroup<Content: View>: View {
                     _VariadicView.Tree(GroupRows()) { content }
                 }
             }
-            if let footer { Text(footer).font(.footnote).foregroundStyle(Color.waveSecondary).padding(.leading, 16) }
+            if let footer { Text(footer).appTextFont(.footnote).foregroundStyle(Color.waveSecondary).padding(.leading, 16) }
         }
     }
 }

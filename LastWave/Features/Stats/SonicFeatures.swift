@@ -33,7 +33,7 @@ struct SonicFingerprintCard: View {
                 .frame(height: 260)
                 .clipShape(.rect(cornerRadius: Metrics.cardRadius, style: .continuous))
             Text("\(persona) · \(stats.artistCount) artists · \(stats.currentStreak.days)-day streak. Shaped by your top artists, listening hours and streak.")
-                .font(.footnote).foregroundStyle(Color.secondary)
+                .appTextFont(.footnote).foregroundStyle(Color.secondary)
         }
         .waveCard()
         .onAppear { isVisible = true }
@@ -114,7 +114,7 @@ struct TimeMachineCard: View {
         VStack(alignment: .leading, spacing: 12) {
             Label("Time Machine", systemImage: "clock.arrow.circlepath").waveFont(.section)
             if months.isEmpty {
-                Text("Play some songs and your months will appear here to re-live.").font(.footnote).foregroundStyle(Color.secondary)
+                Text("Play some songs and your months will appear here to re-live.").appTextFont(.footnote).foregroundStyle(Color.secondary)
             } else {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 8) {
@@ -130,14 +130,14 @@ struct TimeMachineCard: View {
                     let periodEntries = entries(in: month)
                     let tracks = topTracks(in: month)
                     Text("\(month.formatted(.dateTime.month(.wide).year())) · \(periodEntries.count) plays · \(Set(periodEntries.map(\.track.primaryArtist)).count) artists")
-                        .font(.subheadline.weight(.semibold))
+                        .appTextFont(.subheadline, weight: .semibold)
                     ForEach(Array(tracks.prefix(5).enumerated()), id: \.element.id) { index, track in
                         HStack(spacing: 10) {
-                            Text("\(index + 1)").font(.headline).foregroundStyle(Color.waveAccent).frame(width: 22)
+                            Text("\(index + 1)").appTextFont(.headline).foregroundStyle(Color.waveAccent).frame(width: 22)
                             Artwork(url: track.artworkURL, side: 40, track: track)
                             VStack(alignment: .leading, spacing: 1) {
                                 Text(track.title).lineLimit(1)
-                                Text(track.artistLine).font(.caption).foregroundStyle(Color.secondary).lineLimit(1)
+                                Text(track.artistLine).appTextFont(.caption).foregroundStyle(Color.secondary).lineLimit(1)
                             }
                             Spacer(minLength: 0)
                         }
@@ -211,7 +211,7 @@ struct SongDNAView: View {
                     genome("Mood", dna.mood)
                     genome("Tempo", dna.tempo)
                     Text("Estimated from track metadata and your play history — not audio analysis.")
-                        .font(.caption).foregroundStyle(Color.secondary)
+                        .appTextFont(.caption).foregroundStyle(Color.secondary)
                     if !twins.isEmpty {
                         Text("DNA Twins").waveFont(.section)
                         ForEach(twins, id: \.0.id) { twin, match in
@@ -220,10 +220,10 @@ struct SongDNAView: View {
                                     Artwork(url: twin.artworkURL, side: 44, track: twin)
                                     VStack(alignment: .leading, spacing: 1) {
                                         Text(twin.title).foregroundStyle(Color.primary).lineLimit(1)
-                                        Text(twin.artistLine).font(.caption).foregroundStyle(Color.secondary).lineLimit(1)
+                                        Text(twin.artistLine).appTextFont(.caption).foregroundStyle(Color.secondary).lineLimit(1)
                                     }
                                     Spacer(minLength: 0)
-                                    Text("\(Int(match * 100))%").font(.headline).foregroundStyle(Color.waveAccent)
+                                    Text("\(Int(match * 100))%").appTextFont(.headline).foregroundStyle(Color.waveAccent)
                                     Image(systemName: "play.fill").foregroundStyle(Color.waveAccent)
                                 }.waveCard(padding: 10)
                             }.buttonStyle(.plain)
@@ -238,7 +238,7 @@ struct SongDNAView: View {
 
     private func genome(_ label: String, _ value: Double) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            HStack { Text(label).font(.subheadline.weight(.semibold)); Spacer(); Text("\(Int(value * 100))").foregroundStyle(Color.secondary) }
+            HStack { Text(label).appTextFont(.subheadline, weight: .semibold); Spacer(); Text("\(Int(value * 100))").foregroundStyle(Color.secondary) }
             GeometryReader { proxy in
                 ZStack(alignment: .leading) {
                     Capsule().fill(Color.waveControl)

@@ -41,8 +41,8 @@ struct ExploreView: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: 10) {
             VStack(alignment: .leading, spacing: 1) {
-                Text("Explore").font(.largeTitle.weight(.bold)).accessibilityAddTraits(.isHeader)
-                Text("Genres, moods, charts and new music.").font(.subheadline).foregroundStyle(Color.waveSecondary)
+                Text("Explore").appTextFont(.largeTitle, weight: .bold).accessibilityAddTraits(.isHeader)
+                Text("Genres, moods, charts and new music.").appTextFont(.subheadline).foregroundStyle(Color.waveSecondary)
             }
             EditorialHairline()
         }.padding(.horizontal, Metrics.margin)
@@ -57,7 +57,7 @@ struct ExploreView: View {
                         VStack(alignment: .leading, spacing: 8) {
                             Image(systemName: item.1).font(.title3.weight(.semibold)).accessibilityHidden(true)
                             Spacer(minLength: 0)
-                            Text(item.0).font(.headline).lineLimit(1)
+                            Text(item.0).appTextFont(.headline).lineLimit(1)
                         }
                         .padding(12).frame(maxWidth: .infinity, minHeight: 84, alignment: .leading)
                         .background { QuietField(color: item.2) }
@@ -86,7 +86,7 @@ struct ExploreView: View {
             VStack(spacing: 6) {
                 Image(systemName: s).font(.title3.weight(.semibold)).foregroundStyle(Color.waveAccent)
                     .accessibilityHidden(true)
-                Text(t).font(.footnote.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.7)
+                Text(t).appTextFont(.footnote, weight: .semibold).lineLimit(1).minimumScaleFactor(0.7)
             }
             .padding(.vertical, 14)
             .frame(maxWidth: .infinity)
@@ -109,8 +109,8 @@ struct RadioView: View {
             LazyVStack(alignment: .leading, spacing: 32) {
                 VStack(alignment: .leading, spacing: 10) {
                     VStack(alignment: .leading, spacing: 1) {
-                        Text("Radio").font(.largeTitle.weight(.bold)).accessibilityAddTraits(.isHeader)
-                        Text("Endless stations built from what you love.").font(.subheadline).foregroundStyle(Color.waveSecondary)
+                        Text("Radio").appTextFont(.largeTitle, weight: .bold).accessibilityAddTraits(.isHeader)
+                        Text("Endless stations built from what you love.").appTextFont(.subheadline).foregroundStyle(Color.waveSecondary)
                     }
                     EditorialHairline()
                 }.padding(.horizontal, Metrics.margin)

@@ -67,6 +67,83 @@ enum WaveTextStyle: CaseIterable {
 
 extension View {
     func waveFont(_ style: WaveTextStyle) -> some View { modifier(WaveFontModifier(style: style)) }
+
+    /// Semantic text in the font picked in Settings > Appearance > Font.
+    /// Plain `.font(.headline)` etc. ignore that pick entirely (and the
+    /// named families all collapsed to Rounded through `fontDesign`), so
+    /// every text style in the app goes through here instead. SF Symbol
+    /// images keep their system font: a custom family would not render
+    /// the glyph.
+    func appTextFont(_ style: Font.TextStyle, weight: Font.Weight? = nil) -> some View {
+        modifier(AppTextFontModifier(style: style, size: nil, weight: weight))
+    }
+
+    /// Fixed-size text in the picked font, replacing `.font(.system(size:))`.
+    func appTextFont(size: CGFloat, weight: Font.Weight = .regular) -> some View {
+        modifier(AppTextFontModifier(style: nil, size: size, weight: weight))
+    }
+}
+
+private struct AppTextFontModifier: ViewModifier {
+    let style: Font.TextStyle?
+    let size: CGFloat?
+    let weight: Font.Weight?
+
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @AppStorage("appFont") private var appFont = WaveFontChoice.rounded.rawValue
+
+    func body(content: Content) -> some View {
+        let choice = WaveFontChoice(rawValue: appFont) ?? .rounded
+        return content.font(Font(choice.uiFont(
+            size: pointSize, weight: uiWeight,
+            trait: UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(dynamicTypeSize))
+        )))
+    }
+
+    private var pointSize: CGFloat {
+        if let size { return size }
+        let trait = UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(dynamicTypeSize))
+        return UIFont.preferredFont(forTextStyle: uiTextStyle, compatibleWith: trait).pointSize
+    }
+
+    private var uiTextStyle: UIFont.TextStyle {
+        switch style {
+        case .largeTitle: .largeTitle
+        case .title: .title1
+        case .title2: .title2
+        case .title3: .title3
+        case .headline: .headline
+        case .subheadline: .subheadline
+        case .callout: .callout
+        case .footnote: .footnote
+        case .caption: .caption1
+        case .caption2: .caption2
+        default: .body
+        }
+    }
+
+    private var uiWeight: UIFont.Weight {
+        if let weight { return weight.uiWeight }
+        // The weights the semantic styles carry on their own.
+        return style == .headline ? .semibold : .regular
+    }
+}
+
+extension Font.Weight {
+    var uiWeight: UIFont.Weight {
+        switch self {
+        case .ultraLight: .ultraLight
+        case .thin: .thin
+        case .light: .light
+        case .regular: .regular
+        case .medium: .medium
+        case .semibold: .semibold
+        case .bold: .bold
+        case .heavy: .heavy
+        case .black: .black
+        default: .regular
+        }
+    }
 }
 
 private struct WaveFontModifier: ViewModifier {

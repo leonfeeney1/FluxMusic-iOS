@@ -36,14 +36,14 @@ struct StreakGardenCard: View {
             HStack {
                 Label("Streak Garden", systemImage: "leaf.fill").waveFont(.section)
                 Spacer()
-                Text(stage).font(.caption.weight(.bold))
+                Text(stage).appTextFont(.caption, weight: .bold)
                     .padding(.horizontal, 10).padding(.vertical, 5)
                     .background(Color.waveAccent.opacity(0.18), in: .capsule)
                     .foregroundStyle(Color.waveAccent)
             }
             garden.frame(height: 240)
                 .clipShape(.rect(cornerRadius: Metrics.cardRadius, style: .continuous))
-            Text(caption).font(.footnote).foregroundStyle(Color.secondary)
+            Text(caption).appTextFont(.footnote).foregroundStyle(Color.secondary)
         }
         .waveCard()
         .onAppear { isVisible = true }

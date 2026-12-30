@@ -359,7 +359,7 @@ struct SeekBar: View {
                     .frame(maxWidth: .infinity, alignment: .trailing)
                     .allowsHitTesting(false)
             }
-            .font(.caption.monospacedDigit())
+            .appTextFont(.caption).monospacedDigit()
             .foregroundStyle(Color.primary.opacity(PlayerInk.secondary))
             .frame(height: 20)
             if services.settings.statsForNerds {
@@ -510,7 +510,7 @@ private struct QualityChip: View {
                 .font(.system(size: 9, weight: .bold))
                 .accessibilityHidden(true)
             Text(text)
-                .font(.system(size: 11, weight: .bold))
+                .appTextFont(size: 11, weight: .bold)
                 .tracking(0.44)
                 .textCase(.uppercase)
                 .lineLimit(1)
@@ -743,7 +743,7 @@ struct DownloadProgressButton: View {
             case .downloading(let fraction):
                 ring(fraction: fraction, spinning: false)
                 Text("\(Int((fraction * 100).rounded()))%")
-                    .font(.system(size: 10, weight: .bold).monospacedDigit())
+                    .appTextFont(size: 10, weight: .bold).monospacedDigit()
                     .contentTransition(.numericText())
                     .animation(reduceMotion ? nil : .snappy, value: fraction)
             case .done:

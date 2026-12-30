@@ -24,7 +24,7 @@ struct AddonsView: View {
                         Image(systemName: "puzzlepiece.extension").foregroundStyle(.white).frame(width: 44, height: 44).background(Color.waveAccent, in: RoundedRectangle(cornerRadius: 12))
                         VStack(alignment: .leading, spacing: 2) {
                             Text("Your addons").fontWeight(.semibold)
-                            Text("\(addons.count) installed - asked top to bottom, first match plays").font(.footnote).foregroundStyle(Color.waveSecondary)
+                            Text("\(addons.count) installed - asked top to bottom, first match plays").appTextFont(.footnote).foregroundStyle(Color.waveSecondary)
                         }
                     }.padding(.vertical, 10).cardRow(index: 0, count: 1)
                     NavigationLink { AddonHealthView() } label: {
@@ -32,7 +32,7 @@ struct AddonsView: View {
                             Image(systemName: "waveform.path.ecg").foregroundStyle(Color.waveAccent).frame(width: 40, height: 40).background(Color.waveAccent.opacity(0.15), in: Circle())
                             VStack(alignment: .leading, spacing: 2) {
                                 Text("Addon Health").fontWeight(.semibold)
-                                Text("Manifest ping, latency and last error").font(.footnote).foregroundStyle(Color.waveSecondary)
+                                Text("Manifest ping, latency and last error").appTextFont(.footnote).foregroundStyle(Color.waveSecondary)
                             }
                         }.frame(minHeight: 56).padding(.vertical, 6)
                     }.cardRow(index: 0, count: 1)
@@ -49,7 +49,7 @@ struct AddonsView: View {
                         moves += 1
                     }
                     Text("FluxMusic asks addons from top to bottom and plays the first match. Tap Edit to change the order.")
-                        .font(.footnote)
+                        .appTextFont(.footnote)
                         .foregroundStyle(Color.waveSecondary)
                         .padding(.top, 12)
                         .openRow()
@@ -87,9 +87,9 @@ private struct AddonRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(addon.name).fontWeight(.semibold)
                 if addon.host != addon.name {
-                    Text(addon.host).font(.footnote).foregroundStyle(Color.waveSecondary)
+                    Text(addon.host).appTextFont(.footnote).foregroundStyle(Color.waveSecondary)
                 }
-                status.font(.footnote)
+                status.appTextFont(.footnote)
             }
             .padding(.vertical, 8)
         }
@@ -158,10 +158,10 @@ struct AddAddonView: View {
                             Image(systemName: "exclamationmark.circle.fill").foregroundStyle(.red).accessibilityHidden(true)
                             Text(problem)
                         }
-                        .font(.footnote)
+                        .appTextFont(.footnote)
                     } else {
                         Text("Paste the address you were given. Keep it private: it may be yours alone.")
-                            .font(.footnote)
+                            .appTextFont(.footnote)
                             .foregroundStyle(Color.waveSecondary)
                     }
                 }

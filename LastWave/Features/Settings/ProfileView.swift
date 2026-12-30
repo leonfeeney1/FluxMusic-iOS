@@ -30,7 +30,7 @@ struct ProfilePicture: View {
             } else {
                 QuietField(color: .indigo).overlay {
                     if let initials = Self.initials(of: services.profileName) {
-                        Text(initials).font(.system(size: side * 0.38, weight: .bold, design: .rounded))
+                        Text(initials).appTextFont(size: side * 0.38, weight: .bold)
                     } else {
                         Image(systemName: "person.fill").font(.system(size: side * 0.42))
                     }
@@ -63,7 +63,7 @@ struct ProfileCard: View {
                 ProfilePicture(side: 68)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(services.profileName.isEmpty ? "Your Profile" : services.profileName).waveFont(.title).lineLimit(2)
-                    Text(detail).font(.subheadline).foregroundStyle(Color.waveSecondary)
+                    Text(detail).appTextFont(.subheadline).foregroundStyle(Color.waveSecondary)
                 }
                 .multilineTextAlignment(.leading)
                 Spacer(minLength: 0)
@@ -101,7 +101,7 @@ struct ProfileView: View {
                 badges(stats)
             } else if stats != nil {
                 Text("Play some music and your top artists, songs and badges will appear here.")
-                    .font(.subheadline).foregroundStyle(Color.waveSecondary)
+                    .appTextFont(.subheadline).foregroundStyle(Color.waveSecondary)
                     .waveCard()
             }
             quickLinks
@@ -133,11 +133,11 @@ struct ProfileView: View {
                 .multilineTextAlignment(.center)
                 .accessibilityAddTraits(.isHeader)
             Text(services.profileAccount != nil ? "From YouTube Music" : "On this device")
-                .font(.subheadline).foregroundStyle(Color.waveSecondary)
+                .appTextFont(.subheadline).foregroundStyle(Color.waveSecondary)
             HStack(spacing: 8) {
                 if let stats, stats.currentStreak.days > 0 {
                     Label("\(stats.currentStreak.days)-day streak", systemImage: "flame.fill")
-                        .font(.footnote.weight(.semibold))
+                        .appTextFont(.footnote, weight: .semibold)
                         .padding(.horizontal, 12).padding(.vertical, 7)
                         .background(Color.waveAccent.opacity(0.16), in: .capsule)
                 }
@@ -145,7 +145,7 @@ struct ProfileView: View {
                     let image = Image(uiImage: shareImage)
                     ShareLink(item: image, preview: SharePreview("\(displayName) on FluxMusic", image: image)) {
                         Label("Share Profile", systemImage: "square.and.arrow.up")
-                            .font(.footnote.weight(.semibold))
+                            .appTextFont(.footnote, weight: .semibold)
                             .padding(.horizontal, 12).padding(.vertical, 7)
                             .background(Color.waveControl, in: .capsule)
                     }
@@ -175,8 +175,8 @@ struct ProfileView: View {
             ForEach(tiles, id: \.0) { tile in
                 VStack(spacing: 4) {
                     Image(systemName: tile.2).foregroundStyle(Color.waveAccent).accessibilityHidden(true)
-                    Text(tile.1).font(.title3.weight(.bold)).lineLimit(1).minimumScaleFactor(0.7)
-                    Text(tile.0).font(.caption).foregroundStyle(Color.waveSecondary)
+                    Text(tile.1).appTextFont(.title3, weight: .bold).lineLimit(1).minimumScaleFactor(0.7)
+                    Text(tile.0).appTextFont(.caption).foregroundStyle(Color.waveSecondary)
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 14)
@@ -197,8 +197,8 @@ struct ProfileView: View {
                             ForEach(artists) { artist in
                                 VStack(spacing: 6) {
                                     Artwork(url: artist.artworkURL, side: 84, isCircle: true)
-                                    Text(artist.title).font(.footnote.weight(.semibold)).lineLimit(1)
-                                    Text("\(artist.plays) plays").font(.caption).foregroundStyle(Color.waveSecondary)
+                                    Text(artist.title).appTextFont(.footnote, weight: .semibold).lineLimit(1)
+                                    Text("\(artist.plays) plays").appTextFont(.caption).foregroundStyle(Color.waveSecondary)
                                 }
                                 .frame(width: 92)
                             }
@@ -221,17 +221,17 @@ struct ProfileView: View {
                             if let track = song.track { services.player.play([track], startingAt: 0) }
                         } label: {
                             HStack(spacing: 12) {
-                                Text("\(index + 1)").font(.headline.weight(.bold))
+                                Text("\(index + 1)").appTextFont(.headline, weight: .bold)
                                     .foregroundStyle(Color.waveAccent).frame(width: 24)
                                 Artwork(url: song.artworkURL, side: 48)
                                 VStack(alignment: .leading, spacing: 1) {
-                                    Text(song.title).font(.subheadline.weight(.semibold)).lineLimit(1)
+                                    Text(song.title).appTextFont(.subheadline, weight: .semibold).lineLimit(1)
                                     if let subtitle = song.subtitle {
-                                        Text(subtitle).font(.footnote).foregroundStyle(Color.waveSecondary).lineLimit(1)
+                                        Text(subtitle).appTextFont(.footnote).foregroundStyle(Color.waveSecondary).lineLimit(1)
                                     }
                                 }
                                 Spacer(minLength: 0)
-                                Text("\(song.plays) plays").font(.footnote).foregroundStyle(Color.waveSecondary)
+                                Text("\(song.plays) plays").appTextFont(.footnote).foregroundStyle(Color.waveSecondary)
                                 if song.track != nil {
                                     Image(systemName: "play.circle.fill").foregroundStyle(Color.waveAccent)
                                         .accessibilityHidden(true)
@@ -271,7 +271,7 @@ struct ProfileView: View {
                             .font(.title3)
                             .foregroundStyle(badge.2 ? Color.waveAccent : Color.waveSecondary.opacity(0.5))
                             .accessibilityHidden(true)
-                        Text(badge.0).font(.caption.weight(.semibold))
+                        Text(badge.0).appTextFont(.caption, weight: .semibold)
                             .foregroundStyle(badge.2 ? Color.primary : Color.waveSecondary)
                             .multilineTextAlignment(.center)
                     }
@@ -368,9 +368,9 @@ private struct ProfileShareCard: View {
             HStack(spacing: 10) {
                 Image("FluxLogo").resizable().frame(width: 40, height: 40)
                     .clipShape(.rect(cornerRadius: 10, style: .continuous))
-                Text("FluxMusic").font(.title3.weight(.bold))
+                Text("FluxMusic").appTextFont(.title3, weight: .bold)
             }
-            Text(name).font(.largeTitle.weight(.bold)).lineLimit(2)
+            Text(name).appTextFont(.largeTitle, weight: .bold).lineLimit(2)
             HStack(spacing: 20) {
                 stat("\(plays)", "Plays")
                 stat(time, "Listening")
@@ -387,15 +387,15 @@ private struct ProfileShareCard: View {
 
     private func stat(_ value: String, _ label: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(value).font(.title.weight(.bold))
-            Text(label).font(.caption).foregroundStyle(Color.waveSecondary)
+            Text(value).appTextFont(.title, weight: .bold)
+            Text(label).appTextFont(.caption).foregroundStyle(Color.waveSecondary)
         }
     }
 
     private func labelled(_ label: String, _ value: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(label.uppercased()).font(.caption.weight(.semibold)).foregroundStyle(Color.waveSecondary)
-            Text(value).font(.headline).lineLimit(1)
+            Text(label.uppercased()).appTextFont(.caption, weight: .semibold).foregroundStyle(Color.waveSecondary)
+            Text(value).appTextFont(.headline).lineLimit(1)
         }
     }
 }

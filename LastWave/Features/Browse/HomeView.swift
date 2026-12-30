@@ -168,8 +168,8 @@ struct HomeView: View {
                     Image(systemName: "wifi.exclamationmark")
                         .foregroundStyle(Color.waveSecondary)
                     VStack(alignment: .leading, spacing: 1) {
-                        Text(services.settings.recommendationsProvider == .spotify ? "Charts unavailable" : "Recommendations unavailable").font(.subheadline.weight(.semibold))
-                        Text("Your library above still works.").font(.footnote).foregroundStyle(Color.waveSecondary)
+                        Text(services.settings.recommendationsProvider == .spotify ? "Charts unavailable" : "Recommendations unavailable").appTextFont(.subheadline, weight: .semibold)
+                        Text("Your library above still works.").appTextFont(.footnote).foregroundStyle(Color.waveSecondary)
                     }
                     Spacer(minLength: 0)
                     Button("Try Again") { loadAttempt += 1 }.secondaryAction()
@@ -233,7 +233,7 @@ private struct HomeHeader: View {
                     .shadow(color: Color.waveAccent.opacity(0.35), radius: 8, y: 3)
                     .accessibilityHidden(true)
                 Text("FluxMusic")
-                    .font(.system(size: 34, weight: .bold))
+                    .appTextFont(size: 34, weight: .bold)
                     .accessibilityAddTraits(.isHeader)
                 Spacer(minLength: 0)
                 NavigationLink(value: Route.settings) {
@@ -407,8 +407,8 @@ struct InfiniteRadio: View {
     private var words: some View {
         HStack(spacing: Metrics.gridGap) {
             VStack(alignment: .leading, spacing: 2) {
-                Text("Infinite Radio").font(.title2.weight(.bold)).lineLimit(typeSize.isAccessibilitySize ? nil : 1).minimumScaleFactor(0.7)
-                Text(startsWith).font(.subheadline).foregroundStyle(Color.waveSecondary).lineLimit(typeSize.isAccessibilitySize ? 3 : 1)
+                Text("Infinite Radio").appTextFont(.title2, weight: .bold).lineLimit(typeSize.isAccessibilitySize ? nil : 1).minimumScaleFactor(0.7)
+                Text(startsWith).appTextFont(.subheadline).foregroundStyle(Color.waveSecondary).lineLimit(typeSize.isAccessibilitySize ? 3 : 1)
             }
             .foregroundStyle(Color.primary)
             .multilineTextAlignment(.leading)
@@ -523,7 +523,7 @@ private struct HomeSectionHeader: View {
                             Text("See All")
                             Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold))
                         }
-                        .font(.subheadline).foregroundStyle(Color.waveAccent)
+                        .appTextFont(.subheadline).foregroundStyle(Color.waveAccent)
                         .frame(minHeight: Metrics.minTapTarget).contentShape(.rect)
                     }
                     .buttonStyle(.plain).padding(.vertical, -10)
@@ -616,9 +616,9 @@ private struct JumpBackIn: View {
                         content.offset(x: phase.value * -14)
                     }
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(card.title).font(.headline).lineLimit(1)
+                    Text(card.title).appTextFont(.headline).lineLimit(1)
                     if !card.subtitle.isEmpty {
-                        Text(card.subtitle).font(.subheadline).foregroundStyle(Color.waveSecondary).lineLimit(1)
+                        Text(card.subtitle).appTextFont(.subheadline).foregroundStyle(Color.waveSecondary).lineLimit(1)
                     }
                 }
             }
@@ -657,8 +657,8 @@ private struct RecentlyPlayed: View {
                                         .editorialCorners()
                                         .shadow(color: .black.opacity(0.16), radius: 10, y: 5)
                                     VStack(alignment: .leading, spacing: 1) {
-                                        Text(track.title).font(.subheadline.weight(.semibold)).lineLimit(1)
-                                        Text(track.artistLine).font(.footnote).foregroundStyle(Color.waveSecondary).lineLimit(1)
+                                        Text(track.title).appTextFont(.subheadline, weight: .semibold).lineLimit(1)
+                                        Text(track.artistLine).appTextFont(.footnote).foregroundStyle(Color.waveSecondary).lineLimit(1)
                                     }
                                 }.frame(width: Metrics.cardArtwork, alignment: .leading)
                             }
@@ -737,17 +737,17 @@ private struct TopChartsShelf: View {
         Button { play(item) } label: {
             HStack(spacing: 12) {
                 Text("\(rank)")
-                    .font(.title3.weight(.bold)).foregroundStyle(Color.waveAccent)
+                    .appTextFont(.title3, weight: .bold).foregroundStyle(Color.waveAccent)
                     .frame(width: 28, alignment: .center)
                 Artwork(url: item.artworkURL, side: Metrics.rowArtwork, isCircle: item.isArtist, track: item.track)
                     .editorialCorners(6)
                 VStack(alignment: .leading, spacing: 1) {
                     HStack(spacing: 4) {
-                        Text(item.title).font(.body).lineLimit(1)
+                        Text(item.title).appTextFont(.body).lineLimit(1)
                         if item.isExplicit { ExplicitBadge() }
                     }
                     if let caption = item.caption(), !caption.isEmpty {
-                        Text(caption).font(.subheadline).foregroundStyle(Color.waveSecondary).lineLimit(1)
+                        Text(caption).appTextFont(.subheadline).foregroundStyle(Color.waveSecondary).lineLimit(1)
                     }
                 }
                 Spacer(minLength: 0)
@@ -778,9 +778,9 @@ private struct ShelfDetailPage: View {
             LazyVStack(alignment: .leading, spacing: 16) {
                 VStack(alignment: .leading, spacing: 2) {
                     if let subtitle = shelf.subtitle, !subtitle.isEmpty {
-                        Text(subtitle).font(.subheadline).foregroundStyle(Color.waveSecondary)
+                        Text(subtitle).appTextFont(.subheadline).foregroundStyle(Color.waveSecondary)
                     }
-                    Text(shelf.title).font(.largeTitle.weight(.bold)).accessibilityAddTraits(.isHeader)
+                    Text(shelf.title).appTextFont(.largeTitle, weight: .bold).accessibilityAddTraits(.isHeader)
                     EditorialHairline().padding(.top, 8)
                 }
                 if shelf.style == .songs {
@@ -829,7 +829,7 @@ private struct TopArtistsRow: View {
                                 VStack(spacing: 6) {
                                     Artwork(url: artist.artworkURL, side: 100, isCircle: true)
                                         .shadow(color: .black.opacity(0.16), radius: 10, y: 5)
-                                    Text(artist.name).font(.footnote).lineLimit(1).frame(width: 104)
+                                    Text(artist.name).appTextFont(.footnote).lineLimit(1).frame(width: 104)
                                 }
                             }.buttonStyle(.plain)
                         }
@@ -868,19 +868,19 @@ private struct WrappedTeaser: View {
                 HStack(alignment: .bottom, spacing: 14) {
                     VStack(alignment: .leading, spacing: 8) {
                         Label("LASTWAVE WRAPPED", systemImage: "sparkles")
-                            .font(.caption.weight(.black)).tracking(1.2)
+                            .appTextFont(.caption, weight: .black).tracking(1.2)
                             .lineLimit(1).fixedSize(horizontal: true, vertical: false)
                             .padding(.horizontal, 10).padding(.vertical, 5)
                             .background(.black.opacity(0.5), in: .capsule)
                         Text("Your Wrapped is ready")
-                            .font(.system(size: 30, weight: .black, design: .rounded))
+                            .appTextFont(size: 30, weight: .black)
                             .fixedSize(horizontal: false, vertical: true)
                         Text("Top songs, minutes, persona — with music.")
-                            .font(.subheadline.weight(.semibold))
+                            .appTextFont(.subheadline, weight: .semibold)
                             .foregroundStyle(.white.opacity(0.85))
                             .fixedSize(horizontal: false, vertical: true)
                         Label("Play Wrapped", systemImage: "play.fill")
-                            .font(.subheadline.weight(.black))
+                            .appTextFont(.subheadline, weight: .black)
                             .lineLimit(1).fixedSize(horizontal: true, vertical: false)
                             .foregroundStyle(.black)
                             .padding(.horizontal, 16).padding(.vertical, 9)
@@ -977,7 +977,7 @@ private struct SpeedDial: View {
                                 .font(.title3.weight(.semibold))
                                 .foregroundStyle(Color.waveAccent)
                                 .accessibilityHidden(true)
-                            Text(shortcut.0).font(.footnote.weight(.semibold)).lineLimit(1)
+                            Text(shortcut.0).appTextFont(.footnote, weight: .semibold).lineLimit(1)
                         }
                         .frame(maxWidth: .infinity, minHeight: 72)
                         .contentShape(.rect)
@@ -1038,8 +1038,8 @@ private struct TopPicks: View {
                                         .editorialCorners()
                                         .shadow(color: .black.opacity(0.16), radius: 10, y: 5)
                                     VStack(alignment: .leading, spacing: 1) {
-                                        Text(track.title).font(.subheadline.weight(.semibold)).lineLimit(1)
-                                        Text(track.artistLine).font(.footnote).foregroundStyle(Color.waveSecondary).lineLimit(1)
+                                        Text(track.title).appTextFont(.subheadline, weight: .semibold).lineLimit(1)
+                                        Text(track.artistLine).appTextFont(.footnote).foregroundStyle(Color.waveSecondary).lineLimit(1)
                                     }
                                 }
                                 .frame(width: Metrics.cardArtwork, alignment: .leading)
@@ -1080,7 +1080,7 @@ private struct FindYourMood: View {
                                 .font(.title3.weight(.semibold))
                                 .foregroundStyle(Color.waveAccent)
                                 .accessibilityHidden(true)
-                            Text(mood.0).font(.footnote.weight(.semibold)).lineLimit(1)
+                            Text(mood.0).appTextFont(.footnote, weight: .semibold).lineLimit(1)
                         }
                         .frame(maxWidth: .infinity, minHeight: 72)
                         .contentShape(.rect)

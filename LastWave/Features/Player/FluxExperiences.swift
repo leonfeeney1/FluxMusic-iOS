@@ -46,7 +46,7 @@ struct RemixLabView: View {
                                 } label: {
                                     VStack(spacing: 6) {
                                         Image(systemName: preset.symbol).font(.title3)
-                                        Text(preset.name).font(.caption.weight(.semibold))
+                                        Text(preset.name).appTextFont(.caption, weight: .semibold)
                                     }
                                     .frame(width: 76, height: 64)
                                     .background(
@@ -104,14 +104,14 @@ struct RemixLabView: View {
                         Text("Custom").tag("Custom")
                     }
                     Text("Full graphic and parametric EQ lives in Settings → Audio → Equalizer.")
-                        .font(.footnote).foregroundStyle(Color.waveSecondary)
+                        .appTextFont(.footnote).foregroundStyle(Color.waveSecondary)
                 }
                 Section {
                     Button("Reset Remix", systemImage: "arrow.counterclockwise", role: .destructive) {
                         apply(Self.presets[0])
                     }
                     Text("No separated stems: vocal cut is mid-side reduction, so centred vocals fade but reverb and backing parts remain. Everything here is live and reversible.")
-                        .font(.footnote).foregroundStyle(Color.waveSecondary)
+                        .appTextFont(.footnote).foregroundStyle(Color.waveSecondary)
                 }
             }
             .navigationTitle("Remix Lab")
@@ -271,7 +271,7 @@ struct VideoDirectorView: View {
                         ForEach(DirectorEffect.allCases) { Text($0.title).tag($0) }
                     }
                     Text("Grades the Canvas loop when the song has one, and the artwork when it does not. The grade stays on the player until you reset it.")
-                        .font(.footnote).foregroundStyle(Color.waveSecondary)
+                        .appTextFont(.footnote).foregroundStyle(Color.waveSecondary)
                 }
                 Section("Camera") {
                     slider("Zoom", value: $settings.directorZoom, range: 1...1.8, text: "\(settings.directorZoom.formatted(.number.precision(.fractionLength(2))))×")
@@ -386,8 +386,8 @@ struct ArtistWorldView: View {
         VStack(alignment: .leading, spacing: 14) {
             Artwork(url: shown.artworkURL ?? summary.artworkURL, side: 132, isCircle: true)
             VStack(alignment: .leading, spacing: 4) {
-                Text(shown.name).font(.largeTitle.weight(.bold))
-                Text(shown.subtitle ?? "Artist World").font(.subheadline).foregroundStyle(Color.waveSecondary)
+                Text(shown.name).appTextFont(.largeTitle, weight: .bold)
+                Text(shown.subtitle ?? "Artist World").appTextFont(.subheadline).foregroundStyle(Color.waveSecondary)
             }
             HStack(spacing: 10) {
                 Button("Play World", systemImage: "play.fill") {
@@ -426,7 +426,7 @@ struct ArtistWorldView: View {
             case .story:
                 if let text = detail?.description {
                     ExpandableText(text: text)
-                        .font(.body)
+                        .appTextFont(.body)
                         .padding(.horizontal, Metrics.margin)
                 } else {
                     emptyRoom("No story for this artist yet. The music speaks first.")
@@ -447,7 +447,7 @@ struct ArtistWorldView: View {
 
     private func emptyRoom(_ text: String) -> some View {
         Text(text)
-            .font(.subheadline).foregroundStyle(Color.waveSecondary)
+            .appTextFont(.subheadline).foregroundStyle(Color.waveSecondary)
             .padding(.horizontal, Metrics.margin)
     }
 
@@ -511,9 +511,9 @@ struct SonicGardenView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text("Sonic Garden").font(.largeTitle.weight(.bold))
+            Text("Sonic Garden").appTextFont(.largeTitle, weight: .bold)
             Text("Your listening, growing. Every play waters it.")
-                .font(.subheadline).foregroundStyle(Color.waveSecondary)
+                .appTextFont(.subheadline).foregroundStyle(Color.waveSecondary)
         }
     }
 
@@ -609,7 +609,7 @@ struct SonicGardenView: View {
                 }
                 if artists.isEmpty {
                     context.draw(
-                        Text("Play a song to plant your first seed.").font(.subheadline).foregroundStyle(.white),
+                        Text("Play a song to plant your first seed.").appTextFont(.subheadline).foregroundStyle(.white),
                         at: CGPoint(x: size.width / 2, y: size.height / 2)
                     )
                 }
@@ -632,7 +632,7 @@ struct SonicGardenView: View {
             ProgressView(value: Double(intoLevel), total: 50)
                 .tint(Color.waveAccent)
             Text("\(50 - intoLevel) plays to level \(level + 1) · \(stats.activeDays) active days · \(stats.currentStreak.days)-day streak · \(stats.artistCount) artists planted")
-                .font(.footnote).foregroundStyle(Color.waveSecondary)
+                .appTextFont(.footnote).foregroundStyle(Color.waveSecondary)
         }
         .waveCard()
     }
@@ -644,8 +644,8 @@ struct SonicGardenView: View {
                 HStack(spacing: 12) {
                     Artwork(url: artist.artworkURL, side: 44, isCircle: true)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(artist.title).font(.subheadline.weight(.semibold)).lineLimit(1)
-                        Text("\(artist.plays) plays").font(.caption).foregroundStyle(Color.waveSecondary)
+                        Text(artist.title).appTextFont(.subheadline, weight: .semibold).lineLimit(1)
+                        Text("\(artist.plays) plays").appTextFont(.caption).foregroundStyle(Color.waveSecondary)
                     }
                     Spacer()
                     Image(systemName: "leaf.fill").foregroundStyle(Color.waveAccent)
@@ -673,7 +673,7 @@ struct SonicGardenEntry: View {
                 VStack(alignment: .leading, spacing: 3) {
                     Text("Sonic Garden").waveFont(.section)
                     Text("Your listening world, growing with every play.")
-                        .font(.footnote).foregroundStyle(Color.waveSecondary)
+                        .appTextFont(.footnote).foregroundStyle(Color.waveSecondary)
                 }
                 Spacer()
                 Image(systemName: "chevron.right").foregroundStyle(Color.waveSecondary)

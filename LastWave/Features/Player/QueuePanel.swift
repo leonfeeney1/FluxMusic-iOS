@@ -68,7 +68,7 @@ private struct QueueModes: View {
             .padding(.horizontal, Metrics.margin)
             if settings.smartArrange, let note = player.smartArrangeNote {
                 Text(note)
-                    .font(.footnote)
+                    .appTextFont(.footnote)
                     .foregroundStyle(Color.primary.opacity(PlayerInk.secondary))
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, Metrics.margin)
@@ -83,7 +83,7 @@ private struct QueueModes: View {
                 .font(.system(size: 17, weight: .semibold))
                 .accessibilityHidden(true)
             Text(title)
-                .font(.system(size: 12, weight: .semibold))
+                .appTextFont(size: 12, weight: .semibold)
                 .lineLimit(2)
                 .multilineTextAlignment(.center)
                 .minimumScaleFactor(0.85)
@@ -142,7 +142,7 @@ private struct QueueList: View {
                     heading("Playing Next").id(Anchor.upNext)
                     if sections.upNext.isEmpty, sections.autoplay.isEmpty {
                         Text("Nothing after this song.")
-                            .font(.subheadline)
+                            .appTextFont(.subheadline)
                             .foregroundStyle(Color.primary.opacity(PlayerInk.secondary))
                             .padding(.vertical, 8)
                             .listRowBackground(Color.clear)
@@ -222,11 +222,11 @@ private struct QueueRow: View, Equatable {
                 Artwork(track: track, side: Metrics.rowArtwork)
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: 4) {
-                        Text(track.title).font(.body)
+                        Text(track.title).appTextFont(.body)
                         if track.isExplicit { ExplicitBadge() }
                     }
                     Text(track.artistLine)
-                        .font(.subheadline)
+                        .appTextFont(.subheadline)
                         .foregroundStyle(Color.primary.opacity(PlayerInk.queueSecondary))
                 }
                 .lineLimit(1)

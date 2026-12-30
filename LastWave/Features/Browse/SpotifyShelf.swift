@@ -42,9 +42,9 @@ struct SpotifyShelf: View {
                     .foregroundStyle(Color.waveAccent)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 1) {
-                    Text("Recommendations from Spotify").font(.subheadline.weight(.semibold))
+                    Text("Recommendations from Spotify").appTextFont(.subheadline, weight: .semibold)
                     Text("Connect Spotify and its picks will lead here. YouTube Music fills in until then.")
-                        .font(.footnote).foregroundStyle(Color.waveSecondary)
+                        .appTextFont(.footnote).foregroundStyle(Color.waveSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 0)

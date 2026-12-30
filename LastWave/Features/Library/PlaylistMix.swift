@@ -152,7 +152,7 @@ struct PlaylistMixView: View {
                 Section {
                     Toggle("Mix This Playlist", isOn: $config.isEnabled).waveToggle()
                     Text("Transitions use the Automix engine. Saved for \(playlistName) only; other playlists keep your global Between Songs setting.")
-                        .font(.footnote).foregroundStyle(Color.waveSecondary)
+                        .appTextFont(.footnote).foregroundStyle(Color.waveSecondary)
                 }
                 if config.isEnabled {
                     Section("Default Transition") {
@@ -167,13 +167,13 @@ struct PlaylistMixView: View {
                                     HStack(spacing: 10) {
                                         VStack(alignment: .leading, spacing: 2) {
                                             Text("\(tracks[index].title) → \(tracks[index + 1].title)")
-                                                .font(.subheadline.weight(.medium)).lineLimit(1)
+                                                .appTextFont(.subheadline, weight: .medium).lineLimit(1)
                                             Text(config.transition(from: tracks[index], to: tracks[index + 1]).summary)
-                                                .font(.caption).foregroundStyle(Color.waveSecondary)
+                                                .appTextFont(.caption).foregroundStyle(Color.waveSecondary)
                                         }
                                         Spacer()
                                         if config.overrides["\(tracks[index].id)->\(tracks[index + 1].id)"] != nil {
-                                            Text("Custom").font(.caption.weight(.bold)).foregroundStyle(Color.waveAccent)
+                                            Text("Custom").appTextFont(.caption, weight: .bold).foregroundStyle(Color.waveAccent)
                                         }
                                         Image(systemName: "chevron.right").font(.caption).foregroundStyle(Color.waveSecondary)
                                     }
@@ -238,8 +238,8 @@ private struct PairTransitionView: View {
             Form {
                 Section {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(from.title).font(.headline).lineLimit(1)
-                        Label(to.title, systemImage: "arrow.down").font(.subheadline)
+                        Text(from.title).appTextFont(.headline).lineLimit(1)
+                        Label(to.title, systemImage: "arrow.down").appTextFont(.subheadline)
                             .foregroundStyle(Color.waveSecondary).lineLimit(1)
                     }
                 }
@@ -247,7 +247,7 @@ private struct PairTransitionView: View {
                 Section {
                     Button("Preview Transition", systemImage: "play.circle.fill") { preview() }
                     Text("Plays the end of \(from.title) into \(to.title) with these settings. The mix needs a few seconds to prepare, like normal playback.")
-                        .font(.footnote).foregroundStyle(Color.waveSecondary)
+                        .appTextFont(.footnote).foregroundStyle(Color.waveSecondary)
                 }
                 if existing != nil {
                     Section {
@@ -298,7 +298,7 @@ struct TransitionEditor: View {
                 Label(type.title, systemImage: type.symbol).tag(type)
             }
         }
-        Text(transition.type.detail).font(.footnote).foregroundStyle(Color.waveSecondary)
+        Text(transition.type.detail).appTextFont(.footnote).foregroundStyle(Color.waveSecondary)
         if transition.type == .automix {
             Picker("Intensity", selection: $transition.intensity) {
                 Text("Subtle").tag(AutomixIntensity.subtle)

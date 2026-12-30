@@ -217,7 +217,7 @@ struct LyricCard: View {
                 .clipShape(.rect(cornerRadius: Metrics.artworkRadius(for: 56), style: .continuous))
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title).waveFont(.section)
-                    Text(artist).font(.subheadline).foregroundStyle(ink.opacity(PlayerInk.secondary))
+                    Text(artist).appTextFont(.subheadline).foregroundStyle(ink.opacity(PlayerInk.secondary))
                 }
                 .lineLimit(1)
             }

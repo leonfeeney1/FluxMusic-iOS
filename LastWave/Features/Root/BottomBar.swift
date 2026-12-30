@@ -116,7 +116,7 @@ private struct Dock: View {
                             .frame(height: 26)
                         if showsLabel {
                             Text(tab.title)
-                                .font(.caption2.weight(.medium))
+                                .appTextFont(.caption2, weight: .medium)
                                 .lineLimit(1)
                         }
                     }

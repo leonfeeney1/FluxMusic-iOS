@@ -10,7 +10,7 @@ struct ScrobblingView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: Metrics.gridGap) {
                 Text("Every song you play is added to the services you connect.")
-                    .font(.subheadline)
+                    .appTextFont(.subheadline)
                     .foregroundStyle(Color.waveSecondary)
                 ForEach(ScrobbleService.allCases) { service in
                     ServiceCard(service: service) { connecting = service }
@@ -20,11 +20,11 @@ struct ScrobblingView: View {
                         waiting == 1 ? "1 play is waiting to be sent." : "\(waiting) plays are waiting to be sent.",
                         systemImage: "clock.arrow.circlepath"
                     )
-                    .font(.subheadline)
+                    .appTextFont(.subheadline)
                     .foregroundStyle(Color.waveSecondary)
                 }
                 Text("A song counts after half of it or four minutes. Songs of 30 seconds or less never count.")
-                    .font(.footnote)
+                    .appTextFont(.footnote)
                     .foregroundStyle(Color.waveSecondary)
             }
             .padding(Metrics.margin)
@@ -56,7 +56,7 @@ private struct ServiceCard: View {
                 Toggle(isOn: isEnabled) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(service.title).waveFont(.section)
-                        Text(account.username).font(.subheadline).foregroundStyle(Color.waveSecondary)
+                        Text(account.username).appTextFont(.subheadline).foregroundStyle(Color.waveSecondary)
                     }
                 }
                 .waveToggle()
@@ -66,7 +66,7 @@ private struct ServiceCard: View {
                     } icon: {
                         Image(systemName: "exclamationmark.circle.fill").foregroundStyle(.red)
                     }
-                    .font(.subheadline)
+                    .appTextFont(.subheadline)
                 }
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: 8) { actions(for: account) }
@@ -75,7 +75,7 @@ private struct ServiceCard: View {
             } else {
                 VStack(alignment: .leading, spacing: 4) {
                     WaveSectionTitle(service.title)
-                    Text(service.pitch).font(.subheadline).foregroundStyle(Color.waveSecondary)
+                    Text(service.pitch).appTextFont(.subheadline).foregroundStyle(Color.waveSecondary)
                 }
                 Button("Connect", action: connect)
                     .prominentAction()
@@ -150,7 +150,7 @@ private struct ConnectView: View {
                         } icon: {
                             Image(systemName: "exclamationmark.circle.fill").foregroundStyle(.red)
                         }
-                        .font(.subheadline)
+                        .appTextFont(.subheadline)
                     }
                 }
                 .padding(Metrics.margin)
@@ -185,7 +185,7 @@ private struct ConnectView: View {
         Text(service == .lastFM
             ? "Create an API account on Last.fm. Any name will do, and the callback address can stay empty. Then paste the two codes here."
             : "Copy your user token from the ListenBrainz settings and paste it here.")
-            .font(.subheadline)
+            .appTextFont(.subheadline)
             .foregroundStyle(Color.waveSecondary)
         if let page = service.keyPage {
             Link(service == .lastFM ? "Get an API Key" : "Get Your Token", destination: page).secondaryAction()
@@ -202,7 +202,7 @@ private struct ConnectView: View {
 
     @ViewBuilder
     private func permission(_ page: URL) -> some View {
-        Text("Allow FluxMusic on the Last.fm page, then come back here.").font(.subheadline).foregroundStyle(Color.waveSecondary)
+        Text("Allow FluxMusic on the Last.fm page, then come back here.").appTextFont(.subheadline).foregroundStyle(Color.waveSecondary)
         Button("I've Allowed It", action: finish).buttonStyle(WavePillStyle(fillsWidth: true))
         Button("Open Last.fm Again") { openURL(page) }.buttonStyle(WavePillStyle(isProminent: false, fillsWidth: true))
     }
