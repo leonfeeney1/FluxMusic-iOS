@@ -300,11 +300,10 @@ struct UpdateBanner: View {
             }
             .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color.waveGlassTint, in: .rect(cornerRadius: Metrics.cardRadius, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)
-                    .strokeBorder(Color.waveAccent.opacity(0.35), lineWidth: 1)
-            )
+            .background {
+                LinearGradient(colors: [Color.waveAccent.opacity(0.24), .clear], startPoint: .topLeading, endPoint: .bottomTrailing)
+            }
+            .settingsGlass()
         }
     }
 }
@@ -314,8 +313,8 @@ struct AboutSection: View {
     private var checker: UpdateChecker { .shared }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            WaveSectionTitle("About")
+        VStack(alignment: .leading, spacing: 8) {
+            SettingsGroupHeader(title: "About", trailing: "Version \(checker.currentVersion)")
             VStack(alignment: .leading, spacing: 16) {
                 header
                 status
@@ -327,7 +326,7 @@ struct AboutSection: View {
                 )).waveToggle()
                 links
             }
-            .waveCard()
+            .padding(16).settingsGlass()
             Text("FluxMusic is free software under the GNU General Public License, version 3, based on LastWave by Clash Projects. It comes with no warranty. Settings folders, Siri shortcuts, vocal cut and backup ideas adapted from K007-K/BitChord (GPL-3.0).")
                 .appTextFont(.footnote)
                 .foregroundStyle(Color.waveSecondary)

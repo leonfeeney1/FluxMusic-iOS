@@ -9,9 +9,7 @@ struct ScrobblingView: View {
         let waiting = services.scrobbler.waitingCount
         ScrollView {
             VStack(alignment: .leading, spacing: Metrics.gridGap) {
-                Text("Every song you play is added to the services you connect.")
-                    .appTextFont(.subheadline)
-                    .foregroundStyle(Color.waveSecondary)
+                SettingsPageHeader(symbol: "chart.bar", title: "Scrobbling", detail: "Every song you play is added to the services you connect")
                 ForEach(ScrobbleService.allCases) { service in
                     ServiceCard(service: service) { connecting = service }
                 }
@@ -82,7 +80,7 @@ private struct ServiceCard: View {
                     .accessibilityLabel("Connect \(service.title)")
             }
         }
-        .waveCard()
+        .padding(16).frame(maxWidth: .infinity, alignment: .leading).settingsGlass()
         .confirmationDialog("Disconnect \(service.title)?", isPresented: $isDisconnecting, titleVisibility: .visible) {
             Button("Disconnect", role: .destructive) { services.scrobbler.disconnect(service) }
         } message: {

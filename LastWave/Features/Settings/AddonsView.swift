@@ -20,16 +20,11 @@ struct AddonsView: View {
             } else {
                 List {
                     Section {
-                    HStack(spacing: 14) {
-                        Image(systemName: "puzzlepiece.extension").foregroundStyle(.white).frame(width: 44, height: 44).background(Color.waveAccent, in: RoundedRectangle(cornerRadius: 12))
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("Your addons").fontWeight(.semibold)
-                            Text("\(addons.count) installed - asked top to bottom, first match plays").appTextFont(.footnote).foregroundStyle(Color.waveSecondary)
-                        }
-                    }.padding(.vertical, 10).cardRow(index: 0, count: 1)
+                    SettingsPageHeader(symbol: "puzzlepiece.extension", title: "Your Addons", detail: "\(addons.count) installed \u00B7 asked top to bottom, first match plays")
+                        .openRow()
                     NavigationLink { AddonHealthView() } label: {
                         HStack(spacing: 14) {
-                            Image(systemName: "waveform.path.ecg").foregroundStyle(Color.waveAccent).frame(width: 40, height: 40).background(Color.waveAccent.opacity(0.15), in: Circle())
+                            SettingsIconTile(symbol: "waveform.path.ecg")
                             VStack(alignment: .leading, spacing: 2) {
                                 Text("Addon Health").fontWeight(.semibold)
                                 Text("Manifest ping, latency and last error").appTextFont(.footnote).foregroundStyle(Color.waveSecondary)

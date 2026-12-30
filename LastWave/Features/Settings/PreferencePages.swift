@@ -30,6 +30,10 @@ struct CustomizeHomeView: View {
     var body: some View {
         let settings = services.settings
         List {
+            SettingsPageHeader(symbol: "house", title: "Customize Home", detail: "Drag to reorder sections, tap the eye to show or hide")
+                .listRowInsets(EdgeInsets())
+                .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
             Section {
                 ForEach(settings.homeSectionOrder) { section in
                     HStack(spacing: 12) {
@@ -198,6 +202,8 @@ struct CachedSongsView: View {
                 }
             } else {
                 List {
+                    SettingsPageHeader(symbol: "internaldrive", title: "Cached Songs", detail: "\(entries.count.formatted()) songs \u00B7 \(services.playCache.totalBytes.formatted(.byteCount(style: .file))) kept for offline replay")
+                        .openRow()
                     Section {
                         ForEach(entries, id: \.track.id) { entry in
                             TrackRow(track: entry.track) {
@@ -442,11 +448,18 @@ struct DiagnosticLogView: View {
                 }
             } else {
                 ScrollView {
-                    Text(text)
-                        .font(.caption.monospaced())
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(Metrics.margin)
-                        .textSelection(.enabled)
+                    VStack(alignment: .leading, spacing: 16) {
+                        SettingsPageHeader(symbol: "stethoscope", title: "Diagnostic Log", detail: "On this device only \u00B7 nothing is sent automatically")
+                        Text(text)
+                            .font(.caption.monospaced())
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(16)
+                            .settingsGlass()
+                            .textSelection(.enabled)
+                    }
+                    .padding(Metrics.margin)
+                    .frame(maxWidth: 920)
+                    .frame(maxWidth: .infinity)
                 }
             }
         }

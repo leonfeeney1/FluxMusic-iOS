@@ -9,6 +9,7 @@ struct EqualizerView: View {
     var body: some View {
         @Bindable var settings = services.settings
         WaveScrollPage {
+            SettingsPageHeader(symbol: "slider.horizontal.3", title: "Equalizer", detail: "Graphic and parametric EQ, presets and AutoEQ")
             ConnectedGroup {
                 Toggle("Equalizer", isOn: $settings.equalizer.isEnabled).waveToggle()
             }
@@ -31,8 +32,7 @@ struct EqualizerView: View {
                     }
                 }
                 .padding(.vertical, 16)
-                .background(Color.waveCard)
-                .clipShape(.rect(cornerRadius: Metrics.cardRadius, style: .continuous))
+                .settingsGlass()
                 Text("Lower the preamp if raised bands sound distorted.")
                     .appTextFont(.footnote)
                     .foregroundStyle(Color.waveSecondary)

@@ -7,6 +7,7 @@ struct MixingView: View {
     var body: some View {
         @Bindable var settings = services.settings
         WaveScrollPage {
+            SettingsPageHeader(symbol: "arrow.left.arrow.right", title: "Between Songs", detail: "Gapless, crossfade and beat-matched Automix")
             VStack(alignment: .leading, spacing: 12) {
                 WaveSegments(options: SongTransition.allCases, selection: $settings.transition) { $0.rawValue.capitalized }
                 Text(note(for: settings.transition)).appTextFont(.footnote).foregroundStyle(Color.waveSecondary)

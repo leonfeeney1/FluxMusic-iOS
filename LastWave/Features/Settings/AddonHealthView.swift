@@ -15,6 +15,8 @@ struct AddonHealthView: View {
                 )
             } else {
                 List {
+                    SettingsPageHeader(symbol: "waveform.path.ecg", title: "Addon Health", detail: "Manifest ping, latency and last error")
+                        .openRow()
                     ForEach(Array(addons.enumerated()), id: \.element.id) { index, addon in
                         AddonHealthRow(addon: addon).cardRow(index: index, count: addons.count)
                     }

@@ -18,6 +18,7 @@ struct HeadphonesView: View {
 
     var body: some View {
         WaveScrollPage {
+            SettingsPageHeader(symbol: "headphones", title: "Headphones", detail: "AutoEQ correction and saved sound profiles")
             if let output {
                 current(output)
                 soundProfile(output)

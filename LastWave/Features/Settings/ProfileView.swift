@@ -52,26 +52,55 @@ struct ProfilePicture: View {
     }
 }
 
-/// On top of Settings.
+/// Profile header on top of Settings: photo with accent ring, name,
+/// source, and a View Profile pill, over a static theme wash in
+/// liquid glass.
 struct ProfileCard: View {
     @Environment(AppServices.self) private var services
     @Environment(Navigator.self) private var navigator
 
     var body: some View {
         Button { navigator.open(.profile) } label: {
-            HStack(spacing: Metrics.gridGap) {
-                ProfilePicture(side: 68)
+            HStack(spacing: 14) {
+                ProfilePicture(side: 64)
+                    .overlay { Circle().strokeBorder(Color.waveAccent.opacity(0.55), lineWidth: 2) }
+                    .shadow(color: Color.waveAccent.opacity(0.30), radius: 10, y: 4)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(services.profileName.isEmpty ? "Your Profile" : services.profileName).waveFont(.title).lineLimit(2)
-                    Text(detail).appTextFont(.subheadline).foregroundStyle(Color.waveSecondary)
+                    Text(services.profileName.isEmpty ? "Your Profile" : services.profileName)
+                        .appTextFont(.title3, weight: .bold)
+                        .foregroundStyle(Color.primary)
+                        .lineLimit(1)
+                    Text(detail)
+                        .appTextFont(.footnote)
+                        .foregroundStyle(Color.waveSecondary)
+                    Text("View Profile")
+                        .appTextFont(.caption, weight: .bold)
+                        .foregroundStyle(Color.waveOnAccent)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 4)
+                        .background(Color.waveAccentGradient, in: .capsule)
+                        .padding(.top, 4)
                 }
                 .multilineTextAlignment(.leading)
                 Spacer(minLength: 0)
-                Image(systemName: "chevron.right").font(.footnote.bold()).foregroundStyle(Color.waveSecondary).accessibilityHidden(true)
+                Image(systemName: "chevron.right")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(Color.waveSecondary)
+                    .accessibilityHidden(true)
             }
-            .waveCard(padding: 16)
+            .padding(16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background {
+                LinearGradient(
+                    colors: [Color.waveAccent.opacity(0.26), Color.waveGlassTint.opacity(0.45), .clear],
+                    startPoint: .topLeading, endPoint: .bottomTrailing
+                )
+            }
+            .settingsGlass(radius: 24)
+            .contentShape(.rect)
         }
         .buttonStyle(WaveCardStyle())
+        .accessibilityLabel("\(services.profileName.isEmpty ? "Your Profile" : services.profileName), \(detail). View profile.")
     }
 
     private var detail: String {
@@ -102,7 +131,7 @@ struct ProfileView: View {
             } else if stats != nil {
                 Text("Play some music and your top artists, songs and badges will appear here.")
                     .appTextFont(.subheadline).foregroundStyle(Color.waveSecondary)
-                    .waveCard()
+                    .padding(16).frame(maxWidth: .infinity, alignment: .leading).settingsGlass()
             }
             quickLinks
             editSection(settings: settings)
@@ -155,10 +184,10 @@ struct ProfileView: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 24).padding(.horizontal, 16)
-        .background(
-            LinearGradient(colors: [Color.waveAccent.opacity(0.28), Color.waveCard], startPoint: .top, endPoint: .bottom),
-            in: .rect(cornerRadius: Metrics.cardRadius, style: .continuous)
-        )
+        .background {
+            LinearGradient(colors: [Color.waveAccent.opacity(0.30), Color.waveGlassTint.opacity(0.40), .clear], startPoint: .topLeading, endPoint: .bottomTrailing)
+        }
+        .settingsGlass(radius: 24)
     }
 
     private var statTiles: some View {
@@ -180,7 +209,7 @@ struct ProfileView: View {
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 14)
-                .background(Color.waveCard, in: .rect(cornerRadius: Metrics.cardRadius, style: .continuous))
+                .settingsGlass(radius: 18)
                 .accessibilityElement(children: .combine)
             }
         }
@@ -243,7 +272,7 @@ struct ProfileView: View {
                         .disabled(song.track == nil)
                     }
                 }
-                .waveCard()
+                .padding(16).settingsGlass()
             }
         }
     }
@@ -276,7 +305,7 @@ struct ProfileView: View {
                             .multilineTextAlignment(.center)
                     }
                     .frame(maxWidth: .infinity, minHeight: 76)
-                    .background(Color.waveCard, in: .rect(cornerRadius: Metrics.cardRadius, style: .continuous))
+                    .settingsGlass(radius: 18)
                     .opacity(badge.2 ? 1 : 0.55)
                     .accessibilityElement(children: .combine)
                     .accessibilityValue(badge.2 ? "Earned" : "Not earned yet")

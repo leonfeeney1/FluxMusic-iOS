@@ -1,68 +1,152 @@
 import SwiftUI
 
-/// Settings in the iOS Settings shape: a large title, the profile card,
-/// then grouped inset lists of folders — white outline symbols, standard
-/// rows, chevrons, hairlines inset to the label — each folder opening its
-/// own subpage of the same grouped lists. Every previous setting lives in
-/// exactly one folder.
+/// Settings, overhauled: profile header, live theme preview, search
+/// across every setting, then grouped liquid-glass folders with white
+/// outline symbols and a live summary per folder. Each folder opens
+/// its own subpage in the same design. Every previous setting lives
+/// in exactly one folder.
 struct SettingsView: View {
     @Environment(AppServices.self) private var services
     @Environment(Navigator.self) private var navigator
+    @State private var query = ""
+    @FocusState private var searchFocused: Bool
 
     var body: some View {
         WaveScrollPage {
             ProfileCard()
             UpdateBanner()
-            folderGroup([.playback, .audio])
-            folderGroup([.library, .content, .storage])
-            folderGroup([.appearance, .miscellaneous, .advanced])
-            folderGroup([.integrations, .about])
+            WaveSearchField(hint: "Search settings", text: $query, isFocused: $searchFocused)
+            if query.trimmingCharacters(in: .whitespaces).isEmpty {
+                ThemePreviewStrip()
+                folderGroup("Listen", [.playback, .audio])
+                folderGroup("Your Library", [.library, .content, .storage])
+                folderGroup("Make It Yours", [.appearance, .miscellaneous, .advanced])
+                folderGroup("Connect", [.integrations, .about])
+            } else {
+                searchResults
+            }
         }
         .navigationTitle("Settings")
         .navigationBarTitleDisplayMode(.large)
+        .scrollDismissesKeyboard(.interactively)
+    }
+
+    @ViewBuilder
+    private var searchResults: some View {
+        let results = SettingsSearchIndex.results(for: query)
+        if results.isEmpty {
+            VStack(spacing: 8) {
+                Image(systemName: "magnifyingglass")
+                    .font(.title2.weight(.light))
+                    .foregroundStyle(Color.waveSecondary)
+                    .accessibilityHidden(true)
+                Text("No settings match \u201C\(query)\u201D")
+                    .appTextFont(.subheadline, weight: .semibold)
+                Text("Try \u201Cquality\u201D, \u201Ctheme\u201D, \u201Ccache\u201D or \u201Clyrics\u201D.")
+                    .appTextFont(.footnote)
+                    .foregroundStyle(Color.waveSecondary)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 28)
+            .settingsGlass()
+        } else {
+            VStack(alignment: .leading, spacing: 8) {
+                SettingsGroupHeader(title: "Results", trailing: results.count.formatted())
+                VStack(spacing: 0) {
+                    ForEach(Array(results.enumerated()), id: \.element.id) { index, entry in
+                        if index > 0 { Divider().padding(.leading, 70).opacity(0.6) }
+                        Button { navigator.open(entry.route) } label: {
+                            HStack(spacing: 14) {
+                                SettingsIconTile(symbol: entry.symbol)
+                                VStack(alignment: .leading, spacing: 1) {
+                                    Text(entry.title)
+                                        .appTextFont(.body)
+                                        .foregroundStyle(Color.primary)
+                                    Text(entry.detail)
+                                        .appTextFont(.footnote)
+                                        .foregroundStyle(Color.waveSecondary)
+                                        .lineLimit(1)
+                                }
+                                Spacer(minLength: 0)
+                                Image(systemName: "chevron.right")
+                                    .font(.caption.weight(.semibold))
+                                    .foregroundStyle(Color.waveSecondary)
+                                    .accessibilityHidden(true)
+                            }
+                            .padding(.horizontal, 16)
+                            .frame(minHeight: 60)
+                            .contentShape(.rect)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                .settingsGlass()
+            }
+        }
+    }
+
+    /// Live one-line summary shown on each folder row.
+    private func summary(for folder: SettingsFolder) -> String {
+        let settings = services.settings
+        switch folder {
+        case .playback: return settings.autoplay ? "Autoplay on" : "Autoplay off"
+        case .audio: return settings.wifiQuality.title
+        case .library: return settings.downloadQuality.title
+        case .appearance: return WaveTheme.current.title
+        case .content: return settings.showSpeedDial ? "Speed Dial on" : "Speed Dial off"
+        case .storage: return "\(services.playCache.count.formatted()) cached"
+        case .miscellaneous: return settings.keepScreenOn ? "Screen stays on" : "Standard"
+        case .advanced: return settings.bestPartButton ? "Best Part on" : "Experimental"
+        case .integrations: return "\(services.addons.addons.count.formatted()) addons"
+        case .about: return "Version \(UpdateChecker.shared.currentVersion)"
+        }
     }
 }
 
 extension SettingsView {
-    /// One grouped inset list of folders, as iOS Settings groups its rows:
-    /// white outline symbol, title with its detail under it, chevron, and a
+    /// One labelled group of folders in a single liquid-glass card:
+    /// outline symbol tile, title and detail, live summary, chevron,
     /// hairline between rows inset to the title.
-    private func folderGroup(_ folders: [SettingsFolder]) -> some View {
-        VStack(spacing: 0) {
-            ForEach(Array(folders.enumerated()), id: \.element) { index, folder in
-                if index > 0 {
-                    Divider().padding(.leading, 58).opacity(0.6)
-                }
-                Button { navigator.open(.settingsFolder(folder)) } label: {
-                    HStack(spacing: 14) {
-                        Image(systemName: folder.symbol)
-                            .font(.system(size: 21, weight: .light))
-                            .foregroundStyle(Color.primary)
-                            .frame(width: 28)
-                            .accessibilityHidden(true)
-                        VStack(alignment: .leading, spacing: 1) {
-                            Text(folder.title)
-                                .appTextFont(.body)
-                                .foregroundStyle(Color.primary)
-                            Text(folder.detail)
-                                .appTextFont(.footnote)
+    private func folderGroup(_ title: String, _ folders: [SettingsFolder]) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            SettingsGroupHeader(title: title)
+            VStack(spacing: 0) {
+                ForEach(Array(folders.enumerated()), id: \.element) { index, folder in
+                    if index > 0 {
+                        Divider().padding(.leading, 70).opacity(0.6)
+                    }
+                    Button { navigator.open(.settingsFolder(folder)) } label: {
+                        HStack(spacing: 14) {
+                            SettingsIconTile(symbol: folder.symbol)
+                            VStack(alignment: .leading, spacing: 1) {
+                                Text(folder.title)
+                                    .appTextFont(.body)
+                                    .foregroundStyle(Color.primary)
+                                Text(folder.detail)
+                                    .appTextFont(.footnote)
+                                    .foregroundStyle(Color.waveSecondary)
+                                    .lineLimit(1)
+                            }
+                            Spacer(minLength: 0)
+                            Text(summary(for: folder))
+                                .appTextFont(.footnote, weight: .semibold)
                                 .foregroundStyle(Color.waveSecondary)
                                 .lineLimit(1)
+                            Image(systemName: "chevron.right")
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(Color.waveSecondary)
+                                .accessibilityHidden(true)
                         }
-                        Spacer(minLength: 0)
-                        Image(systemName: "chevron.right")
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(Color.waveSecondary)
-                            .accessibilityHidden(true)
+                        .padding(.horizontal, 16)
+                        .frame(minHeight: 64)
+                        .contentShape(.rect)
                     }
-                    .padding(.horizontal, 16)
-                    .frame(minHeight: 56)
-                    .contentShape(.rect)
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("\(folder.title), \(summary(for: folder))")
                 }
-                .buttonStyle(.plain)
             }
+            .settingsGlass()
         }
-        .liquidGlassCard(radius: 12)
     }
 }
 
@@ -73,6 +157,7 @@ struct SettingsFolderView: View {
     var body: some View {
         let settings = services.settings
         WaveScrollPage {
+            SettingsPageHeader(symbol: folder.symbol, title: folder.title, detail: folder.detail)
             switch folder {
             case .playback: playback(settings: settings)
             case .audio: audio(settings: settings)
@@ -253,11 +338,7 @@ struct SettingsFolderView: View {
 
     @ViewBuilder private func appearance(settings: AppSettings) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("THEME")
-                .appTextFont(.footnote)
-                .foregroundStyle(Color.waveSecondary)
-                .padding(.horizontal, 16)
-                .accessibilityAddTraits(.isHeader)
+            SettingsGroupHeader(title: "Mode", trailing: settings.appearance.rawValue.capitalized)
             WaveSegments(options: AppearanceMode.allCases, selection: Binding(get: { settings.appearance }, set: { settings.appearance = $0 })) { $0.rawValue.capitalized }
         }
         AppleGroup(title: "Font", footer: "The font across the app. Rounded is the original FluxMusic look. Lyrics have their own font in Lyrics Options.") {
@@ -394,8 +475,12 @@ struct SliderRow: View {
                 Text(title)
                 Spacer(minLength: 0)
                 Text(value, format: .percent.precision(.fractionLength(0)))
+                    .appTextFont(.footnote, weight: .semibold)
                     .foregroundStyle(Color.waveSecondary)
                     .monospacedDigit()
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 4)
+                    .background(Color.waveControl, in: .capsule)
             }
             Slider(value: $value, in: 0...1)
                 .tint(Color.waveAccent)
@@ -449,10 +534,9 @@ private struct QualityRow: View {
     }
 }
 
-/// A grouped inset list in the iOS Settings shape: a small uppercase header,
-/// one card with a small corner radius, standard rows split by hairlines
-/// inset to the label, and a footnote under the card. Each view in
-/// `content` becomes one row, as `ConnectedGroup` does elsewhere.
+/// A grouped liquid-glass card: icon section header, one glass card
+/// with standard rows split by hairlines inset to the label, and a
+/// footnote under the card. Each view in `content` becomes one row.
 struct AppleGroup<Content: View>: View {
     var title: String?
     var footer: String?
@@ -461,11 +545,7 @@ struct AppleGroup<Content: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             if let title {
-                Text(title.uppercased())
-                    .appTextFont(.footnote)
-                    .foregroundStyle(Color.waveSecondary)
-                    .padding(.horizontal, 16)
-                    .accessibilityAddTraits(.isHeader)
+                SettingsGroupHeader(title: title)
             }
             VStack(spacing: 0) {
                 if #available(iOS 18, *) {
@@ -476,12 +556,13 @@ struct AppleGroup<Content: View>: View {
                     _VariadicView.Tree(AppleGroupRows()) { content }
                 }
             }
-            .liquidGlassCard(radius: 12)
+            .settingsGlass()
             if let footer {
                 Text(footer)
                     .appTextFont(.footnote)
                     .foregroundStyle(Color.waveSecondary)
-                    .padding(.horizontal, 16)
+                    .padding(.horizontal, 6)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
     }
@@ -499,7 +580,7 @@ struct AppleGroupRow<Row: View>: View {
             row
                 .frame(maxWidth: .infinity, minHeight: Metrics.minTapTarget, alignment: .leading)
                 .padding(.horizontal, 16)
-                .padding(.vertical, 8)
+                .padding(.vertical, 10)
         }
     }
 }
@@ -529,16 +610,21 @@ private struct ThemePickerGroup: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline) {
-                Text("COLOUR THEME")
-                    .appTextFont(.footnote)
-                    .foregroundStyle(Color.waveSecondary)
-                    .accessibilityAddTraits(.isHeader)
+                HStack(spacing: 8) {
+                    Image(systemName: "circle.lefthalf.filled")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(Color.waveAccent)
+                        .accessibilityHidden(true)
+                    Text("Colour Theme")
+                        .appTextFont(.subheadline, weight: .bold)
+                        .accessibilityAddTraits(.isHeader)
+                }
                 Spacer(minLength: 0)
                 Text(followsIcon ? "\(current.title) · from icon" : current.title)
                     .appTextFont(.footnote, weight: .semibold)
                     .foregroundStyle(Color.waveAccent)
             }
-            .padding(.horizontal, 16)
+            .padding(.horizontal, 6)
 
             ScrollView(.horizontal, showsIndicators: false) {
                 LazyHStack(spacing: 12) {
@@ -637,10 +723,10 @@ private struct ThemePreviewCard: View {
                     }
                     .padding(10)
                 }
-                .frame(width: 118, height: 104)
-                .clipShape(.rect(cornerRadius: 14, style: .continuous))
+                .frame(width: 124, height: 110)
+                .clipShape(.rect(cornerRadius: 18, style: .continuous))
                 .overlay {
-                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    RoundedRectangle(cornerRadius: 18, style: .continuous)
                         .strokeBorder(isCurrent ? Color.waveAccent : Color.primary.opacity(0.10),
                                       lineWidth: isCurrent ? 2.5 : 0.5)
                 }

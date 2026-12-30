@@ -126,14 +126,14 @@ struct WaveSegments<Option: Hashable>: View {
                         .waveFont(.label)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
-                        .foregroundStyle(Color.primary)
+                        .foregroundStyle(isOn ? Color.waveOnAccent : Color.primary)
                         .padding(.horizontal, 8)
-                        .frame(maxWidth: .infinity, minHeight: 32)
+                        .frame(maxWidth: .infinity, minHeight: 36)
                         .background {
                             if isOn {
-                                RoundedRectangle(cornerRadius: 7, style: .continuous)
-                                    .fill(Color(light: 0xFFFFFF, dark: 0x636366))
-                                    .shadow(color: .black.opacity(0.12), radius: 3, y: 1)
+                                Capsule()
+                                    .fill(Color.waveAccentGradient)
+                                    .shadow(color: Color.waveAccent.opacity(0.35), radius: 6, y: 2)
                             }
                         }
                         .contentShape(.rect)
@@ -142,8 +142,9 @@ struct WaveSegments<Option: Hashable>: View {
                 .accessibilityAddTraits(isOn ? .isSelected : [])
             }
         }
-        .padding(2)
-        .background(Color.waveControl, in: .rect(cornerRadius: 9, style: .continuous))
+        .padding(3)
+        .background(Color.waveControl.opacity(0.65), in: .capsule)
+        .overlay { Capsule().strokeBorder(Color.primary.opacity(0.08), lineWidth: 0.5) }
         .sensoryFeedback(.selection, trigger: selection)
     }
 
@@ -181,13 +182,14 @@ struct WaveSearchField: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Clear")
-                .padding(.trailing, -12)
+                .padding(.trailing, -8)
             }
         }
-        .padding(.horizontal, 10)
-        .frame(minHeight: 36)
-        .background(Color.waveControl, in: .rect(cornerRadius: 10, style: .continuous))
-        .contentShape(.rect(cornerRadius: 10, style: .continuous))
+        .padding(.horizontal, 14)
+        .frame(minHeight: 46)
+        .liquidGlass(or: Color.waveControl.opacity(0.65))
+        .overlay { Capsule().strokeBorder(Color.primary.opacity(0.08), lineWidth: 0.5) }
+        .contentShape(.capsule)
         .onTapGesture { isFocused.wrappedValue = true }
     }
 }

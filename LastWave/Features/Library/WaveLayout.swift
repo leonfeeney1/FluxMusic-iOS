@@ -89,7 +89,10 @@ struct WaveScrollPage<Content: View>: View {
     }
 }
 
-/// Connected rows outside a `List`: each view in `content` becomes one row.
+/// Connected rows outside a `List`: each view in `content` becomes one
+/// row of a single liquid-glass card, hairlines between rows, icon
+/// section header above and a footnote below. This is the grouped
+/// surface for Settings and its subpages.
 struct ConnectedGroup<Content: View>: View {
     var title: String?
     var footer: String?
@@ -98,24 +101,25 @@ struct ConnectedGroup<Content: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             if let title {
-                // iOS grouped-list header: small, secondary, uppercase.
-                Text(title)
-                    .appTextFont(.footnote, weight: .semibold)
-                    .textCase(.uppercase)
-                    .foregroundStyle(Color.waveSecondary)
-                    .padding(.leading, 16)
-                    .accessibilityAddTraits(.isHeader)
+                SettingsGroupHeader(title: title)
             }
-            VStack(spacing: Metrics.connectedGap) {
+            VStack(spacing: 0) {
                 if #available(iOS 18, *) {
                     Group(subviews: content) { rows in
-                        ForEach(Array(rows.enumerated()), id: \.element.id) { GroupRow(row: $1, index: $0, count: rows.count) }
+                        ForEach(Array(rows.enumerated()), id: \.element.id) { GroupRow(row: $1, index: $0) }
                     }
                 } else {
                     _VariadicView.Tree(GroupRows()) { content }
                 }
             }
-            if let footer { Text(footer).appTextFont(.footnote).foregroundStyle(Color.waveSecondary).padding(.leading, 16) }
+            .liquidGlassCard(radius: 22)
+            if let footer {
+                Text(footer)
+                    .appTextFont(.footnote)
+                    .foregroundStyle(Color.waveSecondary)
+                    .padding(.horizontal, 6)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
     }
 }
@@ -123,21 +127,24 @@ struct ConnectedGroup<Content: View>: View {
 private struct GroupRow<Row: View>: View {
     let row: Row
     let index: Int
-    let count: Int
 
     var body: some View {
-        row
-            .frame(maxWidth: .infinity, minHeight: Metrics.minTapTarget, alignment: .leading)
-            .padding(.horizontal, 16)
-            .padding(.vertical, 4)
-            .connectedRow(index: index, count: count)
+        VStack(spacing: 0) {
+            if index > 0 {
+                Divider().padding(.leading, 16).opacity(0.6)
+            }
+            row
+                .frame(maxWidth: .infinity, minHeight: Metrics.minTapTarget, alignment: .leading)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 10)
+        }
     }
 }
 
 /// `Group(subviews:)` for iOS 17.
 private struct GroupRows: _VariadicView_MultiViewRoot {
     func body(children: _VariadicView.Children) -> some View {
-        ForEach(Array(children.enumerated()), id: \.element.id) { GroupRow(row: $1, index: $0, count: children.count) }
+        ForEach(Array(children.enumerated()), id: \.element.id) { GroupRow(row: $1, index: $0) }
     }
 }
 

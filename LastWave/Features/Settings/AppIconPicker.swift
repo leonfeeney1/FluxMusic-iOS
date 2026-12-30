@@ -55,8 +55,8 @@ struct AppIconPicker: View {
     @State private var problem: String?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            WaveSectionTitle("App Icon")
+        VStack(alignment: .leading, spacing: 8) {
+            SettingsGroupHeader(title: "App Icon", trailing: "Liquid Glass")
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 0), count: 3), spacing: 16) {
                 ForEach(AppIcon.allCases) { icon in
                     let isOn = icon.alternateName == current ?? AppIcon.black.alternateName
@@ -65,9 +65,9 @@ struct AppIconPicker: View {
                         .accessibilityAddTraits(isOn ? .isSelected : [])
                 }
             }
-            .padding(.vertical, 16)
-            .background(.ultraThinMaterial, in: .rect(cornerRadius: Metrics.cardRadius, style: .continuous))
-            .overlay { RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous).stroke(.primary.opacity(0.08), lineWidth: 0.5) }
+            .padding(.vertical, 18)
+            .padding(.horizontal, 8)
+            .settingsGlass()
             if let problem { ProblemLabel(problem) }
         }
         .onAppear { current = UIApplication.shared.alternateIconName }
