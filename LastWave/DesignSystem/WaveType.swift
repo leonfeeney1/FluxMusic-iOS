@@ -49,15 +49,7 @@ enum WaveTextStyle: CaseIterable {
         case ..<750: .bold
         default: .heavy
         }
-        let base: UIFont
-        if let name = choice.fontName, let named = UIFont(name: name, size: spec.size) {
-            base = named
-        } else if let design = choice.design,
-                  let descriptor = UIFont.systemFont(ofSize: spec.size, weight: weight).fontDescriptor.withDesign(design) {
-            base = UIFont(descriptor: descriptor, size: spec.size)
-        } else {
-            base = .systemFont(ofSize: spec.size, weight: weight)
-        }
+        let base = choice.uiFont(size: spec.size, weight: weight)
         return UIFontMetrics(forTextStyle: spec.relativeTo).scaledFont(
             for: base, maximumPointSize: spec.limit,
             compatibleWith: UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(size))
@@ -177,6 +169,31 @@ extension WaveFontChoice {
         case .system: .default
         default: .rounded
         }
+    }
+
+    /// The font picked in Settings > Appearance > Font, for the places
+    /// outside SwiftUI's environment (navigation bar, Canvas labels).
+    static var appChoice: WaveFontChoice {
+        WaveFontChoice(rawValue: UserDefaults.standard.string(forKey: "appFont") ?? "") ?? .rounded
+    }
+
+    /// UIKit form of the picked family at a point size and weight.
+    /// Named families ship one face each (mostly bold), so weight only
+    /// moves the system designs; `trait` is accepted for callers that
+    /// already resolved the size against Dynamic Type.
+    func uiFont(size: CGFloat, weight: UIFont.Weight = .regular, trait: UITraitCollection? = nil) -> UIFont {
+        if let fontName, let named = UIFont(name: fontName, size: size) {
+            if weight.rawValue >= UIFont.Weight.semibold.rawValue,
+               let bold = named.fontDescriptor.withSymbolicTraits(.traitBold) {
+                return UIFont(descriptor: bold, size: size)
+            }
+            return named
+        }
+        if let design,
+           let descriptor = UIFont.systemFont(ofSize: size, weight: weight).fontDescriptor.withDesign(design) {
+            return UIFont(descriptor: descriptor, size: size)
+        }
+        return .systemFont(ofSize: size, weight: weight)
     }
 
     /// At a point size, bold where the family allows it.

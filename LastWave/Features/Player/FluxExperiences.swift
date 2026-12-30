@@ -609,7 +609,7 @@ struct SonicGardenView: View {
                 }
                 if artists.isEmpty {
                     context.draw(
-                        Text("Play a song to plant your first seed.").appTextFont(.subheadline).foregroundStyle(.white),
+                        Text("Play a song to plant your first seed.").font(Font(WaveFontChoice.appChoice.uiFont(size: 15))).foregroundStyle(.white),
                         at: CGPoint(x: size.width / 2, y: size.height / 2)
                     )
                 }

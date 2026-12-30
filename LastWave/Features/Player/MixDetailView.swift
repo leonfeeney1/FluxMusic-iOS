@@ -254,7 +254,7 @@ private struct TempoGraph: View {
     }
 
     private func label(_ bpm: Double, at point: CGPoint, anchor: UnitPoint, in context: GraphicsContext) {
-        let text = Text(bpm.formatted(.number.precision(.fractionLength(0...1)))).appTextFont(.caption, weight: .semibold).foregroundStyle(Color.waveSecondary)
+        let text = Text(bpm.formatted(.number.precision(.fractionLength(0...1)))).font(Font(WaveFontChoice.appChoice.uiFont(size: 12, weight: .semibold))).foregroundStyle(Color.waveSecondary)
         context.draw(text, at: point, anchor: anchor)
     }
 }
@@ -319,7 +319,7 @@ private struct MixScale {
         for (time, name) in names {
             context.fill(Path(CGRect(x: x(time), y: 0, width: 1, height: height)), with: .color(.primary.opacity(0.14)))
             guard let name else { continue }
-            context.draw(Text(name).appTextFont(.caption2).foregroundStyle(Color.waveSecondary), at: CGPoint(x: x(time) + 5, y: height), anchor: .bottomLeading)
+            context.draw(Text(name).font(Font(WaveFontChoice.appChoice.uiFont(size: 11))).foregroundStyle(Color.waveSecondary), at: CGPoint(x: x(time) + 5, y: height), anchor: .bottomLeading)
         }
     }
 

@@ -185,8 +185,8 @@ private struct LyricsList: View {
         return LyricRow(
             line: line, romanized: services.settings.showRomanizedLyrics ? line.romanized ?? reading.romanized[line.id] : nil,
             translation: reading.translated[line.id], isTimed: isTimed, isLit: !isTimed || current.lit.contains(line.id),
-            style: style, alignment: services.settings.lyricsAlignment,
-            fontChoice: services.settings.lyricsFont,
+            style: style, fontChoice: services.settings.lyricsFont,
+            alignment: services.settings.lyricsAlignment,
             translationTogether: services.settings.lyricsTranslationTogether
         ) {
             services.player.seek(to: line.start)
