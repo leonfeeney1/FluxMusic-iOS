@@ -217,31 +217,49 @@ struct DirectorGrade: ViewModifier {
     func body(content: Content) -> some View {
         let settings = services.settings
         let effect = settings.directorEffect
-        content
-            .saturation(effect.saturation)
-            .contrast(effect.contrast)
-            .hueRotation(.degrees(effect.hueDegrees))
-            .scaleEffect(max(settings.directorZoom, 1.04))
-            .offset(
-                x: settings.directorPanX + (drift ? 10 : -10),
-                y: settings.directorPanY + (drift ? -6 : 6)
+        // Drift offset exists only while drift is actually running.
+        // Before, the resting state still offset the whole background
+        // (-10, +6), which uncovered a black strip along the right edge.
+        let drifting = settings.directorMotion && isVisible && scenePhase == .active && !reduceMotion
+        let offsetX = settings.directorPanX + (drifting ? (drift ? 10 : -10) : 0)
+        let offsetY = settings.directorPanY + (drifting ? (drift ? -6 : 6) : 0)
+        GeometryReader { proxy in
+            // Zoom must always cover the pan: panning 60pt at 1x used to
+            // pull the artwork off one edge and expose bare background.
+            let cover = max(
+                settings.directorZoom,
+                proxy.size.width > 0 ? 1 + 2 * abs(offsetX) / proxy.size.width : 1,
+                proxy.size.height > 0 ? 1 + 2 * abs(offsetY) / proxy.size.height : 1
             )
-            .overlay {
-                effect.tint.blendMode(.overlay).allowsHitTesting(false)
-            }
-            .overlay {
-                if settings.directorVignette {
-                    RadialGradient(
-                        colors: [.clear, .black.opacity(0.55)],
-                        center: .center, startRadius: 180, endRadius: 560
-                    )
-                    .allowsHitTesting(false)
+            content
+                .saturation(effect.saturation)
+                .contrast(effect.contrast)
+                .hueRotation(.degrees(effect.hueDegrees))
+                .frame(width: proxy.size.width, height: proxy.size.height)
+                .scaleEffect(cover)
+                .offset(x: offsetX, y: offsetY)
+                .frame(width: proxy.size.width, height: proxy.size.height)
+                .clipped()
+                // Tint and vignette stay pinned to the screen, never
+                // scaled or panned with the artwork under them.
+                .overlay {
+                    effect.tint.blendMode(.overlay).allowsHitTesting(false)
                 }
-            }
-            .onAppear { isVisible = true; startDrift() }
-            .onDisappear { isVisible = false; stopDrift() }
-            .onChange(of: scenePhase) { if scenePhase == .active { startDrift() } else { stopDrift() } }
-            .onChange(of: services.settings.directorMotion) { if services.settings.directorMotion { startDrift() } else { stopDrift() } }
+                .overlay {
+                    if settings.directorVignette {
+                        RadialGradient(
+                            colors: [.clear, .black.opacity(0.55)],
+                            center: .center, startRadius: 180, endRadius: 560
+                        )
+                        .allowsHitTesting(false)
+                    }
+                }
+        }
+        .clipped()
+        .onAppear { isVisible = true; startDrift() }
+        .onDisappear { isVisible = false; stopDrift() }
+        .onChange(of: scenePhase) { if scenePhase == .active { startDrift() } else { stopDrift() } }
+        .onChange(of: services.settings.directorMotion) { if services.settings.directorMotion { startDrift() } else { stopDrift() } }
     }
 
     private func startDrift() {

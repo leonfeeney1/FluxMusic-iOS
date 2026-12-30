@@ -54,11 +54,14 @@ struct NowPlayingView: View {
                     .padding(.horizontal, isWide ? Metrics.margin : 0)
                 }
             }
+            .frame(width: proxy.size.width, height: proxy.size.height)
+            .clipped()
         }
         .background {
             let colors = palette.background(for: scheme).map { Color($0) }
             let style = services.settings.playerBackground
-            Group {
+            ZStack {
+                Color.black
                 if services.settings.framelessPlayer, navigator.nowPlayingPanel == nil, horizontalSizeClass != .regular, let track {
                     FramelessArtwork(track: track)
                 } else if style == .black {
@@ -85,7 +88,9 @@ struct NowPlayingView: View {
                         tallCanvas(over: palette)
                     }
                 }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .modifier(DirectorGrade())
+                .clipped()
                 .ignoresSafeArea()
                 .animation(.smooth(duration: 0.8), value: palette)
         }
@@ -375,7 +380,8 @@ private struct FramelessArtwork: View {
                 .clipped()
                 .overlay { FramelessShade() }
         }
-        .ignoresSafeArea()
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .clipped()
         .accessibilityHidden(true)
     }
 }
@@ -445,7 +451,8 @@ private struct FrostedCover: View {
                         )
                     }
             }
-            .ignoresSafeArea()
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .clipped()
             .allowsHitTesting(false)
             .accessibilityHidden(true)
             .onAppear { isVisible = true; startDrift() }
