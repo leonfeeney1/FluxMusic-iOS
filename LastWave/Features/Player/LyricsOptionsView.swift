@@ -48,7 +48,7 @@ struct LyricsOptionsView: View {
         let isAutomatic = shown?.isChosen != true
         NavigationStack {
             WaveScrollPage {
-                ConnectedGroup(footer: notes) { LyricsReadingRows(settings: services.settings) }
+                ConnectedGroup(footer: notes) { LyricsReadingRows(settings: services.settings).equatable() }
                 if shown != nil {
                     ConnectedGroup(
                         title: "Enhanced LRC",
@@ -135,7 +135,12 @@ struct LyricsOptionsView: View {
 
 /// The same switches here and in Settings: provider choice, reading
 /// (romanization and translation), style, alignment and the mini lyric.
-struct LyricsReadingRows: View {
+/// Equatable by settings identity: the options sheet rebuilds as each
+/// source answers, and Settings rebuilds around it, but these menus only
+/// change with the settings they read observably inside the body.
+struct LyricsReadingRows: View, Equatable {
+    nonisolated static func == (lhs: Self, rhs: Self) -> Bool { lhs.settings === rhs.settings }
+
     static let footer = "Auto prioritises FluxMusic, then the best-timed lyrics from the other providers. Custom Order asks only the providers you leave on, in your order. Romanized lyrics show how lines in other scripts sound; Google makes romanization and translation from the text of the lyrics."
 
     @Bindable var settings: AppSettings

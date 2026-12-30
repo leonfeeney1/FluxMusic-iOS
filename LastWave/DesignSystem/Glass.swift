@@ -45,7 +45,10 @@ struct ThemeBackdrop: View {
     @Environment(\.colorScheme) private var scheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.scenePhase) private var scenePhase
     @State private var drift = false
+    @State private var isVisible = false
+    @State private var isDrifting = false
 
     var body: some View {
         ZStack(alignment: .top) {
@@ -83,10 +86,27 @@ struct ThemeBackdrop: View {
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
-        .onAppear {
-            guard !reduceMotion else { return }
-            withAnimation(.easeInOut(duration: 9).repeatForever(autoreverses: true)) { drift = true }
-        }
+        .onAppear { isVisible = true; startDrift() }
+        .onDisappear { isVisible = false; stopDrift() }
+        .onChange(of: scenePhase) { if scenePhase == .active { startDrift() } else { stopDrift() } }
+        .onChange(of: reduceMotion) { if reduceMotion { stopDrift() } else { startDrift() } }
+    }
+
+    /// The drift only runs while the page is on screen in the foreground;
+    /// a repeatForever left running would keep every tab's backdrop
+    /// animating behind the visible one.
+    private func startDrift() {
+        guard isVisible, scenePhase == .active, !reduceMotion, !isDrifting else { return }
+        isDrifting = true
+        withAnimation(.easeInOut(duration: 9).repeatForever(autoreverses: true)) { drift = true }
+    }
+
+    private func stopDrift() {
+        guard isDrifting else { return }
+        isDrifting = false
+        // No animation: the backdrop is off screen or backgrounded, so
+        // snapping back to the start is never seen.
+        withTransaction(Transaction(animation: nil)) { drift = false }
     }
 }
 

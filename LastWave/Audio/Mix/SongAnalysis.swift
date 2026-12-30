@@ -153,8 +153,11 @@ enum SongAnalyzer {
 
     /// RMS loudness in dBFS over half-second blocks, ignoring silence and
     /// blocks far below the loudest (intros, breakdowns), so one quiet
-    /// passage does not make the whole song count as quiet.
-    private static func integratedLoudness(of samples: [Float]) -> Double? {
+    /// passage does not make the whole song count as quiet. Callable on
+    /// its own: loudness normalization needs only this, and running the
+    /// full `analyze` (onset FFTs, beat grid, key) for it wasted most
+    /// of the work.
+    static func integratedLoudness(of samples: [Float]) -> Double? {
         let block = max(1, Int(sampleRate / 2))
         var powers: [Double] = []
         for offset in stride(from: 0, to: samples.count, by: block) {

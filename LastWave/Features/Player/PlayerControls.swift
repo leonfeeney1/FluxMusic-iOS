@@ -350,7 +350,10 @@ struct SeekBar: View {
                     .fixedSize()
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .allowsHitTesting(false)
-                Group { if !services.settings.hideSongStatus { QualityLabel() } }.layoutPriority(1)
+                // Equatable: the 2 Hz position tick rebuilds this bar, but
+                // the quality chip only changes with mix/quality/playing,
+                // which it reads observably itself.
+                Group { if !services.settings.hideSongStatus { QualityLabel().equatable() } }.layoutPriority(1)
                 Text(duration > 0 ? "-" + playbackTime(duration.rounded(.down) - position.rounded(.down)) : "--:--")
                     .fixedSize()
                     .frame(maxWidth: .infinity, alignment: .trailing)
@@ -434,7 +437,9 @@ struct SeekBar: View {
     }
 }
 
-private struct QualityLabel: View {
+private struct QualityLabel: View, Equatable {
+    nonisolated static func == (_: Self, _: Self) -> Bool { true }
+
     @Environment(AppServices.self) private var services
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var showsDetail = false
@@ -566,7 +571,12 @@ extension StreamQuality {
 
 // MARK: - Menus
 
-struct SpeedPicker: View {
+/// The menu pickers below take no inputs and read their value observably,
+/// so they are equatable: a parent menu rebuild does not rebuild their
+/// option lists, and a rate/pitch/timer change still updates them directly.
+struct SpeedPicker: View, Equatable {
+    nonisolated static func == (_: Self, _: Self) -> Bool { true }
+
     @Environment(AppServices.self) private var services
 
     private static let rates: [Float] = [0.5, 0.75, 1, 1.25, 1.5, 2]
@@ -583,13 +593,17 @@ struct SpeedPicker: View {
 }
 
 /// Independent pitch shift, in semitones; tempo is SpeedPicker's job.
-struct PitchPicker: View {
+struct PitchPicker: View, Equatable {
+    nonisolated static func == (_: Self, _: Self) -> Bool { true }
+
     @Environment(AppServices.self) private var services
+
+    private static let semitones = Array(stride(from: -12.0, through: 12.0, by: 1.0))
 
     var body: some View {
         let pitch = Binding { services.settings.pitchSemitones } set: { services.settings.pitchSemitones = $0 }
         Picker("Pitch", systemImage: "music.note", selection: pitch) {
-            ForEach(Array(stride(from: -12.0, through: 12.0, by: 1.0)), id: \.self) { semitones in
+            ForEach(Self.semitones, id: \.self) { semitones in
                 Text(semitones == 0 ? "Original" : "\(semitones > 0 ? "+" : "")\(Int(semitones))").tag(semitones)
             }
         }
@@ -598,7 +612,9 @@ struct PitchPicker: View {
 }
 
 /// Contents of the sleep timer menus.
-struct SleepTimerOptions: View {
+struct SleepTimerOptions: View, Equatable {
+    nonisolated static func == (_: Self, _: Self) -> Bool { true }
+
     @Environment(AppServices.self) private var services
 
     var body: some View {

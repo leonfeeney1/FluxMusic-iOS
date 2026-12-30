@@ -5,7 +5,9 @@ import SwiftUI
 struct SonicFingerprintCard: View {
     let stats: ListeningStats
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
     @State private var picture: UIImage?
+    @State private var isVisible = false
 
     private var seed: Int {
         stats.total.plays &* 31 &+ stats.songCount &* 7 &+ stats.currentStreak.days &* 131
@@ -27,18 +29,23 @@ struct SonicFingerprintCard: View {
                     }.foregroundStyle(Color.waveAccent)
                 }
             }
-            organism
+            organism(paused: !isVisible || scenePhase != .active)
                 .frame(height: 260)
                 .clipShape(.rect(cornerRadius: Metrics.cardRadius, style: .continuous))
             Text("\(persona) · \(stats.artistCount) artists · \(stats.currentStreak.days)-day streak. Shaped by your top artists, listening hours and streak.")
                 .font(.footnote).foregroundStyle(Color.secondary)
         }
         .waveCard()
+        .onAppear { isVisible = true }
+        .onDisappear { isVisible = false }
         .task(id: seed) { draw() }
     }
 
-    private var organism: some View {
-        TimelineView(.animation(minimumInterval: reduceMotion ? 3600 : 1.0 / 30.0)) { timeline in
+    /// `paused` is false for the share picture, which ImageRenderer
+    /// draws once without the card ever appearing. The wobble and the
+    /// orbiting particles are slow, so 15fps looks the same as 30.
+    private func organism(paused: Bool) -> some View {
+        TimelineView(.animation(minimumInterval: 1.0 / 15.0, paused: paused || reduceMotion)) { timeline in
             Canvas { context, size in
                 let t = reduceMotion ? 0 : timeline.date.timeIntervalSinceReferenceDate
                 context.fill(Path(CGRect(origin: .zero, size: size)),
@@ -76,7 +83,7 @@ struct SonicFingerprintCard: View {
     }
 
     private func draw() {
-        let renderer = ImageRenderer(content: organism.frame(width: 360, height: 260))
+        let renderer = ImageRenderer(content: organism(paused: false).frame(width: 360, height: 260))
         renderer.scale = 3
         picture = renderer.uiImage
     }

@@ -52,21 +52,28 @@ struct MixSheet: View {
 struct MixDetail: View {
     let mix: MixStatus
 
+    @Environment(\.scenePhase) private var scenePhase
+
     private var notes: MixNotes { mix.plan.notes }
 
     var body: some View {
         let course = MixCourse(mix.plan)
-        TimelineView(.animation(minimumInterval: 1 / 30, paused: !mix.isRunning)) { context in
-            let now = mix.time(at: context.date).map { min(max($0, course.range.lowerBound), course.range.upperBound) }
-            VStack(alignment: .leading, spacing: 12) {
-                diagnostics
-                SongRow(label: "Going out", track: mix.old, color: .mixOld, bpm: (now ?? 0) <= mix.plan.length ? course.oldBPM : nil)
-                SongRow(label: "Coming in", track: mix.new, color: .mixNew, bpm: now.map { course.newTempo(at: $0) } ?? course.newBPM)
-                if course.oldBPM != nil || course.newBPM != nil {
-                    graph("Tempo", calculation: tempo, note: tempoNote) { TempoGraph(course: course, now: now).frame(height: 160) }
+        VStack(alignment: .leading, spacing: 12) {
+            // Static while the mix runs, so it stays out of the timeline:
+            // only the rows and graphs below redraw, at 15 fps (the
+            // playhead crosses a seconds-long mix), paused in background.
+            diagnostics
+            TimelineView(.animation(minimumInterval: 1 / 15, paused: !mix.isRunning || scenePhase != .active)) { context in
+                let now = mix.time(at: context.date).map { min(max($0, course.range.lowerBound), course.range.upperBound) }
+                VStack(alignment: .leading, spacing: 12) {
+                    SongRow(label: "Going out", track: mix.old, color: .mixOld, bpm: (now ?? 0) <= mix.plan.length ? course.oldBPM : nil)
+                    SongRow(label: "Coming in", track: mix.new, color: .mixNew, bpm: now.map { course.newTempo(at: $0) } ?? course.newBPM)
+                    if course.oldBPM != nil || course.newBPM != nil {
+                        graph("Tempo", calculation: tempo, note: tempoNote) { TempoGraph(course: course, now: now).frame(height: 160) }
+                    }
+                    graph("Volume", calculation: length, note: ([course.oldBPM == nil && course.newBPM == nil ? tempoNote : nil, keyNote, bassNote] as [String?])
+                        .compactMap(\.self).joined(separator: " ")) { VolumeGraph(course: course, now: now).frame(height: 96) }
                 }
-                graph("Volume", calculation: length, note: ([course.oldBPM == nil && course.newBPM == nil ? tempoNote : nil, keyNote, bassNote] as [String?])
-                    .compactMap(\.self).joined(separator: " ")) { VolumeGraph(course: course, now: now).frame(height: 96) }
             }
         }
     }

@@ -15,6 +15,7 @@ struct RecognitionView: View {
 
     @Environment(AppServices.self) private var services
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
     @AppStorage("recognitionHistory") private var historyData = Data()
     @State private var stage = Stage.ready
     @State private var search: Task<Void, Never>?
@@ -72,10 +73,10 @@ struct RecognitionView: View {
             isListening ? stop() : listen()
         }
         .buttonStyle(WaveCircleStyle(side: 168, isProminent: true))
-        .symbolEffect(.variableColor.iterative, isActive: isListening && !reduceMotion)
+        .symbolEffect(.variableColor.iterative, isActive: isListening && !reduceMotion && scenePhase == .active)
         .scaleEffect(isListening && !reduceMotion ? 1.04 : 1)
         .background {
-            if isListening && !reduceMotion {
+            if isListening && !reduceMotion && scenePhase == .active {
                 ForEach(0..<3, id: \.self) { ring in
                     Circle().stroke(Color.waveAccent.opacity(0.35 - Double(ring) * 0.1), lineWidth: 2)
                         .phaseAnimator([1.0, 1.45 + Double(ring) * 0.22]) { $0.scaleEffect($1).opacity(2 - $1) }
@@ -93,7 +94,9 @@ struct RecognitionView: View {
     }
 
     private var waveform: some View {
-        TimelineView(.animation(minimumInterval: reduceMotion ? 1 : 1.0 / 30.0)) { timeline in
+        // Fast bars (sin(t * 5)) keep 30fps while listening; paused in
+        // the background or under Reduce Motion.
+        TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: reduceMotion || scenePhase != .active)) { timeline in
             let t = timeline.date.timeIntervalSinceReferenceDate
             HStack(alignment: .center, spacing: 4) {
                 ForEach(0..<27, id: \.self) { i in

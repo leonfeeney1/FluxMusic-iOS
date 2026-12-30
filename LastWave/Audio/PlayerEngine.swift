@@ -79,6 +79,11 @@ final class PlayerEngine: PlayerControlling {
     @ObservationIgnored private var plan: MixPlan?
     @ObservationIgnored private var planning: Task<Void, Never>?
     @ObservationIgnored private var plannedStyle: MixStyle?
+    /// Which entry `plan`/`planning` belong to, and when a failed listen
+    /// may be tried again. Without these, `mixIfDue` re-ran the full
+    /// two-song analysis on the tick after every completed plan.
+    @ObservationIgnored private var plannedEntry: QueueEntry.ID?
+    @ObservationIgnored private var planRetryAfter = Date.distantPast
     /// Where `deck` waits.
     @ObservationIgnored private var cue: TimeInterval = 0
     /// Entry whose preload failed: resolve it past the caches when its turn comes.
@@ -604,9 +609,20 @@ final class PlayerEngine: PlayerControlling {
         let signature = current.id.uuidString + "|" + upcoming.map { $0.id.uuidString }.joined(separator: ",")
         guard signature != arrangeSignature, arrangeTask == nil else { return }
         arrangeSignature = signature
-        let toHear = ([current] + Array(upcoming.prefix(12))).filter { facts[$0.track.id] == nil }
         arrangeTask = Task(priority: .utility) { [weak self] in
-            guard let self else { return }
+            // Hearing a dozen songs means a dozen stream resolves and
+            // decodes. Let playback settle first, and spend none of it
+            // if the listener skips away in the opening seconds.
+            try? await Task.sleep(for: .seconds(8))
+            guard let self, !Task.isCancelled else { return }
+            let stillQueued = self.list.index.map { Array(self.list.entries.dropFirst($0 + 1)).map(\.id) } == upcoming.map(\.id)
+            guard self.list.current?.id == current.id, stillQueued else {
+                self.arrangeTask = nil
+                self.arrangeSignature = ""
+                self.prepareNext()
+                return
+            }
+            let toHear = ([current] + Array(upcoming.prefix(12))).filter { self.facts[$0.track.id] == nil }
             for entry in toHear {
                 if Task.isCancelled { break }
                 self.facts[entry.track.id] = await self.hear(entry) ?? TrackFacts()
@@ -681,6 +697,8 @@ final class PlayerEngine: PlayerControlling {
         planning?.cancel()
         planning = nil
         plan = nil
+        plannedEntry = nil
+        planRetryAfter = .distantPast
     }
 
     private func finishMix() {
@@ -697,10 +715,14 @@ final class PlayerEngine: PlayerControlling {
     }
 
     /// Listens to both songs shortly before it is needed, and again when the settings change.
+    /// Once per entry and style: a finished plan is kept, and a failed
+    /// listen is retried at most every 15 seconds, not every tick.
     private func planMix(into upcoming: PreparedSong, _ style: MixStyle) {
-        if style != plannedStyle { forgetPlan() }
-        guard planning == nil, let song, let old = list.current?.track, let new = nextTrack else { return }
+        if style != plannedStyle || upcoming.entryID != plannedEntry { forgetPlan() }
+        guard planning == nil, plan == nil, Date.now >= planRetryAfter,
+              let song, let old = list.current?.track, let new = nextTrack else { return }
         plannedStyle = style
+        plannedEntry = upcoming.entryID
         let from = SongListener.Song(track: old, source: song.stream.source, media: song.media, duration: duration)
         let into = SongListener.Song(
             track: new, source: upcoming.stream.source, media: upcoming.media,
@@ -714,7 +736,9 @@ final class PlayerEngine: PlayerControlling {
                 self.facts[old.id] = TrackFacts(bpm: plan.notes.oldBPM, key: plan.notes.oldKey, energy: self.facts[old.id]?.energy)
                 self.facts[new.id] = TrackFacts(bpm: plan.notes.newBPM, key: plan.notes.newKey, energy: self.facts[new.id]?.energy)
             }
-            // Clear even on failure, so a later tick can listen again instead of fading blind.
+            // Clear even on failure, so a later tick can listen again
+            // instead of fading blind — after the retry pause above.
+            if plan == nil { self.planRetryAfter = .now.addingTimeInterval(15) }
             self.planning = nil
         }
     }
@@ -725,9 +749,13 @@ final class PlayerEngine: PlayerControlling {
         guard let deck, let upcoming, mix == nil, pendingSeek == nil, duration > 0, let now = currentTime else { return }
         if upcoming.item.status == .failed { return prepareNext() }
         let style = mixStyle
-        // Listen as soon as the next song is loaded: a long blend cues out far from the end,
-        // and analysis that starts 90 seconds out often arrives after the cue.
-        planMix(into: upcoming, style)
+        // Listen when the end is in sight, not as soon as the next song
+        // loads: analysis that starts 90 seconds out often arrives after
+        // the cue, but starting it at the top of a long song spends the
+        // decode (and the excerpt downloads) on a transition the listener
+        // may skip away from. 150s of playing time leaves the same
+        // headroom a 90s start was missing, with margin for a slow fetch.
+        if (duration - now) / Double(max(rate, 0.25)) <= 150 { planMix(into: upcoming, style) }
         var plan = self.plan ?? .fade(style.plainLength, from: duration, to: nextTrack?.duration)
         guard upcoming.item.status == .readyToPlay, deck.status == .readyToPlay else { return }
         if now > plan.cueOut {
@@ -1054,12 +1082,23 @@ final class PlayerEngine: PlayerControlling {
         guard duration >= 20 else { return }
         measuringGain.insert(prepared.trackID)
         let trackID = prepared.trackID
+        let entryID = prepared.entryID
+        // The next song is preloaded at the top of this one; its gain is
+        // not needed until the transition, so its excerpt download waits
+        // rather than competing with the current song's first buffering.
+        // The current song waits only a moment, for the same reason.
+        let delay: TimeInterval = list.current?.id == entryID ? 3 : 20
         let song = SongListener.Song(track: entry.track, source: prepared.stream.source, media: prepared.media, duration: duration)
         Task(priority: .utility) { [weak self] in
             defer { self?.measuringGain.remove(trackID) }
-            guard let samples = try? await SongListener.samples(of: song, in: 0...min(45, duration)),
-                  let analysis = await Task.detached(priority: .utility, operation: { SongAnalyzer.analyze(samples, from: 0) }).value,
-                  let loudness = analysis.integratedLoudness, let self else { return }
+            try? await Task.sleep(for: .seconds(delay))
+            guard let self, !Task.isCancelled,
+                  // Skipped past while waiting: nobody needs this gain now.
+                  [self.list.index, self.list.following].compactMap(\.self).contains(where: { self.list.entries[$0].id == entryID }),
+                  let samples = try? await SongListener.samples(of: song, in: 0...min(45, duration)),
+                  // Loudness only — not the full beat/key analysis.
+                  let loudness = await Task.detached(priority: .utility, operation: { SongAnalyzer.integratedLoudness(of: samples) }).value
+            else { return }
             measuredGain[trackID] = Self.gain(forLoudness: loudness)
             applySound()
         }

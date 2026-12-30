@@ -98,7 +98,7 @@ struct SettingsFolderView: View {
             Toggle("Cover Motion Without Canvas", isOn: Binding(get: { settings.canvasMotion }, set: { settings.canvasMotion = $0 })).waveToggle()
             Toggle("Autoplay", isOn: Binding(get: { settings.autoplay }, set: { settings.autoplay = $0 })).waveToggle()
         }
-        AppleGroup(title: "Lyrics", footer: LyricsReadingRows.footer) { LyricsReadingRows(settings: settings) }
+        AppleGroup(title: "Lyrics", footer: LyricsReadingRows.footer) { LyricsReadingRows(settings: settings).equatable() }
         AppleGroup(title: "Live Activities", footer: "Also in the Dynamic Island, on iPhones that have one.") {
             Toggle("Show on Lock Screen", isOn: Binding(get: { settings.liveActivities }, set: { settings.liveActivities = $0 })).waveToggle()
         }

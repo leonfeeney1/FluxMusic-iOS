@@ -278,7 +278,10 @@ private struct HomeHeroBackdrop: View {
     @Environment(\.colorScheme) private var scheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.scenePhase) private var scenePhase
     @State private var drift = false
+    @State private var isVisible = false
+    @State private var isDrifting = false
 
     var body: some View {
         CoverColors(url: url) { tint in
@@ -313,11 +316,27 @@ private struct HomeHeroBackdrop: View {
             }
             .allowsHitTesting(false)
             .accessibilityHidden(true)
-            .onAppear {
-                guard !reduceMotion else { return }
-                withAnimation(.easeInOut(duration: 9).repeatForever(autoreverses: true)) { drift = true }
-            }
+            .onAppear { isVisible = true; startDrift() }
+            .onDisappear { isVisible = false; stopDrift() }
+            .onChange(of: scenePhase) { if scenePhase == .active { startDrift() } else { stopDrift() } }
+            .onChange(of: reduceMotion) { if reduceMotion { stopDrift() } else { startDrift() } }
         }
+    }
+
+    /// The drift only runs while Home is on screen in the foreground;
+    /// otherwise the repeatForever would animate behind other tabs.
+    private func startDrift() {
+        guard isVisible, scenePhase == .active, !reduceMotion, !isDrifting else { return }
+        isDrifting = true
+        withAnimation(.easeInOut(duration: 9).repeatForever(autoreverses: true)) { drift = true }
+    }
+
+    private func stopDrift() {
+        guard isDrifting else { return }
+        isDrifting = false
+        // No animation: Home is off screen or backgrounded, so snapping
+        // back to the start is never seen.
+        withTransaction(Transaction(animation: nil)) { drift = false }
     }
 }
 
@@ -828,6 +847,8 @@ private struct TopArtistsRow: View {
 private struct WrappedTeaser: View {
     @Environment(AppServices.self) private var services
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var isVisible = false
 
     /// Recent covers for the poster stack; liked songs fill any gaps.
     private var covers: [Track] {
@@ -889,11 +910,15 @@ private struct WrappedTeaser: View {
         .buttonStyle(WaveCardStyle())
         .padding(.horizontal, Metrics.margin)
         .accessibilityLabel("Your Wrapped is ready. Play Wrapped")
+        .onAppear { isVisible = true }
+        .onDisappear { isVisible = false }
     }
 
     /// Vivid Wrapped gradient with a slow breathing glow.
     private var posterBackground: some View {
-        TimelineView(.animation(minimumInterval: reduceMotion ? 1 : 1.0 / 20.0)) { timeline in
+        // Slow breathing glow (sin(t * 0.4)): 15fps, and paused off
+        // screen, in the background, or under Reduce Motion (t stays 0).
+        TimelineView(.animation(minimumInterval: 1.0 / 15.0, paused: reduceMotion || !isVisible || scenePhase != .active)) { timeline in
             let t = reduceMotion ? 0 : timeline.date.timeIntervalSinceReferenceDate
             Canvas { context, size in
                 context.fill(

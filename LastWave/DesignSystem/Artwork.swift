@@ -17,7 +17,10 @@ struct Artwork: View {
     @Environment(AppServices.self) private var services: AppServices?
     @State private var loaded: UIImage?
 
-    private var pixelSide: CGFloat { side ?? 420 }
+    /// Points, capped: a frameless cover is offered the screen's long side
+    /// (~850pt), but 360pt at 3x already fills the width it is cropped to.
+    /// Decoding past that only costs memory. The loader buckets further.
+    private var pixelSide: CGFloat { min(side ?? 420, 360) }
     private var shownURL: URL? { services?.covers.square(for: url, of: track?.id) ?? url }
     /// The previous cover stays up until the next one is ready.
     private var image: UIImage? { shownURL.flatMap { ArtworkLoader.shared.cached($0, side: pixelSide) } ?? loaded }
@@ -85,7 +88,10 @@ final class ArtworkLoader {
     ) {
         self.folder = folder
         self.fetch = fetch
-        cache.totalCostLimit = 80 * 1024 * 1024
+        // One full-size bucket is ~4.7 MB decoded; 48 MB holds the player
+        // cover plus a screenful of rows without crowding out playback.
+        cache.totalCostLimit = 48 * 1024 * 1024
+        cache.countLimit = 240
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         // Covers can be downloaded again, like the songs they belong to.
         var values = URLResourceValues()
@@ -106,7 +112,18 @@ final class ArtworkLoader {
         return data
     }
 
-    private func key(_ url: URL, _ side: CGFloat) -> String { "\(Int(side * 3))|\(url.absoluteString)" }
+    /// Decoded sizes snap to a few buckets, so the same cover shown at
+    /// 48pt in a row, 50pt in the mini player and 52pt in stats is decoded
+    /// and cached once, not three times. Nothing decodes past 1080px:
+    /// callers asking for 420pt (share cards, system artwork) get that.
+    private static let buckets = [144, 192, 288, 384, 480, 640, 800, 1080]
+
+    private func pixels(for side: CGFloat) -> Int {
+        let wanted = Int((side * 3).rounded())
+        return Self.buckets.first { $0 >= wanted } ?? Self.buckets[Self.buckets.count - 1]
+    }
+
+    private func key(_ url: URL, _ side: CGFloat) -> String { "\(pixels(for: side))|\(url.absoluteString)" }
 
     private nonisolated func fileURL(for url: URL) -> URL {
         let digest = SHA256.hash(data: Data(url.absoluteString.utf8))
@@ -134,14 +151,17 @@ final class ArtworkLoader {
             if let saved = try? Data(contentsOf: file), Self.thumbnail(saved, pixels: 96) != nil { return true }
             guard let data = await fetch(url, allowsCellular),
                   !data.isEmpty, data.count < 15_000_000,
-                  Self.thumbnail(data, pixels: 420) != nil
+                  // Validity check only; a small decode proves it is a picture.
+                  Self.thumbnail(data, pixels: 96) != nil
             else { return false }
             return (try? data.write(to: file, options: .atomic)) != nil
         }
         downloading[url.absoluteString] = task
         let saved = await task.value
         downloading[url.absoluteString] = nil
-        if saved { _ = await image(for: url, side: 420) }
+        // Not warmed into the memory cache: a batch of downloads would
+        // decode a full-size cover each and evict what is on screen.
+        // The saved file is read on first display instead.
         return saved
     }
 
@@ -173,7 +193,7 @@ final class ArtworkLoader {
 
     func image(for url: URL, side: CGFloat) async -> UIImage? {
         if let cached = cached(url, side: side) { return cached }
-        let pixels = Int(side * 3)
+        let pixels = pixels(for: side)
         let key = key(url, side)
         if let task = running[key] { return await task.value }
 
@@ -190,7 +210,11 @@ final class ArtworkLoader {
         let image = await task.value
         running[key] = nil
         if let image {
-            cache.setObject(image, forKey: key as NSString, cost: Int(image.size.width * image.size.height * 4))
+            // Cost in decoded bytes from the bitmap itself, not points:
+            // wide thumbnails are not square, and size would undercount
+            // any image whose scale is not 1.
+            let cost = image.cgImage.map { $0.width * $0.height * 4 } ?? Int(image.size.width * image.size.height * 4)
+            cache.setObject(image, forKey: key as NSString, cost: cost)
             keysByURL[url.absoluteString, default: []].insert(key)
         }
         return image

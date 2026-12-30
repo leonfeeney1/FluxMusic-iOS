@@ -415,7 +415,10 @@ private struct FrostedCover: View {
     @Environment(AppServices.self) private var services
     @Environment(\.colorScheme) private var scheme
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.scenePhase) private var scenePhase
     @State private var drift = false
+    @State private var isVisible = false
+    @State private var isDrifting = false
 
     /// Blurred small and then enlarged, which looks the same and costs little.
     private static let side: CGFloat = 160
@@ -444,11 +447,31 @@ private struct FrostedCover: View {
             .ignoresSafeArea()
             .allowsHitTesting(false)
             .accessibilityHidden(true)
-            .onAppear {
-                guard animated else { return }
-                withAnimation(.easeInOut(duration: 14).repeatForever(autoreverses: true)) { drift = true }
-            }
+            .onAppear { isVisible = true; startDrift() }
+            .onDisappear { isVisible = false; stopDrift() }
+            .onChange(of: scenePhase) { if scenePhase == .active { startDrift() } else { stopDrift() } }
+            // Canvas arriving turns `animated` off; stop instead of
+            // animating a drift the offsets no longer use (and start
+            // if it turns back on after appearing).
+            .onChange(of: animated) { if animated { startDrift() } else { stopDrift() } }
         }
+    }
+
+    /// The blur drift only runs while the player is on screen in the
+    /// foreground; otherwise the repeatForever would keep re-blurring
+    /// the full-screen cover behind everything else.
+    private func startDrift() {
+        guard animated, isVisible, scenePhase == .active, !isDrifting else { return }
+        isDrifting = true
+        withAnimation(.easeInOut(duration: 14).repeatForever(autoreverses: true)) { drift = true }
+    }
+
+    private func stopDrift() {
+        guard isDrifting else { return }
+        isDrifting = false
+        // No animation: the player is off screen or backgrounded, so
+        // snapping back to the start is never seen.
+        withTransaction(Transaction(animation: nil)) { drift = false }
     }
 }
 
@@ -586,9 +609,9 @@ private struct PlayerMoreMenu: View, Equatable {
             Button("Karaoke / Vocal Cut", systemImage: "mic.fill") { showingKaraoke = true }
             Section {
                 Button("Jam", systemImage: "person.2.wave.2.fill") { navigator.open(.jam) }
-                SpeedPicker()
-                PitchPicker()
-                Menu("Sleep Timer", systemImage: "moon.zzz") { SleepTimerOptions() }
+                SpeedPicker().equatable()
+                PitchPicker().equatable()
+                Menu("Sleep Timer", systemImage: "moon.zzz") { SleepTimerOptions().equatable() }
                 Button("Between Songs", systemImage: "arrow.triangle.merge") { navigator.open(.mixing) }
             }
         } label: {
@@ -681,6 +704,7 @@ private struct MarqueeText: View {
     let text: String
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
     @State private var fullWidth: CGFloat = 0
     @State private var visibleWidth: CGFloat = 0
     @State private var offset: CGFloat = 0
@@ -719,9 +743,11 @@ private struct MarqueeText: View {
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(text)
-            .task(id: scrolls ? fullWidth : 0) {
+            // Restarted (from the start, as on first appear) when the app
+            // returns to the foreground; cancelled while backgrounded.
+            .task(id: "\(scrolls ? fullWidth : 0)-\(scenePhase == .active)") {
                 offset = 0
-                guard scrolls else { return }
+                guard scrolls, scenePhase == .active else { return }
                 let distance = fullWidth + Self.gap
                 let duration = distance / 30
                 while (try? await Task.sleep(for: .seconds(4))) != nil {
@@ -739,8 +765,11 @@ private struct PlayerPanel: View {
 
     var body: some View {
         switch panel {
-        case .lyrics: LyricsPanel(track: track)
-        case .queue: QueuePanel()
+        // Equatable shields: player rebuilds (play/pause, palette, Canvas)
+        // must not re-slice the queue or re-copy the lyric lines; the
+        // observable state inside each panel still updates it directly.
+        case .lyrics: LyricsPanel(track: track).equatable()
+        case .queue: QueuePanel().equatable()
         }
     }
 }

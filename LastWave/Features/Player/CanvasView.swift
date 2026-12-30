@@ -13,7 +13,7 @@ struct CanvasView: UIViewRepresentable {
     func makeUIView(context: Context) -> LoopView { LoopView(canvas: canvas, fillsScreen: fillsScreen, onReady: onReady) }
 
     func updateUIView(_ view: LoopView, context: Context) {
-        if isPlaying { view.player.play() } else { view.player.pause() }
+        view.setPlaying(isPlaying)
     }
 
     static func dismantleUIView(_ view: LoopView, coordinator: ()) { view.stop() }
@@ -23,19 +23,27 @@ struct CanvasView: UIViewRepresentable {
 
         let player: AVPlayer
         private var readiness: NSKeyValueObservation?
-        private var endObserver: (any NSObjectProtocol)?
+        private var observers: [any NSObjectProtocol] = []
+        /// What SwiftUI last asked for. Backgrounding pauses regardless;
+        /// foregrounding resumes only if this is still true.
+        private var shouldPlay = false
 
         init(canvas: CanvasLoop, fillsScreen: Bool = false, onReady: @escaping @MainActor () -> Void) {
             // Decoration must not cost anything in Low Data Mode.
             let asset = AVURLAsset(url: canvas.url, options: [AVURLAssetAllowsConstrainedNetworkAccessKey: false])
             let item = AVPlayerItem(asset: asset)
-            item.preferredPeakBitRate = 3_000_000
+            // A square loop replaces a cover card; only tall/frameless
+            // loops fill the screen and earn the higher bitrate.
+            item.preferredPeakBitRate = canvas.isTall || fillsScreen ? 3_000_000 : 1_500_000
+            item.preferredForwardBufferDuration = 5
             player = AVPlayer(playerItem: item)
             super.init(frame: .zero)
             player.isMuted = true
             player.allowsExternalPlayback = false
             player.preventsDisplaySleepDuringVideoPlayback = false
             player.actionAtItemEnd = .none
+            // Decoration never stalls playback to buffer itself.
+            player.automaticallyWaitsToMinimizeStalling = false
             isUserInteractionEnabled = false
             guard let layer = layer as? AVPlayerLayer else { return }
             layer.player = player
@@ -46,22 +54,55 @@ struct CanvasView: UIViewRepresentable {
                 let isReady = layer.isReadyForDisplay
                 Task { @MainActor in if isReady { onReady() } }
             }
-            endObserver = NotificationCenter.default.addObserver(
+            observers.append(NotificationCenter.default.addObserver(
                 forName: AVPlayerItem.didPlayToEndTimeNotification, object: item, queue: .main
             ) { @Sendable [weak self] _ in
                 MainActor.assumeIsolated { self?.restart() }
-            }
+            })
+            // Pause in the background even if SwiftUI never re-renders this
+            // view (track changes with the screen off kept the loop
+            // decoding), and resume on return only if it should be playing.
+            observers.append(NotificationCenter.default.addObserver(
+                forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main
+            ) { @Sendable [weak self] _ in
+                MainActor.assumeIsolated { self?.player.pause() }
+            })
+            observers.append(NotificationCenter.default.addObserver(
+                forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main
+            ) { @Sendable [weak self] _ in
+                MainActor.assumeIsolated { self?.applyPlaying() }
+            })
         }
 
         @available(*, unavailable)
         required init?(coder: NSCoder) { fatalError("Not made from a storyboard") }
 
-        private func restart() { player.seek(to: .zero) }
+        func setPlaying(_ playing: Bool) {
+            shouldPlay = playing
+            applyPlaying()
+        }
+
+        /// Idempotent: SwiftUI updates this view on every player tick, and
+        /// calling play/pause at an already-correct rate is pure churn.
+        private func applyPlaying() {
+            if shouldPlay, UIApplication.shared.applicationState == .active {
+                if player.rate == 0 { player.play() }
+            } else if player.rate != 0 {
+                player.pause()
+            }
+        }
+
+        private func restart() {
+            player.seek(to: .zero)
+            applyPlaying()
+        }
 
         func stop() {
-            endObserver.map(NotificationCenter.default.removeObserver)
-            endObserver = nil
+            observers.forEach(NotificationCenter.default.removeObserver)
+            observers = []
             readiness = nil
+            shouldPlay = false
+            player.pause()
             player.replaceCurrentItem(with: nil)
         }
     }

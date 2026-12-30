@@ -8,6 +8,7 @@ struct WrappedStoryView: View {
     @Environment(AppServices.self) private var services
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
     @State private var index = 0
     @State private var progress = 0.0
     @State private var held = false
@@ -130,7 +131,7 @@ struct WrappedStoryView: View {
             if v.translation.width < -60 { advance() }
             if v.translation.width > 60 { back() }
         })
-        .task(id: "\(index)-\(held)") { await runTimer() }
+        .task(id: "\(index)-\(held)-\(scenePhase == .active)") { await runTimer() }
         .task(id: index) { await revealCountdown() }
         .sensoryFeedback(.impact(weight: .medium), trigger: index)
         .onAppear { startMusic() }
@@ -209,7 +210,9 @@ struct WrappedStoryView: View {
     }
 
     private func runTimer() async {
-        guard !isLast, !held else { return }
+        // Backgrounded, the story holds its place (progress is kept)
+        // instead of advancing unseen; the task restarts on return.
+        guard !isLast, !held, scenePhase == .active else { return }
         let duration = (slide == .countdown || slide == .topArtists) ? 8.0 : 5.5
         while progress < 1 {
             try? await Task.sleep(for: .milliseconds(50))
@@ -468,8 +471,11 @@ struct WrappedStoryView: View {
 private struct AnimatedBackdrop: View {
     let colors: [Color]
     let reduceMotion: Bool
+    @Environment(\.scenePhase) private var scenePhase
     var body: some View {
-        TimelineView(.animation(minimumInterval: reduceMotion ? 1 : 1.0 / 30.0)) { timeline in
+        // Breathing gradient and slowly rising particles: 15fps looks
+        // the same as 30; paused in the background or Reduce Motion.
+        TimelineView(.animation(minimumInterval: 1.0 / 15.0, paused: reduceMotion || scenePhase != .active)) { timeline in
             let t = reduceMotion ? 0 : timeline.date.timeIntervalSinceReferenceDate
             Canvas { context, size in
                 // Slow breathing diagonal: gradient endpoints drift.
@@ -502,8 +508,11 @@ private struct AnimatedBackdrop: View {
 
 private struct Confetti: View {
     let reduceMotion: Bool
+    @Environment(\.scenePhase) private var scenePhase
     var body: some View {
-        TimelineView(.animation(minimumInterval: reduceMotion ? 1 : 1.0 / 30.0)) { timeline in
+        // Falling confetti is fast, so it keeps 30fps; it only pauses
+        // in the background or under Reduce Motion.
+        TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: reduceMotion || scenePhase != .active)) { timeline in
             let t = reduceMotion ? 2.0 : timeline.date.timeIntervalSinceReferenceDate
             Canvas { context, size in
                 for i in 0..<90 {
@@ -527,8 +536,11 @@ private struct Confetti: View {
 private struct Marquee: View {
     let text: String
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
     var body: some View {
-        TimelineView(.animation(minimumInterval: reduceMotion ? 1 : 1.0 / 30.0)) { timeline in
+        // 55pt/s text would judder at 15fps, so it keeps 30; it only
+        // pauses in the background or under Reduce Motion.
+        TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: reduceMotion || scenePhase != .active)) { timeline in
             let t = reduceMotion ? 0 : timeline.date.timeIntervalSinceReferenceDate
             let offset = -CGFloat((t * 55).truncatingRemainder(dividingBy: 320))
             GeometryReader { geo in
@@ -551,8 +563,9 @@ private struct VinylArtwork: View {
     let track: Track?
     let spinning: Bool
     var diameter: CGFloat = 284
+    @Environment(\.scenePhase) private var scenePhase
     var body: some View {
-        TimelineView(.animation(minimumInterval: spinning ? 1.0 / 30.0 : 1)) { timeline in
+        TimelineView(.animation(minimumInterval: spinning ? 1.0 / 30.0 : 1, paused: !spinning || scenePhase != .active)) { timeline in
             let angle = spinning ? timeline.date.timeIntervalSinceReferenceDate * 28 : 0
             ZStack {
                 Circle().fill(.black).frame(width: diameter, height: diameter)
@@ -571,8 +584,10 @@ private struct VinylArtwork: View {
 }
 
 private struct EqualizerBars: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 20.0)) { timeline in
+        TimelineView(.animation(minimumInterval: 1.0 / 20.0, paused: reduceMotion || scenePhase != .active)) { timeline in
             let t = timeline.date.timeIntervalSinceReferenceDate
             HStack(spacing: 2.5) {
                 ForEach(0..<4, id: \.self) { i in

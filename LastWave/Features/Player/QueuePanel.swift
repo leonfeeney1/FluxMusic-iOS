@@ -21,7 +21,14 @@ struct QueueSections: Equatable {
     }
 }
 
-struct QueuePanel: View {
+/// Equatable with no inputs: the player around it rebuilds on play/pause,
+/// palette and Canvas changes, and none of that should re-slice the queue
+/// sections or re-diff the list. Queue, current index and the settings
+/// read inside are observable, so they still invalidate the panel directly
+/// when they change.
+struct QueuePanel: View, Equatable {
+    nonisolated static func == (_: Self, _: Self) -> Bool { true }
+
     var body: some View {
         VStack(spacing: 8) {
             QueueModes()
@@ -49,7 +56,7 @@ private struct QueueModes: View {
                     .buttonStyle(QueueModePillStyle(isOn: settings.autoplay))
                     .accessibilityAddTraits(settings.autoplay ? .isSelected : [])
                     .accessibilityValue(settings.autoplay ? "On" : "Off")
-                Menu { SleepTimerOptions() } label: { label("Sleep Timer", symbol: "moon.zzz.fill", isOn: player.sleepTimer != nil) }
+                Menu { SleepTimerOptions().equatable() } label: { label("Sleep Timer", symbol: "moon.zzz.fill", isOn: player.sleepTimer != nil) }
                     .buttonStyle(QueueModePillStyle(isOn: player.sleepTimer != nil))
                     .menuIndicator(.hidden)
                     .focusEffectDisabled()
@@ -183,7 +190,9 @@ private struct QueueList: View {
 
     private func rows(_ entries: [QueueEntry], canMove: Bool) -> some DynamicViewContent {
         ForEach(Array(entries.enumerated()), id: \.element.id) { index, entry in
-            QueueRow(entry: entry, canMove: canMove)
+            // A queue change rebuilds the list; unchanged rows keep their
+            // artwork and text instead of laying out again.
+            QueueRow(entry: entry, canMove: canMove).equatable()
                 .tintedListRow(index: index, count: entries.count)
         }
     }
@@ -198,9 +207,11 @@ private struct QueueList: View {
     }
 }
 
-private struct QueueRow: View {
+private struct QueueRow: View, Equatable {
     let entry: QueueEntry
     let canMove: Bool
+
+    nonisolated static func == (lhs: Self, rhs: Self) -> Bool { lhs.entry == rhs.entry && lhs.canMove == rhs.canMove }
 
     @Environment(AppServices.self) private var services
 

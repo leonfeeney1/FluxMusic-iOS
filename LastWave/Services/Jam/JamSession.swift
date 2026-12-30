@@ -43,6 +43,9 @@ final class JamSession: JamProviding {
     @ObservationIgnored private var seat: (code: String, name: String, isTaken: Bool)?
     @ObservationIgnored private var retries = 0
     @ObservationIgnored private var sentQueue: [JamSong] = []
+    /// Cheap signature of `sentQueue`, so each pulse does not rebuild
+    /// five `JamSong`s just to find the queue unchanged.
+    @ObservationIgnored private var sentQueueSignature: [String] = []
 
     @ObservationIgnored private let now: @MainActor () -> Date
 
@@ -146,17 +149,31 @@ final class JamSession: JamProviding {
             }
         }
         pulse = Task {
-            var beats = 0
             var last = now()
-            while (try? await Task.sleep(for: .milliseconds(500))) != nil {
+            var lastPing = now()
+            while (try? await Task.sleep(for: pulseInterval())) != nil {
                 // The phone was asleep, and the server has long given this seat away.
                 if now().timeIntervalSince(last) > 20, seat?.isTaken == true { return join() }
                 last = now()
-                beats += 1
-                if beats % 50 == 0 { send("ping") }
+                if now().timeIntervalSince(lastPing) >= 25 {
+                    lastPing = now()
+                    send("ping")
+                }
                 report()
             }
         }
+    }
+
+    /// Twice a second only while there is something to notice promptly:
+    /// playback the room must hear about, or a station listener drifting
+    /// from a playing room. A paused controller is checked once a second
+    /// (their resume reaches the room within that), and a paused listener
+    /// — whose news arrives over the socket, not the pulse — every two.
+    /// Joining stays fast; it is brief.
+    private func pulseInterval() -> Duration {
+        guard let room else { return .milliseconds(500) }
+        if player.looksPlaying || (room.isStation && follower.place?.isPlaying == true) { return .milliseconds(500) }
+        return room.canControl ? .seconds(1) : .seconds(2)
     }
 
     /// Phones change networks all the time, so a few new attempts come before giving up.
@@ -183,6 +200,7 @@ final class JamSession: JamProviding {
         socket = nil
         follower.reset()
         sentQueue = []
+        sentQueueSignature = []
         player.allowsAutoplay = true
     }
 
@@ -217,7 +235,11 @@ final class JamSession: JamProviding {
             }
         }
         guard room.isMainHost, let index = player.currentIndex else { return }
-        let queue = player.queue.dropFirst(index + 1).prefix(5).map { JamFollower.song($0.track) }
+        let entries = player.queue.dropFirst(index + 1).prefix(5)
+        let signature = entries.map { "\($0.id)|\($0.track.id)|\($0.track.artworkURL?.absoluteString ?? "")" }
+        guard signature != sentQueueSignature else { return }
+        sentQueueSignature = signature
+        let queue = entries.map { JamFollower.song($0.track) }
         if queue != sentQueue {
             sentQueue = queue
             send("queue_update", ["queue": queue.map(Self.fields)])
@@ -303,6 +325,7 @@ final class JamSession: JamProviding {
         notice = nil
         follower.reset()
         sentQueue = []
+        sentQueueSignature = []
         state = .active(room)
         player.allowsAutoplay = room.isMainHost
     }

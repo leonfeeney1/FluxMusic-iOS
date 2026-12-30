@@ -13,6 +13,7 @@ final class CoverStore {
     /// Songs nobody has a better cover for.
     @ObservationIgnored private var unknown: Set<Track.ID> = []
     @ObservationIgnored private var saving: Task<Void, Never>?
+    @ObservationIgnored private var saveGeneration = 0
 
     init(finder: CoverFinder, file: URL = .cachesDirectory.appending(path: "covers.json")) {
         self.finder = finder
@@ -28,11 +29,21 @@ final class CoverStore {
 
     /// For rows of a list: looks a video's cover up, unless the row is gone again in a moment. Few at a time, as Apple allows only so many.
     func lookUp(_ track: Track) async {
-        guard found[track.id] == nil, track.podcast == nil, let url = track.artworkURL, Self.video(in: url) != nil else { return }
-        repeat {
-            try? await Task.sleep(for: .milliseconds(300))
-            guard !Task.isCancelled else { return }
-        } while searches.count >= 3
+        // `unknown` matters here, not just in `cover`: without it every
+        // reappearance of a coverless row paid the debounce sleep again.
+        guard found[track.id] == nil, !unknown.contains(track.id), track.podcast == nil,
+              let url = track.artworkURL, let video = Self.video(in: url), found[video] == nil else { return }
+        // First wait is the scroll-by debounce. Rows queued behind the
+        // three running searches then back off (300ms doubling to 2.4s)
+        // instead of all waking together four times a second; a row whose
+        // song is already being searched joins that search at once.
+        var wait = 300
+        while true {
+            try? await Task.sleep(for: .milliseconds(wait))
+            guard !Task.isCancelled, found[track.id] == nil, !unknown.contains(track.id) else { return }
+            if searches[track.id] != nil || searches.count < 3 { break }
+            wait = min(wait * 2, 2_400)
+        }
         _ = await cover(for: track)
     }
 
@@ -66,15 +77,24 @@ final class CoverStore {
         return parts.count > 3 && parts[1].hasPrefix("vi") ? parts[2] : nil
     }
 
-    /// Waits a moment, so a list full of covers is written once.
+    /// Waits a moment, so a list full of covers is written once. The
+    /// encode and write (up to 5,000 entries) run off the main actor;
+    /// the generation check plus the 2s debounce keep an older write
+    /// from landing after a newer one.
     private func save() {
+        saveGeneration += 1
+        let generation = saveGeneration
         saving?.cancel()
         saving = Task {
             try? await Task.sleep(for: .seconds(2))
-            guard !Task.isCancelled else { return }
+            guard !Task.isCancelled, generation == saveGeneration else { return }
             // shortcut: drops any songs beyond 5,000, not the oldest; keep dates if that ever shows.
             if found.count > 5_000 { found = Dictionary(uniqueKeysWithValues: found.prefix(4_000).map { ($0.key, $0.value) }) }
-            try? JSONEncoder().encode(found).write(to: file, options: .atomic)
+            let snapshot = found
+            let file = file
+            await Task.detached(priority: .utility) {
+                try? JSONEncoder().encode(snapshot).write(to: file, options: .atomic)
+            }.value
         }
     }
 }

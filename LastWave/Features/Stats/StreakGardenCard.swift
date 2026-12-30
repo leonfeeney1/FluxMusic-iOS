@@ -5,6 +5,8 @@ import SwiftUI
 struct StreakGardenCard: View {
     let stats: ListeningStats
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var isVisible = false
 
     private var streak: Int { stats.currentStreak.days }
     private var playedToday: Bool {
@@ -44,12 +46,17 @@ struct StreakGardenCard: View {
             Text(caption).font(.footnote).foregroundStyle(Color.secondary)
         }
         .waveCard()
+        .onAppear { isVisible = true }
+        .onDisappear { isVisible = false }
         .accessibilityElement(children: .combine)
         .accessibilityLabel("Streak Garden, \(stage). \(caption)")
     }
 
     private var garden: some View {
-        TimelineView(.animation(minimumInterval: reduceMotion ? 3600 : 1.0 / 30.0)) { timeline in
+        // Swaying leaves and a slow canopy: 15fps looks the same as 30,
+        // and it pauses off screen, in the background, or under
+        // Reduce Motion (t stays 0).
+        TimelineView(.animation(minimumInterval: 1.0 / 15.0, paused: reduceMotion || !isVisible || scenePhase != .active)) { timeline in
             Canvas { context, size in
                 let t = reduceMotion ? 0 : timeline.date.timeIntervalSinceReferenceDate
                 context.fill(Path(CGRect(origin: .zero, size: size)),

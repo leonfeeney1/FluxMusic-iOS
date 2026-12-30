@@ -18,9 +18,13 @@ private struct Waves: View {
     let isMoving: Bool
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var isVisible = false
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1 / 20, paused: !isMoving || reduceMotion)) { timeline in
+        // Slow roll (time * 0.4), so 15fps is indistinguishable from 20;
+        // paused entirely off screen or in the background.
+        TimelineView(.animation(minimumInterval: 1 / 15, paused: !isMoving || reduceMotion || !isVisible || scenePhase != .active)) { timeline in
             Canvas { context, size in
                 // The waves are back where they started after this time.
                 let time = timeline.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 5 * Double.pi)
@@ -39,6 +43,8 @@ private struct Waves: View {
             }
         }
         .accessibilityHidden(true)
+        .onAppear { isVisible = true }
+        .onDisappear { isVisible = false }
     }
 }
 

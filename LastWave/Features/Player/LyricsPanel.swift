@@ -1,8 +1,15 @@
 import SwiftUI
 import UIKit
 
-struct LyricsPanel: View {
+/// Equatable by song: the player around it rebuilds on play/pause, palette
+/// and Canvas changes, and none of that should re-run the list below (its
+/// init copies every line to add interludes). Settings, navigator and
+/// playing state read inside the body are observable, so they still
+/// invalidate this view directly when they change.
+struct LyricsPanel: View, Equatable {
     let track: Track
+
+    nonisolated static func == (lhs: Self, rhs: Self) -> Bool { lhs.track.id == rhs.track.id }
 
     @Environment(AppServices.self) private var services
     @Environment(Navigator.self) private var navigator
@@ -184,6 +191,9 @@ private struct LyricsList: View {
             services.player.seek(to: line.start)
             resume(with: scroller)
         }
+        // Focus moves rebuild this list for the blur/trailing below, but a
+        // row whose own inputs did not change keeps its laid-out text.
+        .equatable()
         .blur(radius: style == .spotlight ? min(5, max(0, Double(distance - 1)) * 1.6) : min(3, max(0, Double(distance - 1)) * 0.8))
         .modifier(TrailingBehind(focus: current.focus, lines: style != .old && style != .karaoke && isTimed && isFollowing && !reduceMotion ? line.id - (current.focus ?? 0) : 0))
     }
@@ -222,14 +232,20 @@ private struct TrailingBehind: ViewModifier {
 }
 
 /// Works out the current lines by itself, so the list redraws only when they change.
+/// Kept apart from the lit line's sweep timeline on purpose: sharing one
+/// clock would mean passing the time through the list and rebuilding every
+/// row each tick. Each timeline is capped instead — 20 fps here is a 50 ms
+/// focus granularity against a 0.42 s lead and a 0.55 s follow animation,
+/// and it pauses with playback and in the background.
 private struct LyricsClock: View {
     let lines: [LyricLine]
     @Binding var current: LyricsTiming.Current
 
     @Environment(AppServices.self) private var services
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1 / 30, paused: !services.player.isPlaying)) { context in
+        TimelineView(.animation(minimumInterval: 1 / 20, paused: !services.player.isPlaying || scenePhase != .active)) { context in
             Color.clear.onChange(of: LyricsTiming.current(in: lines, at: services.player.livePosition(at: context.date), lead: 0.42), initial: true) { _, now in
                 withAnimation(.smooth(duration: 0.55)) { current = now }
             }
@@ -238,7 +254,7 @@ private struct LyricsClock: View {
     }
 }
 
-private struct LyricRow: View {
+private struct LyricRow: View, Equatable {
     let line: LyricLine
     let romanized: String?
     let translation: String?
@@ -248,6 +264,15 @@ private struct LyricRow: View {
     var alignment: LyricsAlignment = .auto
     var translationTogether = true
     let action: () -> Void
+
+    /// Everything the row draws; the tap action is the same seek for an
+    /// equal line. The lyrics font is read from settings inside the body,
+    /// so a font change still invalidates the row on its own.
+    nonisolated static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.line == rhs.line && lhs.romanized == rhs.romanized && lhs.translation == rhs.translation
+            && lhs.isTimed == rhs.isTimed && lhs.isLit == rhs.isLit && lhs.style == rhs.style
+            && lhs.alignment == rhs.alignment && lhs.translationTogether == rhs.translationTogether
+    }
 
     var body: some View {
         let isDuet = line.role == .duet
@@ -325,6 +350,7 @@ private struct LyricText: View {
 
     @Environment(AppServices.self) private var services
     @Environment(\.colorScheme) private var scheme
+    @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ScaledMetric(relativeTo: .title) private var lift: CGFloat = 4
 
@@ -351,9 +377,12 @@ private struct LyricText: View {
 
     private var glowAmount: Double { switch style { case .old, .karaoke: 0; case .halo, .pulse: scheme == .dark ? 1.4 : 0.6; default: scheme == .dark ? 0.7 : 0.25 } }
     var body: some View {
-        // Unsynced lyrics have no times at all.
+        // Unsynced lyrics have no times at all. Only a lit line ticks, at
+        // 20 fps rather than full frame rate: a word spans a few hundred
+        // milliseconds, so its fill still moves in small steps under the
+        // renderer's soft edge, and paused/background lines do not tick.
         let sweeps = isLit && line.end > line.start
-        TimelineView(.animation(paused: !(sweeps && services.player.isPlaying))) { context in
+        TimelineView(.animation(minimumInterval: 1 / 20, paused: !(sweeps && services.player.isPlaying && scenePhase == .active))) { context in
             let time = sweeps ? services.player.livePosition(at: context.date) : 0
             let fills = sweeps ? words.map { LyricsTiming.fill(from: $0.start, to: $0.end, at: time) } : []
             if #available(iOS 18, *) {
@@ -501,10 +530,13 @@ private struct Interlude: View {
     let line: LyricLine
 
     @Environment(AppServices.self) private var services
+    @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1 / 30, paused: !services.player.isPlaying)) { context in
+        // Breathing dots move slowly; 15 fps is plenty, and they pause
+        // with playback and in the background like the other timelines.
+        TimelineView(.animation(minimumInterval: 1 / 15, paused: !services.player.isPlaying || scenePhase != .active)) { context in
             let time = services.player.livePosition(at: context.date)
             let progress = LyricsTiming.fill(from: line.start, to: line.end, at: time)
             let leaving = LyricsTiming.eased((time - line.end + 0.7) / 0.7)
@@ -572,8 +604,12 @@ struct CurrentLyricLine: View {
 
     @Environment(AppServices.self) private var services
     @Environment(Navigator.self) private var navigator
+    @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var lines: [LyricLine] = []
+    /// Word spreads for line-timed lines, worked out once when lines land
+    /// instead of re-splitting the line on every timeline tick.
+    @State private var distributedWords: [LyricLine.ID: [LyricWord]] = [:]
 
     var body: some View {
         // Always in the hierarchy at its reserved height, so the fetch
@@ -603,9 +639,10 @@ struct CurrentLyricLine: View {
     }
 
     private var line: some View {
-        // Frame-rate clock: word tracking has to move with the audio, not
-        // tick four times a second like the old card did.
-        TimelineView(.animation(minimumInterval: 1 / 30, paused: !services.player.isPlaying)) { context in
+        // 20 fps clock: word tracking moves with the audio (a word spans a
+        // few hundred milliseconds, so the fill steps stay small), without
+        // ticking at full frame rate. Paused with playback/background.
+        TimelineView(.animation(minimumInterval: 1 / 20, paused: !services.player.isPlaying || scenePhase != .active)) { context in
             let time = services.player.livePosition(at: context.date)
             let focus = LyricsTiming.current(in: lines, at: time).focus
             // Before the first line, the upcoming line shows, all dim.
@@ -630,7 +667,7 @@ struct CurrentLyricLine: View {
     /// otherwise the words are spread over the line's full span, weighted
     /// by length, so the highlight still walks the line as it is sung.
     private func words(of line: LyricLine, at time: TimeInterval, upcoming: Bool) -> Text {
-        let pieces = line.words.isEmpty ? Self.distributed(line) : line.words
+        let pieces = line.words.isEmpty ? distributedWords[line.id] ?? Self.distributed(line) : line.words
         guard !pieces.isEmpty else {
             return Text(verbatim: line.text).foregroundStyle(Color.primary.opacity(upcoming ? 0.4 : 1))
         }
@@ -658,15 +695,21 @@ struct CurrentLyricLine: View {
         }
     }
 
+    /// Lines and their cached word spreads land together.
+    private func show(_ newLines: [LyricLine]) {
+        distributedWords = Dictionary(newLines.filter { $0.words.isEmpty }.map { ($0.id, Self.distributed($0)) }, uniquingKeysWith: { first, _ in first })
+        lines = newLines
+    }
+
     private func load() async {
-        lines = []
+        show([])
         var fallback: [LyricLine] = []
         var fallbackTimed = false
         var chosen = false
         if let found = try? await services.lyrics.lyrics(for: track), !found.lines.isEmpty {
             chosen = found.isChosen
             if found.sync == .word {
-                lines = found.lines.filter { !$0.text.isEmpty }
+                show(found.lines.filter { !$0.text.isEmpty })
                 return
             }
             fallbackTimed = found.sync == .line
@@ -678,7 +721,7 @@ struct CurrentLyricLine: View {
                 fallback = found.lines.filter { !$0.text.isEmpty }
                 // Show what we have straight away; word times can still
                 // replace it below without the line ever disappearing.
-                lines = fallback
+                show(fallback)
             }
         }
         // Word-for-word needs word times. Unless Boss picked a source by
@@ -692,13 +735,13 @@ struct CurrentLyricLine: View {
             if Task.isCancelled { return }
             if let found = try? await services.lyrics.lyrics(for: track, from: source), !found.lines.isEmpty {
                 if found.sync == .word {
-                    lines = found.lines.filter { !$0.text.isEmpty }
+                    show(found.lines.filter { !$0.text.isEmpty })
                     return
                 }
                 if found.sync == .line, !fallbackTimed {
                     fallbackTimed = true
                     fallback = found.lines.filter { !$0.text.isEmpty }
-                    lines = fallback
+                    show(fallback)
                 }
             }
             // A timed fallback is already on screen; only keep hunting
