@@ -17,13 +17,18 @@ extension View {
     /// surface before it. For hero and grouped cards, never for rows.
     @ViewBuilder
     func liquidGlassCard(radius: CGFloat = 16) -> some View {
+        // Clip first: a wash applied with .background before this call is
+        // a square rectangle, and without the clip its corners poke out
+        // past the rounded glass as visible squares at the card edges.
         if #available(iOS 26, *) {
-            background(Color.waveGlassTint.opacity(0.55), in: .rect(cornerRadius: radius, style: .continuous))
+            clipShape(.rect(cornerRadius: radius, style: .continuous))
+                .background(Color.waveGlassTint.opacity(0.55), in: .rect(cornerRadius: radius, style: .continuous))
                 .glassEffect(.regular, in: .rect(cornerRadius: radius, style: .continuous))
                 .overlay { RoundedRectangle(cornerRadius: radius, style: .continuous).strokeBorder(.primary.opacity(0.08), lineWidth: 0.5) }
                 .shadow(color: .black.opacity(0.10), radius: 14, y: 6)
         } else {
-            background(Color.waveCard, in: .rect(cornerRadius: radius, style: .continuous))
+            clipShape(.rect(cornerRadius: radius, style: .continuous))
+                .background(Color.waveCard, in: .rect(cornerRadius: radius, style: .continuous))
                 .overlay { RoundedRectangle(cornerRadius: radius, style: .continuous).strokeBorder(.primary.opacity(0.06), lineWidth: 0.5) }
         }
     }
