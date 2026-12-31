@@ -21,6 +21,7 @@ enum AppIcon: String, CaseIterable, Identifiable {
         switch self {
         case .black: (.black, .white)
         case .white: (.white, .black)
+        case .blue: (.black, Color(red: 0.231, green: 0.510, blue: 0.965))
         }
     }
 
@@ -28,6 +29,7 @@ enum AppIcon: String, CaseIterable, Identifiable {
     var theme: AccentTheme {
         switch self {
         case .black, .white: .neutral
+        case .blue: .blue
         }
     }
 }
