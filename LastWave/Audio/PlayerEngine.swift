@@ -67,6 +67,9 @@ final class PlayerEngine: PlayerControlling {
     @ObservationIgnored private var system: SystemControls?
     /// Output route the saved headphone profile was last applied for.
     @ObservationIgnored private var profiledRoute: String?
+    /// When the output route last changed; AirPlay handovers pause the
+    /// player briefly and must not be read as the system stopping us.
+    @ObservationIgnored private var lastRouteChange = Date.distantPast
     @ObservationIgnored private let network = NWPathMonitor()
 
     /// What the user asked for, whatever the player is doing right now.
@@ -707,6 +710,8 @@ final class PlayerEngine: PlayerControlling {
 
     private func load(deckWith song: PreparedSong) {
         let deck = AVQueuePlayer(playerItem: song.item)
+        // Audio AirPlay only, never external (video) playback: see connect.
+        deck.allowsExternalPlayback = false
         // Both players start by the clock, which rules out waiting.
         deck.automaticallyWaitsToMinimizeStalling = false
         deck.defaultRate = rate
@@ -871,6 +876,14 @@ final class PlayerEngine: PlayerControlling {
 
     private func connect(_ new: AVQueuePlayer) {
         if let ticker { player.removeTimeObserver(ticker) }
+        // Never external playback. With it on (the default), picking a TV
+        // in the AirPlay picker hands the stream to the TV to fetch and
+        // play itself — and it cannot: songs arrive through the app's own
+        // resource loader (lastwave-media://), signed/headered URLs, DASH
+        // plans and local files, none of which a TV can load, so AirPlay
+        // showed loading and then stopped. Off, the phone keeps decoding
+        // and AirPlay carries the audio, which is what a music app wants.
+        new.allowsExternalPlayback = false
         player = new
         player.defaultRate = rate
         playerObservers = [
@@ -934,10 +947,18 @@ final class PlayerEngine: PlayerControlling {
         } else if player.timeControlStatus == .playing {
             state = .playing
         } else if player.timeControlStatus == .paused, before == .playing, pendingSeek == nil {
-            // Paused by the system, for another app's sound or a lost output.
-            system?.sessionWasLost()
-            wantsPlay = false
-            state = .paused
+            if Date.now.timeIntervalSince(lastRouteChange) < 10 {
+                // Mid-handover to a new output (AirPlay to a TV takes a
+                // moment and pauses on the way): keep wanting to play and
+                // nudge it back rather than stopping for good.
+                state = .loading
+                startPlayer()
+            } else {
+                // Paused by the system, for another app's sound or a lost output.
+                system?.sessionWasLost()
+                wantsPlay = false
+                state = .paused
+            }
         } else {
             state = .loading
         }
@@ -1239,9 +1260,18 @@ final class PlayerEngine: PlayerControlling {
             resumesAfterInterruption = false
             keepAwake()
         case .outputRemoved:
-            pause()
+            lastRouteChange = .now
+            // Switching to AirPlay can report the old output gone while
+            // the TV is already the route; that is a move, not a removal.
+            if SystemControls.isAirPlayRoute {
+                if wantsPlay { startPlayer() }
+            } else {
+                pause()
+            }
             applySound()
         case .outputChanged:
+            lastRouteChange = .now
+            if wantsPlay, state == .playing || state == .loading { startPlayer() }
             applySound()
         case .servicesReset:
             // Every audio object of the old server is dead.

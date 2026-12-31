@@ -331,6 +331,9 @@ private struct SystemVolumeSlider: UIViewRepresentable {
 private struct AirPlayButton: UIViewRepresentable {
     func makeUIView(context: Context) -> AVRoutePickerView {
         let view = AVRoutePickerView()
+        // This picker chooses where the music sounds, TVs included as
+        // audio receivers; video devices must not take it over.
+        view.prioritizesVideoDevices = false
         view.tintColor = .label
         view.activeTintColor = .label
         return view

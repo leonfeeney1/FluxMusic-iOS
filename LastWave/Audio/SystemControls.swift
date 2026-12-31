@@ -30,6 +30,11 @@ final class SystemControls {
         var hasNext: Bool
     }
 
+    /// True while sound is going to an AirPlay receiver (a TV, usually).
+    static var isAirPlayRoute: Bool {
+        AVAudioSession.sharedInstance().currentRoute.outputs.contains { $0.portType == .airPlay }
+    }
+
     /// Name of the connected headphones; nil on speakers.
     static var headphones: String? {
         let ports: [AVAudioSession.Port] = [.headphones, .bluetoothA2DP, .bluetoothLE, .usbAudio]
