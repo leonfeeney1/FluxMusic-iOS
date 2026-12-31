@@ -196,7 +196,7 @@ struct NowPlayingView: View {
     /// `bleed` is the width of a cover that fills the top of the screen and how far up it reaches; nil shows it as a card, which shrinks to make room.
     private func column(
         for track: Track, panel: Navigator.NowPlayingPanel?, isWide: Bool, size: CGSize, bleed: CGSize?, hidesCover: Bool
-    ) -> some View {
+    ) -> AnyView {
         let isCompact = panel != nil
         let layoutStyle = services.settings.playerLayout
         // Minimal and Compact are their own compositions, not Classic
@@ -235,7 +235,7 @@ struct NowPlayingView: View {
         case .classic, .vinyl, .immersive: 64
         }
         let transportScale: CGFloat = layoutStyle == .minimal ? 0.85 : layoutStyle == .compact ? 0.92 : 1
-        return VStack(spacing: 0) {
+        return AnyView(VStack(spacing: 0) {
             layout {
                 Group {
                     if layoutStyle == .vinyl {
@@ -327,7 +327,7 @@ struct NowPlayingView: View {
             .padding(.horizontal, Metrics.margin)
         }
         .padding(.bottom, 12)
-        .animation(reduceMotion ? nil : .smooth(duration: 0.45), value: layoutStyle)
+        .animation(reduceMotion ? nil : .smooth(duration: 0.45), value: layoutStyle))
     }
 }
 
