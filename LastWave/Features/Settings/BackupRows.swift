@@ -183,6 +183,21 @@ struct BackupEnvelope: Codable, Sendable {
     var preferenceData: [String: Data]?
     var listens: [Listen]?
 
+    /// Explicit memberwise initializer: the custom `init(data:)` /
+    /// `init(contentsOf:)` below suppress Swift's synthesized one.
+    init(
+        version: Int? = 2, createdAt: Date? = .now, library: LibraryBackup,
+        settings: [String: String]? = nil, preferenceData: [String: Data]? = nil,
+        listens: [Listen]? = nil
+    ) {
+        self.version = version
+        self.createdAt = createdAt
+        self.library = library
+        self.settings = settings
+        self.preferenceData = preferenceData
+        self.listens = listens
+    }
+
     @MainActor
     static func make(library: any LibraryStoring, listens: any ListenHistoryProviding) async -> BackupEnvelope {
         let plays = (try? await listens.history(from: .local, since: .distantPast, refresh: false).listens) ?? []
