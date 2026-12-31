@@ -344,18 +344,22 @@ final class AppSettings {
         playerBackground = value("playerBackground", .artwork)
         tabBarLabels = value("tabBarLabels", .selected)
         reduceTransparency = flag("reduceTransparency", false)
-        framelessPlayer = flag("framelessPlayer", false)
-        playerLayout = value("playerLayout", .classic)
+        // Local variables, not the properties: reading self before every
+        // stored property is initialized is a compile error in init.
+        var storedFrameless = flag("framelessPlayer", false)
+        var storedLayout: PlayerLayoutStyle = value("playerLayout", .classic)
         // 1.0.10 migration: preserve the look the listener had. Frameless
         // on meant the player they saw was Immersive, whatever the picker
         // said; picking another layout now visibly changes it.
-        if framelessPlayer, playerLayout != .immersive {
-            playerLayout = .immersive
+        if storedFrameless, storedLayout != .immersive {
+            storedLayout = .immersive
             store.set(PlayerLayoutStyle.immersive.rawValue, forKey: "playerLayout")
-        } else if !framelessPlayer, playerLayout == .immersive {
-            framelessPlayer = true
+        } else if !storedFrameless, storedLayout == .immersive {
+            storedFrameless = true
             store.set(true, forKey: "framelessPlayer")
         }
+        framelessPlayer = storedFrameless
+        playerLayout = storedLayout
         hideStatusBarInPlayer = flag("hideStatusBarInPlayer", false)
         wifiQuality = value("wifiQuality", .lossless)
         cellularQuality = value("cellularQuality", .high)
