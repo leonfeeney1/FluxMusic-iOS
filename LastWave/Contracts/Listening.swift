@@ -89,6 +89,8 @@ protocol ListenHistoryProviding: AnyObject, Observable {
     /// Same play, final heard seconds. Stores dedupe by `id`, last write wins.
     func update(_ listen: Listen)
     func clearLocal()
+    /// Union-merge restored plays (Wrapped/Stats); never removes local plays.
+    func merge(_ listens: [Listen]) async
     /// `refresh` asks the service again instead of using a recent answer.
     func history(from source: StatsSource, since start: Date, refresh: Bool) async throws -> ListenHistory
 }
@@ -122,6 +124,7 @@ extension Listen {
 
 extension ListenHistoryProviding {
     func update(_ listen: Listen) { add(listen) }
+    func merge(_ listens: [Listen]) async { for listen in listens { add(listen) } }
 }
 
 /// Told by the player.

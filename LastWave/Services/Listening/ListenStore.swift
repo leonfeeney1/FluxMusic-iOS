@@ -26,6 +26,17 @@ final class ListenStore: ListenHistoryProviding {
         write { await $0.clear() }
     }
 
+    func merge(_ listens: [Listen]) async {
+        guard !listens.isEmpty else { return }
+        let task = Task { [log, writing] in
+            await writing?.value
+            await log.merge(listens.map(\.cleaned))
+        }
+        writing = task
+        localRevision += 1
+        await task.value
+    }
+
     func history(from source: StatsSource, since start: Date, refresh: Bool) async throws -> ListenHistory {
         switch source {
         case .local:
@@ -81,6 +92,16 @@ actor ListenLog {
             // Read again next time, in case half a line was written.
             months[name] = nil
             Self.log.error("A play could not be saved: \(error)")
+        }
+    }
+
+    /// Append only plays that are new or changed; reading dedupes by id, last write wins.
+    func merge(_ incoming: [Listen]) {
+        guard !incoming.isEmpty else { return }
+        let existing = (try? listens(since: .distantPast)) ?? []
+        let known = Dictionary(existing.map { ($0.id, $0) }) { _, last in last }
+        for listen in incoming.sorted(by: { $0.startedAt < $1.startedAt }) where known[listen.id] != listen {
+            append(listen)
         }
     }
 

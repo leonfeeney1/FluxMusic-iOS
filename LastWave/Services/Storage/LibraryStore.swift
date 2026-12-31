@@ -154,6 +154,15 @@ final class LibraryStore: LibraryStoring {
             }))
         }
 
+        if let searches = backup.recentSearches, !searches.isEmpty {
+            var seen = Set<String>()
+            let merged = (searches + recentSearches).filter { seen.insert($0.lowercased()).inserted }
+            recentSearches = Array(merged.prefix(Self.searchLimit))
+            write(.putAll(.searches, recentSearches.enumerated().map {
+                .init(id: $1.lowercased(), date: now.addingTimeInterval(-Double($0) / 1_000_000), value: $1)
+            }))
+        }
+
         let plays = new(backup.history, notIn: history)
         if !plays.isEmpty {
             write(.putAll(.history, plays.map { .init(id: $0.id.uuidString, date: $0.playedAt, value: $0) }))

@@ -47,6 +47,10 @@ def main(ipa):
             subprocess.run(["codesign", "--verify", "--strict", bundle], check=True)
             signed = subprocess.check_output(["codesign", "-d", "--entitlements", "-", "--xml", bundle])
             expect(f"{bundle.name} App Groups", plistlib.loads(signed).get(GROUPS) if signed else None, ["group.me.starford.fluxmusic"])
+            if bundle_id == "me.starford.fluxmusic":
+                ents = plistlib.loads(signed) if signed else {}
+                expect("iCloud containers", ents.get("com.apple.developer.icloud-container-identifiers"), ["iCloud.me.starford.fluxmusic"])
+                expect("iCloud services", ents.get("com.apple.developer.icloud-services"), ["CloudDocuments"])
         app_info = plistlib.loads((folder / "Payload/LastWave.app/Info.plist").read_bytes())
         alternates = app_info.get("CFBundleIcons", {}).get("CFBundleAlternateIcons", {})
         expect("Alternate icons in Info.plist", sorted(alternates), ["AppIconBlack", "AppIconBlue", "AppIconWhite"])

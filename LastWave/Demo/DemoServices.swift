@@ -5,6 +5,10 @@ extension AppServices {
     /// In-memory services with made-up content; nothing touches the network or the disk.
     static func demo() -> AppServices {
         let settings = AppSettings(store: UserDefaults(suiteName: "demo") ?? .standard)
+        let demoLibrary = DemoLibrary()
+        let demoListens = DemoListens()
+        let demoDefaults = UserDefaults(suiteName: "demo-icloud") ?? .standard
+        demoDefaults.set(false, forKey: "iCloudBackupEnabled")
         settings.transition = .automix
         settings.automixLength = 12
         return AppServices(
@@ -12,11 +16,11 @@ extension AppServices {
             catalog: DemoCatalog(),
             lyrics: DemoLyrics(),
             player: DemoPlayer(),
-            library: DemoLibrary(),
+            library: demoLibrary,
             downloads: DemoDownloads(),
             playCache: PlayCache(settings: settings, folder: .temporaryDirectory.appending(path: "DemoPlayCache")),
             addons: DemoAddons(),
-            listens: DemoListens(),
+            listens: demoListens,
             scrobbler: DemoScrobbler(),
             accounts: DemoAccounts(),
             sync: DemoSync(),
@@ -30,7 +34,8 @@ extension AppServices {
             recognizer: DemoRecognizer(),
             jam: DemoJam(),
             covers: CoverStore(finder: CoverFinder(catalog: DemoCatalog())),
-            localMusic: LocalMusicStore(folder: .temporaryDirectory.appending(path: "DemoLocalMusic"))
+            localMusic: LocalMusicStore(folder: .temporaryDirectory.appending(path: "DemoLocalMusic")),
+            iCloudBackup: ICloudBackupStore(library: demoLibrary, listens: demoListens, defaults: demoDefaults, folder: .temporaryDirectory.appending(path: "DemoICloudBackup"))
         )
     }
 }

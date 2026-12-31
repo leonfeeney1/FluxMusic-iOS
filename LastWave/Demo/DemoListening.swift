@@ -22,6 +22,13 @@ final class DemoListens: ListenHistoryProviding {
         localRevision += 1
     }
 
+    func merge(_ incoming: [Listen]) async {
+        var byID = Dictionary(listens.map { ($0.id, $0) }) { _, last in last }
+        for listen in incoming { byID[listen.id] = listen }
+        listens = byID.values.sorted { $0.startedAt > $1.startedAt }
+        localRevision += 1
+    }
+
     func history(from source: StatsSource, since start: Date, refresh: Bool) async throws -> ListenHistory {
         ListenHistory(listens: listens.filter { $0.startedAt >= start })
     }

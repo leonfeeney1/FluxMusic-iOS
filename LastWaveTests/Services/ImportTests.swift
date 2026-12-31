@@ -188,3 +188,53 @@ struct BackupTests {
         #expect(throws: LastWaveError.self) { try LibraryBackup(data: Data("{}".utf8)) }
     }
 }
+
+@MainActor
+struct ICloudBackupTests {
+    @Test func envelopeCarriesWrappedSearchesAndSettings() async throws {
+        let library = LibraryStore(folder: temporaryFolder())
+        library.setLiked(stubTrack("a", by: "A", id: "a"), true)
+        library.recordSearch("sauti sol")
+        let listens = DemoListens()
+        let envelope = await BackupEnvelope.make(library: library, listens: listens)
+        let decoded = try BackupEnvelope(data: envelope.encoded())
+        #expect(decoded.library.recentSearches == ["sauti sol"])
+        #expect(!(decoded.listens ?? []).isEmpty)
+        #expect(decoded.settings != nil)
+
+        let restored = LibraryStore(folder: temporaryFolder())
+        let restoredListens = DemoListens()
+        restoredListens.clearLocal()
+        await decoded.apply(library: restored, listens: restoredListens, includeSettings: false)
+        #expect(restored.liked.map(\.id) == ["a"])
+        #expect(restored.recentSearches == ["sauti sol"])
+        #expect(!(try await restoredListens.history(from: .local, since: .distantPast, refresh: false).listens).isEmpty)
+    }
+
+    @Test func typedSettingsRoundTrip() {
+        let suite = "icloud-backup-tests-\(UUID().uuidString)"
+        let store = UserDefaults(suiteName: suite)!
+        defer { store.removePersistentDomain(forName: suite) }
+        store.set(true, forKey: "autoplay")
+        store.set(2048, forKey: "smartCacheCapMB")
+        store.set(6.5, forKey: "crossfade")
+        store.set("vinyl", forKey: "playerLayout")
+        store.set(["home", "stats"], forKey: "homeSectionOrder")
+        let snapshot = SettingsSnapshot.capture(store: store)
+        for key in snapshot.keys { store.removeObject(forKey: key) }
+        SettingsSnapshot.restore(snapshot, store: store)
+        #expect(store.bool(forKey: "autoplay"))
+        #expect(store.integer(forKey: "smartCacheCapMB") == 2048)
+        #expect(store.double(forKey: "crossfade") == 6.5)
+        #expect(store.string(forKey: "playerLayout") == "vinyl")
+        #expect(store.stringArray(forKey: "homeSectionOrder") == ["home", "stats"])
+    }
+
+    @Test func compressionRoundTripsForKeyValueChunks() throws {
+        let data = Data(String(repeating: "fluxmusic-backup-", count: 5000).utf8)
+        let compressed = try #require(ICloudBackupStore.compress(data))
+        #expect(compressed.count < data.count)
+        #expect(ICloudBackupStore.decompress(compressed, bytes: data.count) == data)
+        #expect(ICloudBackupStore.hash(data) == ICloudBackupStore.hash(data))
+    }
+}

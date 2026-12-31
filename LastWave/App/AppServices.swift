@@ -28,6 +28,7 @@ final class AppServices {
     let jam: any JamProviding
     let covers: CoverStore
     let localMusic: LocalMusicStore
+    let iCloudBackup: ICloudBackupStore
     /// Kept alive here; it feeds the widgets and the Live Activity.
     @ObservationIgnored private var bridge: NowPlayingBridge?
     @ObservationIgnored private var reporter: PlayReporter?
@@ -55,7 +56,8 @@ final class AppServices {
         recognizer: any SongRecognizing,
         jam: any JamProviding,
         covers: CoverStore,
-        localMusic: LocalMusicStore
+        localMusic: LocalMusicStore,
+        iCloudBackup: ICloudBackupStore
     ) {
         self.settings = settings
         self.catalog = catalog
@@ -80,6 +82,7 @@ final class AppServices {
         self.jam = jam
         self.covers = covers
         self.localMusic = localMusic
+        self.iCloudBackup = iCloudBackup
     }
 
     static func make(for options: LaunchOptions) -> AppServices { options.isDemo ? .demo() : .live() }
@@ -120,7 +123,8 @@ final class AppServices {
             importer: PlaylistImporter(catalog: catalog, library: library, accounts: accounts),
             canvases: canvases, videos: MusicVideoFinder(catalog: catalog, resolver: youTube),
             headphones: HeadphoneCatalog(), podcasts: catalog, podcastStore: podcastStore, recognizer: SongRecognizer(),
-            jam: JamSession(player: player, catalog: catalog), covers: covers, localMusic: LocalMusicStore()
+            jam: JamSession(player: player, catalog: catalog), covers: covers, localMusic: LocalMusicStore(),
+            iCloudBackup: ICloudBackupStore(library: library, listens: listens)
         )
         let reporter = PlayReporter(listens: listens, scrobbler: scrobbler, history: historySync)
         player.observer = reporter

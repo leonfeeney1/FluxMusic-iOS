@@ -33,6 +33,7 @@ struct RootView: View {
         .onOpenURL { navigator.open($0, hasSong: services.player.current != nil) }
         .onReceive(NotificationCenter.default.publisher(for: .lastWaveOpenWrapped)) { _ in openWrapped() }
         .onAppear { if PlaybackCommandRouter.pendingWrapped { openWrapped() } }
+        .task { services.iCloudBackup.start() }
         .task { await UpdateChecker.shared.checkIfDue() }
         .task {
             if services.settings.localFolderAutoSync {
@@ -44,7 +45,11 @@ struct RootView: View {
         }
         .onChange(of: scenePhase) { _, phase in
             // Re-arm Background App Refresh whenever we leave the screen.
-            if phase == .background { BackgroundRefresh.schedule() }
+            if phase == .background {
+                BackgroundRefresh.schedule()
+                services.iCloudBackup.background()
+            }
+            if phase == .active { services.iCloudBackup.foreground() }
         }
     }
 

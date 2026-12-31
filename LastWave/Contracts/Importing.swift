@@ -70,4 +70,5 @@ struct LibraryBackup: Codable, Sendable {
     var savedAlbums: [AlbumSummary] = []
     var savedArtists: [ArtistSummary] = []
     var history: [HistoryEntry] = []
+    var recentSearches: [String]? = nil
 }
