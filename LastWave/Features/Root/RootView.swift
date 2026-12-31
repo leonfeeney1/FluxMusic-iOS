@@ -33,7 +33,7 @@ struct RootView: View {
         .onOpenURL { navigator.open($0, hasSong: services.player.current != nil) }
         .onReceive(NotificationCenter.default.publisher(for: .lastWaveOpenWrapped)) { _ in openWrapped() }
         .onAppear { if PlaybackCommandRouter.pendingWrapped { openWrapped() } }
-        .task { services.iCloudBackup.start() }
+        .task { services.iCloudBackup.start(); services.driveBackup.start() }
         .task { await UpdateChecker.shared.checkIfDue() }
         .task {
             if services.settings.localFolderAutoSync {
@@ -48,8 +48,9 @@ struct RootView: View {
             if phase == .background {
                 BackgroundRefresh.schedule()
                 services.iCloudBackup.background()
+                services.driveBackup.background()
             }
-            if phase == .active { services.iCloudBackup.foreground() }
+            if phase == .active { services.iCloudBackup.foreground(); services.driveBackup.foreground() }
         }
     }
 

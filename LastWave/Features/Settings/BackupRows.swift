@@ -11,6 +11,7 @@ struct BackupGroup: View {
     @State private var isRestoring = false
     @State private var isRestoringDrive = false
     @State private var message: String?
+    @State private var clientIDText = ""
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -44,11 +45,55 @@ struct BackupGroup: View {
             Button { Task { shareURL = await BackupShareFile.write(services) } } label: { row("Share Backup", symbol: "square.and.arrow.up") }
             Button { isRestoring = true } label: { row("Restore", symbol: "arrow.down.doc") }
         }
-        ConnectedGroup(title: "Google Drive", footer: driveFooter) {
-            Button { Task { shareURL = await BackupShareFile.write(services, drive: true) } } label: {
-                row("Back Up to Google Drive", symbol: "arrow.up.to.line.compact")
+        ConnectedGroup(title: "Google Drive", footer: services.driveBackup.footer) {
+            if services.driveBackup.needsSetup {
+                TextField("Google OAuth client ID", text: $clientIDText)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                Button { services.driveBackup.setClientID(clientIDText) } label: {
+                    row("Save Client ID", symbol: "key")
+                }
+                .disabled(clientIDText.trimmingCharacters(in: .whitespaces).isEmpty)
             }
-            Button { isRestoringDrive = true } label: { row("Restore from Google Drive", symbol: "arrow.down.to.line.compact") }
+            if let email = services.driveBackup.accountEmail {
+                ValueRow(title: "Account") {
+                    Text(email).foregroundStyle(Color.waveSecondary)
+                }
+            }
+            Toggle("Automatic Google Drive Backup", isOn: Binding(
+                get: { services.driveBackup.isEnabled },
+                set: { services.driveBackup.setEnabled($0) }
+            )).waveToggle()
+            ValueRow(title: "Status") {
+                Text(services.driveBackup.status)
+                    .foregroundStyle(Color.waveSecondary)
+                    .multilineTextAlignment(.trailing)
+            }
+            if let last = services.driveBackup.lastBackup {
+                ValueRow(title: "Last Backup") {
+                    Text(last.formatted(date: .abbreviated, time: .shortened)).foregroundStyle(Color.waveSecondary)
+                }
+            }
+            if services.driveBackup.isSignedIn {
+                Button { Task { message = await services.driveBackup.backupNow() } } label: {
+                    row("Back Up to Google Drive Now", symbol: "arrow.up.to.line.compact")
+                }
+                Button { Task { message = await services.driveBackup.restoreNow() } } label: {
+                    row("Restore from Google Drive", symbol: "arrow.down.to.line.compact")
+                }
+                Button { services.driveBackup.signOut() } label: {
+                    row("Sign Out of Google Drive", symbol: "person.crop.circle.badge.xmark")
+                }
+            } else {
+                Button { Task { message = await services.driveBackup.signIn() } } label: {
+                    row("Sign In with Google", symbol: "person.crop.circle.badge.checkmark")
+                }
+                .disabled(services.driveBackup.needsSetup)
+            }
+            Button { Task { shareURL = await BackupShareFile.write(services, drive: true) } } label: {
+                row("Share Backup File Instead", symbol: "square.and.arrow.up")
+            }
+            Button { isRestoringDrive = true } label: { row("Restore from Backup File", symbol: "arrow.down.doc") }
         }
         }
         .buttonStyle(.plain)
@@ -84,17 +129,13 @@ struct BackupGroup: View {
             let envelope = try BackupEnvelope(contentsOf: result.get())
             await envelope.apply(library: services.library, listens: services.listens)
             services.iCloudBackup.schedulePush()
+            services.driveBackup.schedulePush()
             return done
         } catch {
             return error.localizedDescription
         }
     }
 
-    private var driveFooter: String {
-        let last = services.settings.lastDriveBackup
-        let base = "FluxMusic has no Google sign-in of its own, so Drive backup goes through the share sheet: pick Google Drive there and choose a folder. Restore opens the file picker, where Google Drive appears if its app is installed."
-        return last.isEmpty ? base : base + " Last Drive backup shared \(last)."
-    }
 
     private func row(_ title: String, symbol: String) -> some View {
         ValueRow(title: title) { Image(systemName: symbol).foregroundStyle(Color.waveSecondary).accessibilityHidden(true) }

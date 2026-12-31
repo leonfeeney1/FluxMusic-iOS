@@ -237,4 +237,14 @@ struct ICloudBackupTests {
         #expect(ICloudBackupStore.decompress(compressed, bytes: data.count) == data)
         #expect(ICloudBackupStore.hash(data) == ICloudBackupStore.hash(data))
     }
+
+    @Test func driveOAuthHelpers() {
+        // RFC 7636 appendix B vector.
+        #expect(GoogleDriveBackupStore.pkceChallenge(verifier: "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk")
+            == "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM")
+        #expect(GoogleDriveBackupStore.reversedScheme(clientID: "123-abc.apps.googleusercontent.com")
+            == "com.googleusercontent.apps.123-abc")
+        #expect(GoogleDriveBackupStore.scope.contains("drive.appdata"))
+        #expect(!GoogleDriveBackupStore.scope.contains("auth/drive "))
+    }
 }

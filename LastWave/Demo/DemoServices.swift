@@ -9,6 +9,7 @@ extension AppServices {
         let demoListens = DemoListens()
         let demoDefaults = UserDefaults(suiteName: "demo-icloud") ?? .standard
         demoDefaults.set(false, forKey: "iCloudBackupEnabled")
+        demoDefaults.set(false, forKey: "googleDriveBackupEnabled")
         settings.transition = .automix
         settings.automixLength = 12
         return AppServices(
@@ -35,7 +36,8 @@ extension AppServices {
             jam: DemoJam(),
             covers: CoverStore(finder: CoverFinder(catalog: DemoCatalog())),
             localMusic: LocalMusicStore(folder: .temporaryDirectory.appending(path: "DemoLocalMusic")),
-            iCloudBackup: ICloudBackupStore(library: demoLibrary, listens: demoListens, defaults: demoDefaults, folder: .temporaryDirectory.appending(path: "DemoICloudBackup"))
+            iCloudBackup: ICloudBackupStore(library: demoLibrary, listens: demoListens, defaults: demoDefaults, folder: .temporaryDirectory.appending(path: "DemoICloudBackup")),
+            driveBackup: GoogleDriveBackupStore(library: demoLibrary, listens: demoListens, defaults: demoDefaults, secrets: SecretStorage(load: { nil }, save: { _ in }))
         )
     }
 }
