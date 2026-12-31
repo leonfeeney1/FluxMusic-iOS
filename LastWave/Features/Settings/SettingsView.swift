@@ -347,7 +347,7 @@ struct SettingsFolderView: View {
         AppleGroup(title: "Accent Intensity", footer: "How strong the theme colour reads. The colour itself comes from the theme above — one place, one tap. Long-press your avatar on Home to switch themes from anywhere.") {
             WaveSegments(options: AccentIntensity.allCases, selection: Binding(get: { settings.accentIntensity }, set: { settings.accentIntensity = $0 })) { $0.title }
         }
-        AppleGroup(title: "Player", footer: "Frameless is like Canvas: the artwork, or a real Canvas loop when one exists, fills the whole screen edge to edge and the title and controls float directly over it. Hide Status Bar removes the clock, signal and battery icons in the player for true fullscreen. Cover Motion drifts the artwork slowly when no real Canvas loop exists.") {
+        AppleGroup(title: "Player", footer: "Frameless is like Canvas: the artwork, or a real Canvas loop when one exists, fills the whole screen edge to edge and the title and controls float directly over it. Hide Status Bar removes the clock, signal and battery icons in the player for true fullscreen. Cover Motion drifts the artwork slowly when no real Canvas loop exists. Player Layout applies at once: Immersive is the frameless layout, and Classic, Compact, Minimal or Vinyl turn Frameless off.") {
             Toggle("Frameless Player", isOn: Binding(get: { settings.framelessPlayer }, set: { settings.framelessPlayer = $0 })).waveToggle()
             ValueRow(title: "Player Layout") {
                 Menu {

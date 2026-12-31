@@ -166,8 +166,24 @@ final class AppSettings {
     var reduceTransparency: Bool { didSet { store.set(reduceTransparency, forKey: "reduceTransparency") } }
     /// Player artwork fills the whole screen edge to edge, no rounded frame;
     /// the controls float over it on glass.
-    var framelessPlayer: Bool { didSet { store.set(framelessPlayer, forKey: "framelessPlayer") } }
-    var playerLayout: PlayerLayoutStyle { didSet { store.set(playerLayout.rawValue, forKey: "playerLayout") } }
+    /// Legacy switch for the Immersive layout, kept in sync both ways:
+    /// Immersive is frameless, every other layout is not. Before 1.0.10
+    /// this flag overrode the layout picker, so Classic/Compact/Minimal/
+    /// Vinyl all rendered frameless and looked identical.
+    var framelessPlayer: Bool {
+        didSet {
+            store.set(framelessPlayer, forKey: "framelessPlayer")
+            if framelessPlayer, playerLayout != .immersive { playerLayout = .immersive }
+            if !framelessPlayer, playerLayout == .immersive { playerLayout = .classic }
+        }
+    }
+    var playerLayout: PlayerLayoutStyle {
+        didSet {
+            store.set(playerLayout.rawValue, forKey: "playerLayout")
+            let wantsFrameless = playerLayout == .immersive
+            if framelessPlayer != wantsFrameless { framelessPlayer = wantsFrameless }
+        }
+    }
     /// Hides the iOS status bar (clock, signal, battery) in the player.
     var hideStatusBarInPlayer: Bool { didSet { store.set(hideStatusBarInPlayer, forKey: "hideStatusBarInPlayer") } }
     var wifiQuality: AudioQuality { didSet { store.set(wifiQuality.rawValue, forKey: "wifiQuality") } }
@@ -330,6 +346,16 @@ final class AppSettings {
         reduceTransparency = flag("reduceTransparency", false)
         framelessPlayer = flag("framelessPlayer", false)
         playerLayout = value("playerLayout", .classic)
+        // 1.0.10 migration: preserve the look the listener had. Frameless
+        // on meant the player they saw was Immersive, whatever the picker
+        // said; picking another layout now visibly changes it.
+        if framelessPlayer, playerLayout != .immersive {
+            playerLayout = .immersive
+            store.set(PlayerLayoutStyle.immersive.rawValue, forKey: "playerLayout")
+        } else if !framelessPlayer, playerLayout == .immersive {
+            framelessPlayer = true
+            store.set(true, forKey: "framelessPlayer")
+        }
         hideStatusBarInPlayer = flag("hideStatusBarInPlayer", false)
         wifiQuality = value("wifiQuality", .lossless)
         cellularQuality = value("cellularQuality", .high)

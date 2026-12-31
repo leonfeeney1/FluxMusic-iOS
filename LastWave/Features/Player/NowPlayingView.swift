@@ -25,13 +25,13 @@ struct NowPlayingView: View {
     var body: some View {
         let track = services.player.current
         let palette = palette ?? ArtworkPalette.cached(track?.artworkURL) ?? .neutral
-        let fillsScreen = canvas?.isTall == true && horizontalSizeClass != .regular && navigator.nowPlayingPanel == nil
+        let fillsScreen = canvas?.isTall == true && horizontalSizeClass != .regular && navigator.nowPlayingPanel == nil && services.settings.playerLayout == .classic
         GeometryReader { proxy in
             let isWide = horizontalSizeClass == .regular || proxy.size.width > proxy.size.height
             let panel = isWide ? nil : navigator.nowPlayingPanel
             let top = proxy.safeAreaInsets.top
             let isBleeding = false
-            let isFrameless = (services.settings.framelessPlayer || services.settings.playerLayout == .immersive) && panel == nil && !isWide && track != nil
+            let isFrameless = services.settings.playerLayout == .immersive && panel == nil && !isWide && track != nil
             VStack(spacing: 0) {
                 TopButtons(track: track).zIndex(1)
                 if let track, isFrameless {
@@ -62,7 +62,7 @@ struct NowPlayingView: View {
             let style = services.settings.playerBackground
             ZStack {
                 Color.black
-                if (services.settings.framelessPlayer || services.settings.playerLayout == .immersive), navigator.nowPlayingPanel == nil, horizontalSizeClass != .regular, let track {
+                if services.settings.playerLayout == .immersive, navigator.nowPlayingPanel == nil, horizontalSizeClass != .regular, let track {
                     FramelessArtwork(track: track)
                 } else if style == .black {
                     (scheme == .dark ? Color.black : Color.white)
@@ -71,7 +71,7 @@ struct NowPlayingView: View {
                 }
             }
                 .overlay {
-                    if style == .artwork, !services.settings.framelessPlayer, services.settings.playerLayout != .immersive {
+                    if style == .artwork, services.settings.playerLayout != .immersive {
                         FrostedCover(
                             url: track?.artworkURL,
                             animated: canvas == nil && services.settings.showsCanvas && services.settings.canvasMotion && !reduceMotion
@@ -80,7 +80,7 @@ struct NowPlayingView: View {
                 }
                 .overlay { if navigator.nowPlayingPanel == .lyrics { LyricsGlow(colors: colors).transition(.opacity) } }
                 .overlay {
-                    if (services.settings.framelessPlayer || services.settings.playerLayout == .immersive), navigator.nowPlayingPanel == nil, horizontalSizeClass != .regular, track != nil, canvas != nil {
+                    if services.settings.playerLayout == .immersive, navigator.nowPlayingPanel == nil, horizontalSizeClass != .regular, track != nil, canvas != nil {
                         // Frameless means Canvas: a real loop, square or tall,
                         // fills the whole screen over the artwork.
                         framelessCanvas()
@@ -198,33 +198,46 @@ struct NowPlayingView: View {
         for track: Track, panel: Navigator.NowPlayingPanel?, isWide: Bool, size: CGSize, bleed: CGSize?, hidesCover: Bool
     ) -> some View {
         let isCompact = panel != nil
+        let layoutStyle = services.settings.playerLayout
+        let headingSpacing: CGFloat = layoutStyle == .compact ? 16 : 28
         // One cover and one title in both layouts, so they glide between them.
-        let layout = isCompact ? AnyLayout(HStackLayout(spacing: 12)) : AnyLayout(VStackLayout(spacing: 28))
+        let layout = isCompact ? AnyLayout(HStackLayout(spacing: 12)) : AnyLayout(VStackLayout(spacing: headingSpacing))
         // Fixed artwork side for this screen: reserved up front so loading
         // (quality chip, canvas, failure text) can never resize the cover
         // and shove the controls up or down. Controls block below is
         // 20 + 38 + 8 + 72 + 4 + 28 + 8 + 44 + 12 bottom = 234, heading 64,
         // spacing 28, top buttons 48.
         let columnWidth = isWide ? min(560, size.height * 0.55) : size.width
-        let lyricHeight: CGFloat = (!isCompact && panel == nil && services.settings.showsLyricLine) ? 46 : 0
-        let layoutStyle = services.settings.playerLayout
+        // Minimal drops the lyric line entirely; the others keep it.
+        let lyricHeight: CGFloat = (!isCompact && panel == nil && services.settings.showsLyricLine && layoutStyle != .minimal) ? 46 : 0
         let baseSide = max(160, min(columnWidth - Metrics.margin * 2, size.height - 48 - 234 - 64 - 28 - lyricHeight))
-        let artworkSide = layoutStyle == .compact ? baseSide * 0.68 : layoutStyle == .minimal ? baseSide * 0.82 : baseSide
+        // Each layout gets a plainly different cover size, not a nudge:
+        // Compact is a small card cover, Minimal medium, Vinyl a disc
+        // nearly full width, Classic/Immersive full width.
+        let artworkSide: CGFloat = switch layoutStyle {
+        case .compact: baseSide * 0.58
+        case .minimal: baseSide * 0.76
+        case .vinyl: baseSide * 0.92
+        case .classic, .immersive: baseSide
+        }
+        let panelCoverSide: CGFloat = switch layoutStyle {
+        case .compact, .minimal: 48
+        case .classic, .vinyl, .immersive: 64
+        }
+        let transportScale: CGFloat = layoutStyle == .minimal ? 0.85 : layoutStyle == .compact ? 0.92 : 1
         return VStack(spacing: 0) {
             layout {
-                Cover(url: track.artworkURL, isCompact: isCompact, bleed: bleed) {
-                    if canvas?.isTall == false, !isCompact { canvasView() }
-                }
-                .frame(width: isCompact ? 64 : artworkSide, height: isCompact ? 64 : artworkSide)
-                .opacity(hidesCover ? 0 : 1)
-                .clipShape(layoutStyle == .vinyl && !isCompact ? AnyShape(Circle()) : AnyShape(Rectangle()))
-                .overlay {
-                    if layoutStyle == .vinyl, !isCompact {
-                        Circle().fill(Color.black.opacity(0.85)).frame(width: 54, height: 54)
-                            .overlay { Circle().fill(Color.white.opacity(0.9)).frame(width: 12, height: 12) }
-                            .allowsHitTesting(false)
+                Group {
+                    if layoutStyle == .vinyl {
+                        VinylDisc(track: track, side: isCompact ? panelCoverSide : artworkSide)
+                    } else {
+                        Cover(url: track.artworkURL, isCompact: isCompact, bleed: bleed) {
+                            if canvas?.isTall == false, !isCompact { canvasView() }
+                        }
                     }
                 }
+                .frame(width: isCompact ? panelCoverSide : artworkSide, height: isCompact ? panelCoverSide : artworkSide)
+                .opacity(hidesCover ? 0 : 1)
                 .contentShape(.rect)
                 .onTapGesture(count: 2) { toggleLyrics() }
                 .simultaneousGesture(
@@ -252,7 +265,7 @@ struct NowPlayingView: View {
                 VStack(alignment: .leading, spacing: 6) {
                     // Bare lyric line directly above the song name, left
                     // aligned with it, blending into the player — no card.
-                    if !isCompact, panel == nil, services.settings.showsLyricLine {
+                    if !isCompact, panel == nil, services.settings.showsLyricLine, layoutStyle != .minimal {
                         CurrentLyricLine(track: track)
                     }
                     TrackHeading(track: track, isCompact: isCompact)
@@ -260,7 +273,7 @@ struct NowPlayingView: View {
                 }
             }
             .padding(.horizontal, Metrics.margin)
-            .frame(height: isCompact ? 64 : artworkSide + 28 + 64 + lyricHeight)
+            .frame(height: isCompact ? max(64, panelCoverSide) : artworkSide + headingSpacing + 64 + lyricHeight)
             .layoutPriority(1)
             if let panel {
                 PlayerPanel(panel: panel, track: track)
@@ -272,10 +285,11 @@ struct NowPlayingView: View {
             Group {
                 // Fixed, not flexible: a flexible spacer absorbed every
                 // height change while loading and moved the whole player.
-                Spacer().frame(height: (layoutStyle == .compact || layoutStyle == .minimal) ? 36 : 20)
+                Spacer().frame(height: layoutStyle == .compact ? 0 : layoutStyle == .minimal ? 28 : layoutStyle == .vinyl ? 16 : 20)
                 SeekBar().frame(height: services.settings.statsForNerds ? 58 : 38)
                 TransportRow()
-                    .frame(height: 72)
+                    .scaleEffect(transportScale)
+                    .frame(height: 72 * transportScale)
                     .padding(.top, 8)
                 if !services.settings.hideVolumeBar, layoutStyle != .minimal {
                     VolumeRow()
@@ -286,9 +300,55 @@ struct NowPlayingView: View {
                     .frame(height: 44)
                     .padding(.top, 8)
             }
+            // Compact gathers every control into one glass card; the
+            // other layouts float them bare, as before.
+            .padding(.horizontal, layoutStyle == .compact ? 16 : 0)
+            .padding(.vertical, layoutStyle == .compact ? 14 : 0)
+            .background {
+                if layoutStyle == .compact {
+                    RoundedRectangle(cornerRadius: 24, style: .continuous)
+                        .fill(.ultraThinMaterial)
+                        .overlay {
+                            RoundedRectangle(cornerRadius: 24, style: .continuous)
+                                .strokeBorder(Color.primary.opacity(0.12), lineWidth: 0.5)
+                        }
+                }
+            }
             .padding(.horizontal, Metrics.margin)
         }
         .padding(.bottom, 12)
+        .animation(reduceMotion ? nil : .smooth(duration: 0.45), value: layoutStyle)
+    }
+}
+
+/// Vinyl layout: a real disc — black grooved record, artwork as the
+/// centre label, spindle hole — turning slowly while the song plays.
+private struct VinylDisc: View {
+    let track: Track
+    let side: CGFloat
+
+    @Environment(AppServices.self) private var services
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        TimelineView(.animation(paused: !services.player.looksPlaying || reduceMotion)) { context in
+            let angle = reduceMotion ? 0 : context.date.timeIntervalSinceReferenceDate * 30
+            ZStack {
+                Circle().fill(Color.black)
+                ForEach([0.96, 0.88, 0.80, 0.72], id: \.self) { fraction in
+                    Circle()
+                        .strokeBorder(Color.white.opacity(0.14), lineWidth: 1)
+                        .frame(width: side * fraction, height: side * fraction)
+                }
+                Artwork(url: track.artworkURL, side: side * 0.62, isCircle: true, track: track)
+                Circle().fill(Color.white.opacity(0.92))
+                    .frame(width: max(8, side * 0.045), height: max(8, side * 0.045))
+            }
+            .frame(width: side, height: side)
+            .rotationEffect(.degrees(angle.truncatingRemainder(dividingBy: 360)))
+            .shadow(color: .black.opacity(0.4), radius: 24, y: 12)
+        }
+        .accessibilityHidden(true)
     }
 }
 
@@ -566,7 +626,13 @@ private struct TrackHeading: View {
             .buttonStyle(PlayerButtonStyle(width: 44, height: 44))
             .sensoryFeedback(.success, trigger: likes)
 
-            PlayerMoreMenu(track: track).equatable()
+            PlayerMoreMenu(
+                track: track,
+                layout: services.settings.playerLayout,
+                frameless: services.settings.framelessPlayer,
+                lyricLine: services.settings.showsLyricLine,
+                hideStatusBar: services.settings.hideStatusBarInPlayer
+            ).equatable()
         }
     }
 
@@ -590,8 +656,18 @@ private struct TrackHeading: View {
 /// dropping the frameless column shadow, is what made it lag.
 private struct PlayerMoreMenu: View, Equatable {
     let track: Track
+    // The shield must include everything the menu shows, or its picker
+    // checkmarks and toggles freeze at first-open values (1.0.9 bug:
+    // layout picks looked like they did nothing).
+    let layout: PlayerLayoutStyle
+    let frameless: Bool
+    let lyricLine: Bool
+    let hideStatusBar: Bool
 
-    nonisolated static func == (lhs: Self, rhs: Self) -> Bool { lhs.track.id == rhs.track.id }
+    nonisolated static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.track.id == rhs.track.id && lhs.layout == rhs.layout && lhs.frameless == rhs.frameless
+            && lhs.lyricLine == rhs.lyricLine && lhs.hideStatusBar == rhs.hideStatusBar
+    }
 
     @Environment(AppServices.self) private var services
     @Environment(Navigator.self) private var navigator
