@@ -94,12 +94,17 @@ struct HapticButton: View {
     let title: String
     let symbol: String
     var isBusy = false
+    /// Long press fires this instead of the tap (e.g. Next held = +5s).
+    var longPressAction: (() -> Void)?
     let action: () -> Void
 
     @State private var taps = 0
+    @State private var longPressedAt = Date.distantPast
 
     var body: some View {
         Button {
+            // The tap still lands on release after a long press; swallow it.
+            guard Date.now.timeIntervalSince(longPressedAt) > 1 else { return }
             taps += 1
             action()
         } label: {
@@ -121,6 +126,14 @@ struct HapticButton: View {
         }
         .accessibilityLabel(title)
         .sensoryFeedback(.impact(weight: .light), trigger: taps)
+        .simultaneousGesture(
+            LongPressGesture(minimumDuration: 0.45).onEnded { _ in
+                guard let longPressAction else { return }
+                longPressedAt = .now
+                taps += 1
+                longPressAction()
+            }
+        )
     }
 }
 
@@ -151,7 +164,7 @@ struct TransportRow: View {
                 if player.current?.podcast != nil {
                     HapticButton(title: "Back 15 Seconds", symbol: "gobackward.15") { player.seek(to: max(0, player.livePosition(at: .now) - 15)) }
                 } else {
-                    HapticButton(title: "Previous", symbol: "backward.fill") { player.previous() }
+                    HapticButton(title: "Previous", symbol: "backward.fill", longPressAction: { player.seek(to: max(0, player.livePosition(at: .now) - 5)) }) { player.previous() }
                 }
             }
             .buttonStyle(TransportStyle(size: 36))
@@ -162,7 +175,7 @@ struct TransportRow: View {
                         player.seek(to: min(player.duration, player.livePosition(at: .now) + 30))
                     }
                 } else {
-                    HapticButton(title: "Next", symbol: "forward.fill") { player.next() }
+                    HapticButton(title: "Next", symbol: "forward.fill", longPressAction: { player.seek(to: min(player.duration, player.livePosition(at: .now) + 5)) }) { player.next() }
                 }
             }
             .buttonStyle(TransportStyle(size: 36))
