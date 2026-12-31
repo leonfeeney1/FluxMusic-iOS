@@ -13,18 +13,18 @@
       "tintColor": "10B981",
       "versions": [
         {
+          "version": "1.0.11",
+          "date": "2026-12-31",
+          "downloadURL": "https://github.com/leonfeeney1/FluxMusic-iOS/releases/download/v1.0.11/FluxMusic-1.0.11.ipa",
+          "localizedDescription": "Minimal and Compact player layouts redesigned. Long-press next track to skip 5 seconds.",
+          "size": 20749217
+        },
+        {
           "version": "1.0.10",
           "date": "2026-12-31",
           "downloadURL": "https://github.com/leonfeeney1/FluxMusic-iOS/releases/download/v1.0.10/FluxMusic-1.0.10.ipa",
           "localizedDescription": "Player layout styles fixed - Classic, Compact, Minimal, Vinyl and Immersive now apply properly.",
           "size": 20734250
-        },
-        {
-          "version": "1.0.9",
-          "date": "2026-12-31",
-          "downloadURL": "https://github.com/leonfeeney1/FluxMusic-iOS/releases/download/v1.0.9/FluxMusic-1.0.9.ipa",
-          "localizedDescription": "Stats in the tab bar, refined Home, black/white/blue icons only, player layout styles. Remix Lab, Video Director, karaoke/vocal cut and pitch removed.",
-          "size": 20727549
         },
         {
           "version": "1.0.0",
