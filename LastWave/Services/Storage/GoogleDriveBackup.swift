@@ -422,7 +422,7 @@ final class GoogleDriveBackupStore: NSObject {
     // MARK: Tokens + helpers
 
     private func loadTokens() {
-        guard let data = try? secrets.load(), let data, !data.isEmpty,
+        guard let data = try? secrets.load(), !data.isEmpty,
               let decoded = try? JSONDecoder().decode(Tokens.self, from: data) else { return }
         tokens = decoded
         accountEmail = decoded.email
