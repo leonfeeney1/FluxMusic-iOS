@@ -13,18 +13,18 @@
       "tintColor": "10B981",
       "versions": [
         {
+          "version": "1.0.14",
+          "date": "2026-12-31",
+          "downloadURL": "https://github.com/leonfeeney1/FluxMusic-iOS/releases/download/v1.0.14/FluxMusic-1.0.14.ipa",
+          "localizedDescription": "Google Drive backup - sign in with the account you want, change it anytime, automatic backup and restore of settings, Wrapped, history and library, with a manual backup nudge.",
+          "size": 20846934
+        },
+        {
           "version": "1.0.13",
           "date": "2026-12-31",
           "downloadURL": "https://github.com/leonfeeney1/FluxMusic-iOS/releases/download/v1.0.13/FluxMusic-1.0.13.ipa",
           "localizedDescription": "Automatic iCloud backup and restore - settings, Wrapped, history and library, with a manual backup nudge in the app.",
           "size": 20801986
-        },
-        {
-          "version": "1.0.12",
-          "date": "2026-12-31",
-          "downloadURL": "https://github.com/leonfeeney1/FluxMusic-iOS/releases/download/v1.0.12/FluxMusic-1.0.12.ipa",
-          "localizedDescription": "AirPlay to TV fixed - playback keeps going when it loads on the TV.",
-          "size": 20752818
         },
         {
           "version": "1.0.0",
