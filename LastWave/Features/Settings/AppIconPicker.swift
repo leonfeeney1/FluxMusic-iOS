@@ -3,7 +3,7 @@ import SwiftUI
 /// The icons in `Resources/Icons`. Black looks like the app's own icon but is an alternate too: since iOS 26.1,
 /// going back to an app's own icon does nothing on some devices.
 enum AppIcon: String, CaseIterable, Identifiable {
-    case black, white, green, red, blue, purple, orange, pink, teal
+    case black, white, blue
     var id: Self { self }
 
     var alternateName: String { "AppIcon\(rawValue.capitalized)" }
@@ -21,13 +21,6 @@ enum AppIcon: String, CaseIterable, Identifiable {
         switch self {
         case .black: (.black, .white)
         case .white: (.white, .black)
-        case .green: (.black, Color(red: 0.063, green: 0.725, blue: 0.506))
-        case .red: (.black, Color(red: 0.937, green: 0.267, blue: 0.267))
-        case .blue: (.black, Color(red: 0.231, green: 0.510, blue: 0.965))
-        case .purple: (.black, Color(red: 0.659, green: 0.333, blue: 0.969))
-        case .orange: (.black, Color(red: 0.976, green: 0.451, blue: 0.086))
-        case .pink: (.black, Color(red: 0.925, green: 0.282, blue: 0.600))
-        case .teal: (.black, Color(red: 0.078, green: 0.722, blue: 0.651))
         }
     }
 
@@ -35,13 +28,6 @@ enum AppIcon: String, CaseIterable, Identifiable {
     var theme: AccentTheme {
         switch self {
         case .black, .white: .neutral
-        case .green: .green
-        case .red: .red
-        case .blue: .blue
-        case .purple: .purple
-        case .orange: .orange
-        case .pink: .pink
-        case .teal: .teal
         }
     }
 }

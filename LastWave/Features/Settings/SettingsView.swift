@@ -198,7 +198,7 @@ struct SettingsFolderView: View {
     private func audio(settings: AppSettings) -> some View {
         AppleGroup(
             title: "Audio",
-            footer: "Normalize Volume brings every song to the same loudness, so quiet and loud tracks sit level; Volume Level picks how loud that shared level is. Lossless and higher use much more data. Vocal Cut lowers centred vocals for karaoke (mid-side, not stem separation); Stereo Width widens the image. Both also live in the player menu."
+            footer: "Normalize Volume brings every song to the same loudness, so quiet and loud tracks sit level; Volume Level picks how loud that shared level is. Lossless and higher use much more data. Stereo Width widens the image."
         ) {
             QualityRow(title: "Wi-Fi Streaming", quality: Binding(get: { settings.wifiQuality }, set: { settings.wifiQuality = $0 }))
             QualityRow(title: "Cellular Streaming", quality: Binding(get: { settings.cellularQuality }, set: { settings.cellularQuality = $0 }))
@@ -243,7 +243,6 @@ struct SettingsFolderView: View {
                     .accessibilityValue(settings.loudnessLevel.title)
                 }
             }
-            SliderRow(title: "Vocal Cut (Karaoke)", value: Binding(get: { settings.vocalCut }, set: { settings.vocalCut = $0 }))
             SliderRow(title: "Stereo Width (Spatial)", value: Binding(get: { settings.stereoWidth }, set: { settings.stereoWidth = $0 }))
             VStack(alignment: .leading, spacing: 8) {
                 HStack {
@@ -253,21 +252,7 @@ struct SettingsFolderView: View {
                         .foregroundStyle(Color.waveSecondary).monospacedDigit()
                 }
                 Slider(value: Binding(get: { settings.tempo }, set: { services.player.setRate(Float($0)) }), in: 0.5...2, step: 0.05)
-                Text("Speeds up or slows down the song; pitch stays put. Also in the player menu.")
-                    .appTextFont(.footnote).foregroundStyle(Color.waveSecondary)
-            }
-            VStack(alignment: .leading, spacing: 8) {
-                HStack {
-                    Text("Pitch")
-                    Spacer()
-                    Text(settings.pitchSemitones == 0 ? "Original" : "\(settings.pitchSemitones > 0 ? "+" : "")\(Int(settings.pitchSemitones)) semitones")
-                        .foregroundStyle(Color.waveSecondary).monospacedDigit()
-                }
-                Slider(value: Binding(get: { settings.pitchSemitones }, set: { settings.pitchSemitones = $0 }), in: -12...12, step: 1)
-                if settings.pitchSemitones != 0 {
-                    Button("Reset Pitch") { settings.pitchSemitones = 0 }
-                }
-                Text("Raises or lowers the key without changing tempo. Extreme shifts can sound grainy.")
+                Text("Speeds up or slows down the song. Also in the player menu.")
                     .appTextFont(.footnote).foregroundStyle(Color.waveSecondary)
             }
         }
@@ -364,6 +349,19 @@ struct SettingsFolderView: View {
         }
         AppleGroup(title: "Player", footer: "Frameless is like Canvas: the artwork, or a real Canvas loop when one exists, fills the whole screen edge to edge and the title and controls float directly over it. Hide Status Bar removes the clock, signal and battery icons in the player for true fullscreen. Cover Motion drifts the artwork slowly when no real Canvas loop exists.") {
             Toggle("Frameless Player", isOn: Binding(get: { settings.framelessPlayer }, set: { settings.framelessPlayer = $0 })).waveToggle()
+            ValueRow(title: "Player Layout") {
+                Menu {
+                    Picker("Player Layout", selection: Binding(get: { settings.playerLayout }, set: { settings.playerLayout = $0 })) {
+                        ForEach(PlayerLayoutStyle.allCases) { Text($0.title).tag($0) }
+                    }
+                } label: {
+                    HStack(spacing: 6) {
+                        Text(settings.playerLayout.title)
+                        Image(systemName: "chevron.up.chevron.down").imageScale(.small)
+                    }
+                    .foregroundStyle(Color.waveSecondary)
+                }
+            }
             Toggle("Hide Status Bar in Player", isOn: Binding(get: { settings.hideStatusBarInPlayer }, set: { settings.hideStatusBarInPlayer = $0 })).waveToggle()
             ValueRow(title: "Player Background") {
                 Menu {

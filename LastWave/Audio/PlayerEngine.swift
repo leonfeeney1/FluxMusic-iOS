@@ -1156,7 +1156,6 @@ final class PlayerEngine: PlayerControlling {
                 parametricPreamp: settings.parametricEnabled ? settings.parametricPreamp : 0,
                 pitchSemitones: settings.pitchSemitones
             )
-            song.equalizer.setEcho(amount: settings.remixEcho, seconds: settings.remixEchoDelay)
         }
     }
 
@@ -1174,7 +1173,7 @@ final class PlayerEngine: PlayerControlling {
 
     private func watch() {
         withObservationTracking {
-            _ = (settings.equalizer, settings.headphones, settings.normalizeLoudness, settings.loudnessLevel, settings.autoplay, settings.transition, settings.vocalCut, settings.stereoWidth, settings.smartArrange, settings.automixIntensity, settings.parametricEnabled, settings.parametricFilters, settings.parametricPreamp, settings.pitchSemitones, settings.remixEcho, settings.remixEchoDelay)
+            _ = (settings.equalizer, settings.headphones, settings.normalizeLoudness, settings.loudnessLevel, settings.autoplay, settings.transition, settings.vocalCut, settings.stereoWidth, settings.smartArrange, settings.automixIntensity, settings.parametricEnabled, settings.parametricFilters, settings.parametricPreamp, settings.pitchSemitones)
             _ = list.current.map { library.isLiked($0.track.id) }
         } onChange: { [weak self] in
             Task { @MainActor [weak self] in

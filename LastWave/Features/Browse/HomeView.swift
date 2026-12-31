@@ -12,7 +12,7 @@ struct HomeView: View {
 
     var body: some View {
         ScrollView {
-            LazyVStack(alignment: .leading, spacing: 32) {
+            LazyVStack(alignment: .leading, spacing: 26) {
                 HomeHeader()
                 ForEach(visibleSections) { section in
                     sectionView(section)
@@ -73,9 +73,12 @@ struct HomeView: View {
             default: true
             }
         }
+        // Jump Back In and Recently Played show the same history;
+        // keep one clean rail instead of two near-identical ones.
+        let deduped = sections.contains(.jumpBackIn) ? sections.filter { $0 != .recents } : sections
         // Spotify picks lead the page when they are the chosen source.
-        guard provider != .youTube, sections.contains(.spotify) else { return sections }
-        return [.spotify] + sections.filter { $0 != .spotify }
+        guard provider != .youTube, deduped.contains(.spotify) else { return deduped }
+        return [.spotify] + deduped.filter { $0 != .spotify }
     }
 
     @ViewBuilder

@@ -50,6 +50,21 @@ enum PlayerBackground: String, CaseIterable, Identifiable, Sendable {
     var title: String { switch self { case .artwork: "Artwork Blur"; case .gradient: "Gradient"; case .black: "Pure Black" } }
 }
 
+enum PlayerLayoutStyle: String, CaseIterable, Identifiable, Sendable {
+    case classic, compact, minimal, vinyl, immersive
+    var id: Self { self }
+    var title: String { rawValue.capitalized }
+    var symbol: String {
+        switch self {
+        case .classic: "rectangle.inset.filled"
+        case .compact: "rectangle.compress.vertical"
+        case .minimal: "minus.rectangle"
+        case .vinyl: "opticaldisc.fill"
+        case .immersive: "rectangle.expand.vertical"
+        }
+    }
+}
+
 enum TabBarLabels: String, CaseIterable, Identifiable, Sendable {
     case selected, always, icons
     var id: Self { self }
@@ -152,6 +167,7 @@ final class AppSettings {
     /// Player artwork fills the whole screen edge to edge, no rounded frame;
     /// the controls float over it on glass.
     var framelessPlayer: Bool { didSet { store.set(framelessPlayer, forKey: "framelessPlayer") } }
+    var playerLayout: PlayerLayoutStyle { didSet { store.set(playerLayout.rawValue, forKey: "playerLayout") } }
     /// Hides the iOS status bar (clock, signal, battery) in the player.
     var hideStatusBarInPlayer: Bool { didSet { store.set(hideStatusBarInPlayer, forKey: "hideStatusBarInPlayer") } }
     var wifiQuality: AudioQuality { didSet { store.set(wifiQuality.rawValue, forKey: "wifiQuality") } }
@@ -295,16 +311,6 @@ final class AppSettings {
     var parametricPreamp: Double { didSet { store.set(parametricPreamp, forKey: "parametricPreamp") } }
     /// When the last backup was shared to Google Drive (display only).
     var lastDriveBackup: String { didSet { store.set(lastDriveBackup, forKey: "lastDriveBackup") } }
-    /// Remix Lab echo amount 0...1 and repeat spacing in seconds.
-    var remixEcho: Double { didSet { store.set(remixEcho, forKey: "remixEcho") } }
-    var remixEchoDelay: Double { didSet { store.set(remixEchoDelay, forKey: "remixEchoDelay") } }
-    /// Music Video Director grade for the player background.
-    var directorEffect: DirectorEffect { didSet { store.set(directorEffect.rawValue, forKey: "directorEffect") } }
-    var directorZoom: Double { didSet { store.set(directorZoom, forKey: "directorZoom") } }
-    var directorPanX: Double { didSet { store.set(directorPanX, forKey: "directorPanX") } }
-    var directorPanY: Double { didSet { store.set(directorPanY, forKey: "directorPanY") } }
-    var directorMotion: Bool { didSet { store.set(directorMotion, forKey: "directorMotion") } }
-    var directorVignette: Bool { didSet { store.set(directorVignette, forKey: "directorVignette") } }
 
     @ObservationIgnored private let store: UserDefaults
 
@@ -323,6 +329,7 @@ final class AppSettings {
         tabBarLabels = value("tabBarLabels", .selected)
         reduceTransparency = flag("reduceTransparency", false)
         framelessPlayer = flag("framelessPlayer", false)
+        playerLayout = value("playerLayout", .classic)
         hideStatusBarInPlayer = flag("hideStatusBarInPlayer", false)
         wifiQuality = value("wifiQuality", .lossless)
         cellularQuality = value("cellularQuality", .high)
@@ -380,7 +387,7 @@ final class AppSettings {
         showsCanvas = flag("showsCanvas", true)
         gesturePlayer = flag("gesturePlayer", true)
         canvasMotion = flag("canvasMotion", true)
-        vocalCut = min(max((store.object(forKey: "vocalCut") as? Double) ?? 0, 0), 1)
+        vocalCut = 0 // Karaoke/vocal cut removed in 1.0.9
         stereoWidth = min(max((store.object(forKey: "stereoWidth") as? Double) ?? 0, 0), 1)
         jamName = store.string(forKey: "jamName") ?? ""
         profileSource = value("profileSource", .youTube)
@@ -424,18 +431,10 @@ final class AppSettings {
         headphoneSoundProfiles = store.data(forKey: "headphoneSoundProfiles").flatMap { try? JSONDecoder().decode([String: DeviceSoundProfile].self, from: $0) } ?? [:]
         headphoneAutoApply = flag("headphoneAutoApply", true)
         tempo = min(max((store.object(forKey: "tempo") as? Double) ?? 1, 0.5), 2)
-        pitchSemitones = min(max((store.object(forKey: "pitchSemitones") as? Double) ?? 0, -12), 12)
+        pitchSemitones = 0 // Pitch removed in 1.0.9
         parametricEnabled = flag("parametricEnabled", false)
         parametricFilters = Array((store.data(forKey: "parametricFilters").flatMap { try? JSONDecoder().decode([SoundFilter].self, from: $0) } ?? []).prefix(10))
         parametricPreamp = min(max((store.object(forKey: "parametricPreamp") as? Double) ?? 0, -12), 12)
         lastDriveBackup = store.string(forKey: "lastDriveBackup") ?? ""
-        remixEcho = min(max((store.object(forKey: "remixEcho") as? Double) ?? 0, 0), 1)
-        remixEchoDelay = min(max((store.object(forKey: "remixEchoDelay") as? Double) ?? 0.375, 0.1), 0.9)
-        directorEffect = value("directorEffect", .none)
-        directorZoom = min(max((store.object(forKey: "directorZoom") as? Double) ?? 1, 1), 1.8)
-        directorPanX = min(max((store.object(forKey: "directorPanX") as? Double) ?? 0, -60), 60)
-        directorPanY = min(max((store.object(forKey: "directorPanY") as? Double) ?? 0, -60), 60)
-        directorMotion = flag("directorMotion", false)
-        directorVignette = flag("directorVignette", false)
     }
 }

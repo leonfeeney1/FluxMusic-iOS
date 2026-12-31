@@ -56,16 +56,16 @@ struct RootView: View {
     private func openWrapped() {
         PlaybackCommandRouter.pendingWrapped = false
         navigator.isNowPlayingOpen = false
-        navigator.tab = .home
-        navigator.paths[.home] = [.stats]
+        navigator.tab = .stats
+        navigator.paths[.stats] = []
     }
 
     private var shell: some View {
         TabView(selection: $navigator.tab) {
             stack(.home) { HomeView() }
             stack(.explore) { ExploreView() }
-            stack(.radio) { RadioView() }
             stack(.library) { LibraryView() }
+            stack(.stats) { StatsView() }
             stack(.search) { SearchView() }
         }
         .appBar(hasSong: services.player.current != nil, zoom: zoom)
@@ -120,8 +120,8 @@ extension Navigator {
         case .searchResults:
             tab = .search
             searchQuery = "mira vale"
-        case .stats: tab = .home; paths[.home] = [.stats]
-        case .statsEnd: tab = .home; paths[.home] = [.stats]; showsStatsEnd = true
+        case .stats: tab = .stats; paths[.stats] = []
+        case .statsEnd: tab = .stats; paths[.stats] = []; showsStatsEnd = true
         case .library: tab = .library
         case .downloads: openLibrary(.downloads)
         case .likedSongs: openLibrary(.likedSongs)

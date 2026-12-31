@@ -10,8 +10,8 @@ settings:
     SWIFT_VERSION: "6.0"
     SWIFT_STRICT_CONCURRENCY: complete
     TARGETED_DEVICE_FAMILY: "1,2"
-    MARKETING_VERSION: "1.0.8"
-    CURRENT_PROJECT_VERSION: "9"
+    MARKETING_VERSION: "1.0.9"
+    CURRENT_PROJECT_VERSION: "10"
     CODE_SIGNING_ALLOWED: "NO"
     CODE_SIGNING_REQUIRED: "NO"
     CODE_SIGN_IDENTITY: ""
@@ -28,7 +28,7 @@ targets:
     platform: iOS
     sources:
       - path: LastWave
-        excludes: ["Info.plist", "*.entitlements"]
+        excludes: ["Info.plist", "*.entitlements", "Resources/Icons/AppIconGreen.icon", "Resources/Icons/AppIconRed.icon", "Resources/Icons/AppIconPurple.icon", "Resources/Icons/AppIconOrange.icon", "Resources/Icons/AppIconPink.icon", "Resources/Icons/AppIconTeal.icon"]
     info:
       path: LastWave/Info.plist
       properties:
@@ -69,7 +69,7 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: me.starford.fluxmusic
         PRODUCT_NAME: LastWave
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
-        ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES: AppIconBlack AppIconWhite AppIconGreen AppIconRed AppIconBlue AppIconPurple AppIconOrange AppIconPink AppIconTeal
+        ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES: AppIconBlack AppIconWhite AppIconBlue
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
     dependencies:
       - target: LastWaveWidgets

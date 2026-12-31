@@ -592,25 +592,6 @@ struct SpeedPicker: View, Equatable {
     }
 }
 
-/// Independent pitch shift, in semitones; tempo is SpeedPicker's job.
-struct PitchPicker: View, Equatable {
-    nonisolated static func == (_: Self, _: Self) -> Bool { true }
-
-    @Environment(AppServices.self) private var services
-
-    private static let semitones = Array(stride(from: -12.0, through: 12.0, by: 1.0))
-
-    var body: some View {
-        let pitch = Binding { services.settings.pitchSemitones } set: { services.settings.pitchSemitones = $0 }
-        Picker("Pitch", systemImage: "music.note", selection: pitch) {
-            ForEach(Self.semitones, id: \.self) { semitones in
-                Text(semitones == 0 ? "Original" : "\(semitones > 0 ? "+" : "")\(Int(semitones))").tag(semitones)
-            }
-        }
-        .pickerStyle(.menu)
-    }
-}
-
 /// Contents of the sleep timer menus.
 struct SleepTimerOptions: View, Equatable {
     nonisolated static func == (_: Self, _: Self) -> Bool { true }

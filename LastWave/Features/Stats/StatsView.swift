@@ -80,7 +80,7 @@ struct StatsView: View {
 
     private var title: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text("Replay").appTextFont(.largeTitle, weight: .bold).accessibilityAddTraits(.isHeader)
+            Text("Stats").appTextFont(.largeTitle, weight: .bold).accessibilityAddTraits(.isHeader)
             Text("Your listening, ranked.").appTextFont(.subheadline).foregroundStyle(Color.waveSecondary)
         }
     }
@@ -166,11 +166,7 @@ private struct StatsContent: View {
                 TopSection(stats: stats, tint: tint.accent).padding(.vertical, Metrics.sectionGap - 12)
                 if stats.range != .today { WrappedCard(stats: stats) }
                 TimelineCard(stats: stats, tint: tint.accent)
-                ClockCard(stats: stats, tint: tint.accent)
-                ListeningHeatmapCard(stats: stats)
                 SonicFingerprintCard(stats: stats)
-                StreakGardenCard(stats: stats)
-                SonicGardenEntry()
                 StreakCard(stats: stats, tint: tint.accent)
                 TimeMachineCard()
                 RecordsSection(stats: stats)

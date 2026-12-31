@@ -31,7 +31,7 @@ struct NowPlayingView: View {
             let panel = isWide ? nil : navigator.nowPlayingPanel
             let top = proxy.safeAreaInsets.top
             let isBleeding = false
-            let isFrameless = services.settings.framelessPlayer && panel == nil && !isWide && track != nil
+            let isFrameless = (services.settings.framelessPlayer || services.settings.playerLayout == .immersive) && panel == nil && !isWide && track != nil
             VStack(spacing: 0) {
                 TopButtons(track: track).zIndex(1)
                 if let track, isFrameless {
@@ -62,7 +62,7 @@ struct NowPlayingView: View {
             let style = services.settings.playerBackground
             ZStack {
                 Color.black
-                if services.settings.framelessPlayer, navigator.nowPlayingPanel == nil, horizontalSizeClass != .regular, let track {
+                if (services.settings.framelessPlayer || services.settings.playerLayout == .immersive), navigator.nowPlayingPanel == nil, horizontalSizeClass != .regular, let track {
                     FramelessArtwork(track: track)
                 } else if style == .black {
                     (scheme == .dark ? Color.black : Color.white)
@@ -71,7 +71,7 @@ struct NowPlayingView: View {
                 }
             }
                 .overlay {
-                    if style == .artwork, !services.settings.framelessPlayer {
+                    if style == .artwork, !services.settings.framelessPlayer, services.settings.playerLayout != .immersive {
                         FrostedCover(
                             url: track?.artworkURL,
                             animated: canvas == nil && services.settings.showsCanvas && services.settings.canvasMotion && !reduceMotion
@@ -80,7 +80,7 @@ struct NowPlayingView: View {
                 }
                 .overlay { if navigator.nowPlayingPanel == .lyrics { LyricsGlow(colors: colors).transition(.opacity) } }
                 .overlay {
-                    if services.settings.framelessPlayer, navigator.nowPlayingPanel == nil, horizontalSizeClass != .regular, track != nil, canvas != nil {
+                    if (services.settings.framelessPlayer || services.settings.playerLayout == .immersive), navigator.nowPlayingPanel == nil, horizontalSizeClass != .regular, track != nil, canvas != nil {
                         // Frameless means Canvas: a real loop, square or tall,
                         // fills the whole screen over the artwork.
                         framelessCanvas()
@@ -89,7 +89,6 @@ struct NowPlayingView: View {
                     }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .modifier(DirectorGrade())
                 .clipped()
                 .ignoresSafeArea()
                 .animation(.smooth(duration: 0.8), value: palette)
@@ -208,7 +207,9 @@ struct NowPlayingView: View {
         // spacing 28, top buttons 48.
         let columnWidth = isWide ? min(560, size.height * 0.55) : size.width
         let lyricHeight: CGFloat = (!isCompact && panel == nil && services.settings.showsLyricLine) ? 46 : 0
-        let artworkSide = max(160, min(columnWidth - Metrics.margin * 2, size.height - 48 - 234 - 64 - 28 - lyricHeight))
+        let layoutStyle = services.settings.playerLayout
+        let baseSide = max(160, min(columnWidth - Metrics.margin * 2, size.height - 48 - 234 - 64 - 28 - lyricHeight))
+        let artworkSide = layoutStyle == .compact ? baseSide * 0.68 : layoutStyle == .minimal ? baseSide * 0.82 : baseSide
         return VStack(spacing: 0) {
             layout {
                 Cover(url: track.artworkURL, isCompact: isCompact, bleed: bleed) {
@@ -216,6 +217,14 @@ struct NowPlayingView: View {
                 }
                 .frame(width: isCompact ? 64 : artworkSide, height: isCompact ? 64 : artworkSide)
                 .opacity(hidesCover ? 0 : 1)
+                .clipShape(layoutStyle == .vinyl && !isCompact ? AnyShape(Circle()) : AnyShape(Rectangle()))
+                .overlay {
+                    if layoutStyle == .vinyl, !isCompact {
+                        Circle().fill(Color.black.opacity(0.85)).frame(width: 54, height: 54)
+                            .overlay { Circle().fill(Color.white.opacity(0.9)).frame(width: 12, height: 12) }
+                            .allowsHitTesting(false)
+                    }
+                }
                 .contentShape(.rect)
                 .onTapGesture(count: 2) { toggleLyrics() }
                 .simultaneousGesture(
@@ -263,12 +272,12 @@ struct NowPlayingView: View {
             Group {
                 // Fixed, not flexible: a flexible spacer absorbed every
                 // height change while loading and moved the whole player.
-                Spacer().frame(height: 20)
+                Spacer().frame(height: (layoutStyle == .compact || layoutStyle == .minimal) ? 36 : 20)
                 SeekBar().frame(height: services.settings.statsForNerds ? 58 : 38)
                 TransportRow()
                     .frame(height: 72)
                     .padding(.top, 8)
-                if !services.settings.hideVolumeBar {
+                if !services.settings.hideVolumeBar, layoutStyle != .minimal {
                     VolumeRow()
                         .frame(height: 28)
                         .padding(.top, 4)
@@ -587,9 +596,6 @@ private struct PlayerMoreMenu: View, Equatable {
     @Environment(AppServices.self) private var services
     @Environment(Navigator.self) private var navigator
     @State private var showingDNA = false
-    @State private var showingKaraoke = false
-    @State private var showingRemixLab = false
-    @State private var showingDirector = false
     @State private var askingEnableAddon = false
     @State private var askingInstallAddon = false
 
@@ -605,6 +611,14 @@ private struct PlayerMoreMenu: View, Equatable {
                     get: { services.settings.framelessPlayer },
                     set: { services.settings.framelessPlayer = $0 }
                 ))
+                Picker("Player Layout", systemImage: "rectangle.3.group", selection: Binding(
+                    get: { services.settings.playerLayout },
+                    set: { services.settings.playerLayout = $0 }
+                )) {
+                    ForEach(PlayerLayoutStyle.allCases) { style in
+                        Label(style.title, systemImage: style.symbol).tag(style)
+                    }
+                }
                 Toggle("Lyric Line", systemImage: "quote.bubble", isOn: Binding(
                     get: { services.settings.showsLyricLine },
                     set: { services.settings.showsLyricLine = $0 }
@@ -616,13 +630,9 @@ private struct PlayerMoreMenu: View, Equatable {
             }
             TrackMenu(track: track)
             Button("Song DNA", systemImage: "waveform.path.ecg") { showingDNA = true }
-            Button("Karaoke / Vocal Cut", systemImage: "mic.fill") { showingKaraoke = true }
-            Button("Remix Lab", systemImage: "slider.horizontal.3") { showingRemixLab = true }
-            Button("Video Director", systemImage: "video.fill") { showingDirector = true }
             Section {
                 Button("Jam", systemImage: "person.2.wave.2.fill") { navigator.open(.jam) }
                 SpeedPicker().equatable()
-                PitchPicker().equatable()
                 Menu("Sleep Timer", systemImage: "moon.zzz") { SleepTimerOptions().equatable() }
                 Button("Between Songs", systemImage: "arrow.triangle.merge") { navigator.open(.mixing) }
             }
@@ -640,9 +650,6 @@ private struct PlayerMoreMenu: View, Equatable {
         .focusEffectDisabled()
         .accessibilityLabel("More")
         .sheet(isPresented: $showingDNA) { SongDNAView(track: track) }
-        .sheet(isPresented: $showingKaraoke) { KaraokeSheet() }
-        .sheet(isPresented: $showingRemixLab) { RemixLabView() }
-        .sheet(isPresented: $showingDirector) { VideoDirectorView() }
         .alert("Addon Is Off", isPresented: $askingEnableAddon) {
             Button("Turn On & Upgrade") {
                 for addon in services.addons.addons where !addon.isEnabled {
@@ -785,39 +792,5 @@ private struct PlayerPanel: View {
         case .lyrics: LyricsPanel(track: track).equatable()
         case .queue: QueuePanel().equatable()
         }
-    }
-}
-
-/// Karaoke controls: vocal cut + stereo width, applied live by the DSP chain.
-struct KaraokeSheet: View {
-    @Environment(AppServices.self) private var services
-    @Environment(\.dismiss) private var dismiss
-
-    var body: some View {
-        let settings = services.settings
-        NavigationStack {
-            WaveScrollPage {
-                ConnectedGroup(
-                    title: "Karaoke",
-                    footer: "Vocal Cut lowers centred vocals with mid-side processing and keeps the bass. It is not stem separation, so backing vocals and reverb remain."
-                ) {
-                    SliderRow(title: "Vocal Cut", value: Binding(get: { settings.vocalCut }, set: { settings.vocalCut = $0 }))
-                    SliderRow(title: "Stereo Width", value: Binding(get: { settings.stereoWidth }, set: { settings.stereoWidth = $0 }))
-                    Button("Reset") {
-                        settings.vocalCut = 0
-                        settings.stereoWidth = 0
-                    }
-                    .buttonStyle(.plain)
-                }
-            }
-            .navigationTitle("Karaoke")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { dismiss() }
-                }
-            }
-        }
-        .presentationDetents([.medium])
     }
 }

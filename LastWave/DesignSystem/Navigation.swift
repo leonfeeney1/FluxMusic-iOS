@@ -2,7 +2,7 @@ import Observation
 import SwiftUI
 
 enum AppTab: String, CaseIterable, Hashable {
-    case home, explore, radio, library, search
+    case home, explore, library, stats, search
 }
 
 enum Route: Hashable {

@@ -167,7 +167,7 @@ extension AppTab {
         switch self {
         case .home: "Home"
         case .explore: "Explore"
-        case .radio: "Radio"
+        case .stats: "Stats"
         case .library: "Library"
         case .search: "Search"
         }
@@ -177,7 +177,7 @@ extension AppTab {
         switch self {
         case .home: "house.fill"
         case .explore: "safari.fill"
-        case .radio: "dot.radiowaves.left.and.right"
+        case .stats: "chart.bar.fill"
         case .library: "square.stack.fill"
         case .search: "magnifyingglass"
         }
