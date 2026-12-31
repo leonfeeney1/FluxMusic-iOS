@@ -13,18 +13,18 @@
       "tintColor": "10B981",
       "versions": [
         {
-          "version": "1.0.11",
+          "version": "1.0.13",
           "date": "2026-12-31",
-          "downloadURL": "https://github.com/leonfeeney1/FluxMusic-iOS/releases/download/v1.0.11/FluxMusic-1.0.11.ipa",
-          "localizedDescription": "Minimal and Compact player layouts redesigned. Long-press next track to skip 5 seconds.",
-          "size": 20749217
+          "downloadURL": "https://github.com/leonfeeney1/FluxMusic-iOS/releases/download/v1.0.13/FluxMusic-1.0.13.ipa",
+          "localizedDescription": "Automatic iCloud backup and restore - settings, Wrapped, history and library, with a manual backup nudge in the app.",
+          "size": 20801986
         },
         {
-          "version": "1.0.10",
+          "version": "1.0.12",
           "date": "2026-12-31",
-          "downloadURL": "https://github.com/leonfeeney1/FluxMusic-iOS/releases/download/v1.0.10/FluxMusic-1.0.10.ipa",
-          "localizedDescription": "Player layout styles fixed - Classic, Compact, Minimal, Vinyl and Immersive now apply properly.",
-          "size": 20734250
+          "downloadURL": "https://github.com/leonfeeney1/FluxMusic-iOS/releases/download/v1.0.12/FluxMusic-1.0.12.ipa",
+          "localizedDescription": "AirPlay to TV fixed - playback keeps going when it loads on the TV.",
+          "size": 20752818
         },
         {
           "version": "1.0.0",
