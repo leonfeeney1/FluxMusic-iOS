@@ -1,1 +1,40 @@
-{"name":"FluxMusic","identifier":"me.starford.fluxmusic.repo","sourceURL":"https://raw.githubusercontent.com/leonfeeney1/FluxMusic-iOS/main/esign-repo.json","apps":[{"name":"FluxMusic","bundleIdentifier":"me.starford.fluxmusic","developerName":"Starford","subtitle":"Liquid Glass music player","localizedDescription":"FluxMusic - lossless, lyrics, Wrapped, Automix and Liquid Glass icons.","iconURL":"https://raw.githubusercontent.com/leonfeeney1/FluxMusic-iOS/main/LastWave/Resources/Assets.xcassets/FluxLogo.imageset/flux-logo.png","tintColor":"10B981","versions":[{"version":"1.0.1","date":"2026-12-30","downloadURL":"https://github.com/leonfeeney1/FluxMusic-iOS/releases/download/v1.0.1/FluxMusic-1.0.1.ipa","localizedDescription":"Liquid Glass high-quality icons.","size":44737492},{"version":"1.0.0","date":"2026-12-29","downloadURL":"https://github.com/leonfeeney1/FluxMusic-iOS/releases/download/v1.0.0/FluxMusic-1.0.0.ipa","localizedDescription":"First release.","size":5819990}]}],"news":[]}
+{
+  "name": "FluxMusic",
+  "identifier": "me.starford.fluxmusic.repo",
+  "sourceURL": "https://raw.githubusercontent.com/leonfeeney1/FluxMusic-iOS/main/esign-repo.json",
+  "apps": [
+    {
+      "name": "FluxMusic",
+      "bundleIdentifier": "me.starford.fluxmusic",
+      "developerName": "Starford",
+      "subtitle": "Music player for iPhone",
+      "localizedDescription": "FluxMusic - lossless, lyrics, Wrapped, Automix and player layout styles.",
+      "iconURL": "https://raw.githubusercontent.com/leonfeeney1/FluxMusic-iOS/main/LastWave/Resources/Assets.xcassets/FluxLogo.imageset/flux-logo.png",
+      "tintColor": "10B981",
+      "versions": [
+        {
+          "version": "1.0.9",
+          "date": "2026-12-31",
+          "downloadURL": "https://github.com/leonfeeney1/FluxMusic-iOS/releases/download/v1.0.9/FluxMusic-1.0.9.ipa",
+          "localizedDescription": "Stats in the tab bar, refined Home, black/white/blue icons only, player layout styles. Remix Lab, Video Director, karaoke/vocal cut and pitch removed.",
+          "size": 20727549
+        },
+        {
+          "version": "1.0.8",
+          "date": "2026-12-30",
+          "downloadURL": "https://github.com/leonfeeney1/FluxMusic-iOS/releases/download/v1.0.8/FluxMusic-1.0.8.ipa",
+          "localizedDescription": "Settings polish - clean rounded glass everywhere.",
+          "size": 45092037
+        },
+        {
+          "version": "1.0.0",
+          "date": "2026-12-29",
+          "downloadURL": "https://github.com/leonfeeney1/FluxMusic-iOS/releases/download/v1.0.0/FluxMusic-1.0.0.ipa",
+          "localizedDescription": "First release.",
+          "size": 5819990
+        }
+      ]
+    }
+  ],
+  "news": []
+}
