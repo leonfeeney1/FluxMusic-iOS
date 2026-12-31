@@ -71,7 +71,7 @@ struct NowPlayingView: View {
                 }
             }
                 .overlay {
-                    if style == .artwork, services.settings.playerLayout != .immersive {
+                    if style == .artwork, ![.immersive, .minimal, .compact].contains(services.settings.playerLayout) {
                         FrostedCover(
                             url: track?.artworkURL,
                             animated: canvas == nil && services.settings.showsCanvas && services.settings.canvasMotion && !reduceMotion
@@ -199,6 +199,16 @@ struct NowPlayingView: View {
     ) -> some View {
         let isCompact = panel != nil
         let layoutStyle = services.settings.playerLayout
+        // Minimal and Compact are their own compositions, not Classic
+        // with a shrunken cover (that stranded a small cover in empty
+        // space over a glass card). Panels and wide screens keep the
+        // shared column below.
+        if panel == nil, !isWide, layoutStyle == .minimal {
+            return AnyView(minimalColumn(for: track, size: size))
+        }
+        if panel == nil, !isWide, layoutStyle == .compact {
+            return AnyView(compactColumn(for: track, size: size))
+        }
         let headingSpacing: CGFloat = layoutStyle == .compact ? 16 : 28
         // One cover and one title in both layouts, so they glide between them.
         let layout = isCompact ? AnyLayout(HStackLayout(spacing: 12)) : AnyLayout(VStackLayout(spacing: headingSpacing))
@@ -318,6 +328,160 @@ struct NowPlayingView: View {
         }
         .padding(.bottom, 12)
         .animation(reduceMotion ? nil : .smooth(duration: 0.45), value: layoutStyle)
+    }
+}
+
+
+extension NowPlayingView {
+    /// Minimal: quiet editorial. One large cover, title under it, full-size
+    /// transport, and negative space shared above and below the cover so
+    /// the composition is balanced instead of stranded at the top.
+    /// No lyric line, no volume, no frosted background blur.
+    fileprivate func minimalColumn(for track: Track, size: CGSize) -> some View {
+        let side = max(220, min(size.width - 72, size.height * 0.42, 320))
+        return VStack(spacing: 0) {
+            Spacer(minLength: 8)
+            Cover(url: track.artworkURL, isCompact: false, bleed: nil) {
+                if canvas?.isTall == false { canvasView() }
+            }
+            .frame(width: side, height: side)
+            .contentShape(.rect)
+            .onTapGesture(count: 2) { toggleLyrics() }
+            Spacer().frame(height: 30)
+            TrackHeading(track: track, isCompact: false)
+                .frame(height: 64)
+            Spacer(minLength: 16)
+            SeekBar().frame(height: services.settings.statsForNerds ? 58 : 38)
+            TransportRow().padding(.top, 10)
+            BottomRow().padding(.top, 10)
+        }
+        .padding(.horizontal, 28)
+        .padding(.bottom, 16)
+        .animation(reduceMotion ? nil : .smooth(duration: 0.45), value: services.settings.playerLayout)
+    }
+
+    /// Compact: one hand. Cover and title share one quiet header panel at
+    /// the top, Up Next fills the middle with real queue content, and
+    /// every control sits in the thumb zone at the bottom. No glass card
+    /// around the controls; a single hairline separates them.
+    fileprivate func compactColumn(for track: Track, size: CGSize) -> some View {
+        let player = services.player
+        let next = player.currentIndex.flatMap { player.queue.indices.contains($0 + 1) ? player.queue[$0 + 1].track : nil }
+        return VStack(spacing: 0) {
+            HStack(spacing: 16) {
+                Cover(url: track.artworkURL, isCompact: false, bleed: nil) {
+                    if canvas?.isTall == false { canvasView() }
+                }
+                .frame(width: 104, height: 104)
+                .contentShape(.rect)
+                .onTapGesture(count: 2) { toggleLyrics() }
+                CompactHeading(track: track)
+            }
+            .padding(16)
+            .background(Color.primary.opacity(0.05), in: .rect(cornerRadius: 20, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: 20, style: .continuous)
+                    .strokeBorder(Color.primary.opacity(0.08), lineWidth: 0.5)
+            }
+            if services.settings.showsLyricLine {
+                CurrentLyricLine(track: track)
+                    .padding(.top, 20)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            Spacer(minLength: 20)
+            if let next {
+                Button { player.next() } label: {
+                    HStack(spacing: 12) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Up Next")
+                                .appTextFont(.caption, weight: .semibold)
+                                .foregroundStyle(Color.primary.opacity(0.55))
+                            Text(next.title)
+                                .appTextFont(.subheadline, weight: .semibold)
+                                .lineLimit(1)
+                            Text(next.artistLine)
+                                .appTextFont(.caption)
+                                .foregroundStyle(Color.primary.opacity(0.6))
+                                .lineLimit(1)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        Image(systemName: "forward.fill")
+                            .font(.system(size: 15, weight: .semibold))
+                            .foregroundStyle(Color.primary.opacity(0.7))
+                    }
+                    .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Up next: \(next.title) by \(next.artistLine). Tap to play.")
+                .padding(.bottom, 18)
+            }
+            Divider().opacity(0.5).padding(.bottom, 16)
+            SeekBar().frame(height: services.settings.statsForNerds ? 58 : 38)
+            TransportRow().padding(.top, 6)
+            if !services.settings.hideVolumeBar {
+                VolumeRow().padding(.top, 2)
+            }
+            BottomRow().padding(.top, 6)
+        }
+        .padding(.horizontal, Metrics.margin)
+        .padding(.top, 8)
+        .padding(.bottom, 14)
+        .animation(reduceMotion ? nil : .smooth(duration: 0.45), value: services.settings.playerLayout)
+    }
+}
+
+
+/// Compact header text: title and artist get the full column beside the
+/// cover; actions sit under them instead of squeezing the title to a
+/// few characters (the old compact heading's fatal flaw).
+private struct CompactHeading: View {
+    let track: Track
+    @Environment(AppServices.self) private var services
+    @Environment(Navigator.self) private var navigator
+    @State private var likes = 0
+
+    var body: some View {
+        let isLiked = services.library.isLiked(track.id)
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 6) {
+                Text(track.title)
+                    .waveFont(.section)
+                    .lineLimit(2)
+                if track.isExplicit { ExplicitBadge() }
+            }
+            if let artist = track.artists.first, let id = artist.id {
+                Button(track.artistLine) { navigator.open(.artist(ArtistSummary(id: id, name: artist.name))) }
+                    .buttonStyle(.plain)
+                    .appTextFont(.subheadline)
+                    .foregroundStyle(Color.primary.opacity(PlayerInk.secondary))
+                    .lineLimit(1)
+                    .accessibilityHint("Opens the artist")
+            } else {
+                Text(track.artistLine)
+                    .appTextFont(.subheadline)
+                    .foregroundStyle(Color.primary.opacity(PlayerInk.secondary))
+                    .lineLimit(1)
+            }
+            HStack(spacing: 8) {
+                DownloadProgressButton(track: track)
+                Button(isLiked ? "Remove from Liked Songs" : "Like", systemImage: isLiked ? "heart.fill" : "heart") {
+                    services.library.setLiked(track, !isLiked)
+                    if !isLiked { likes += 1 }
+                }
+                .contentTransition(.symbolEffect(.replace))
+                .buttonStyle(PlayerButtonStyle(width: 44, height: 44))
+                .sensoryFeedback(.success, trigger: likes)
+                PlayerMoreMenu(
+                    track: track,
+                    layout: services.settings.playerLayout,
+                    frameless: services.settings.framelessPlayer,
+                    lyricLine: services.settings.showsLyricLine,
+                    hideStatusBar: services.settings.hideStatusBarInPlayer
+                ).equatable()
+            }
+            .padding(.top, 6)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
