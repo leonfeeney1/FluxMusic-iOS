@@ -37,15 +37,15 @@ final class ICloudBackupStore {
     @ObservationIgnored private var defaultsObserver: NSObjectProtocol?
     @ObservationIgnored private var kvObserver: NSObjectProtocol?
 
-    private static let log = Logger(subsystem: "me.starford.fluxmusic", category: "icloud-backup")
-    static let containerID = "iCloud.me.starford.fluxmusic"
-    private static let fileName = "FluxMusic Backup.json"
-    private static let kvManifestKey = "flux.backup.manifest"
-    private static let kvSettingsKey = "flux.backup.settings"
-    private static let kvSettingsAtKey = "flux.backup.settingsAt"
-    private static let kvChunkPrefix = "flux.backup.chunk."
+    private nonisolated static let log = Logger(subsystem: "me.starford.fluxmusic", category: "icloud-backup")
+    nonisolated static let containerID = "iCloud.me.starford.fluxmusic"
+    private nonisolated static let fileName = "FluxMusic Backup.json"
+    private nonisolated static let kvManifestKey = "flux.backup.manifest"
+    private nonisolated static let kvSettingsKey = "flux.backup.settings"
+    private nonisolated static let kvSettingsAtKey = "flux.backup.settingsAt"
+    private nonisolated static let kvChunkPrefix = "flux.backup.chunk."
     /// Stay safely under Apple's 1 MB total key-value limit.
-    private static let kvBudget = 850_000
+    private nonisolated static let kvBudget = 850_000
 
     init(
         library: any LibraryStoring,

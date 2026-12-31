@@ -246,7 +246,7 @@ struct BackupEnvelope: Codable, Sendable {
             if let preferenceData { SettingsSnapshot.restoreData(preferenceData) }
         }
         library.merge(self.library)
-        if let listens, !listens.isEmpty { await listens.merge(listens) }
+        if let saved = self.listens, !saved.isEmpty { await listens.merge(saved) }
     }
 
     var isEmpty: Bool {
@@ -300,9 +300,9 @@ enum SettingsSnapshot {
 
     static func restore(_ snapshot: [String: String], store: UserDefaults = .standard) {
         for (key, value) in snapshot where keys.contains(key) {
-            if value.hasPrefix("bool:") { store.set(Bool(value.dropFirst(5)) ?? false, forKey: key) }
-            else if value.hasPrefix("int:") { store.set(Int(value.dropFirst(4)) ?? 0, forKey: key) }
-            else if value.hasPrefix("double:") { store.set(Double(value.dropFirst(7)) ?? 0, forKey: key) }
+            if value.hasPrefix("bool:") { store.set(Bool(String(value.dropFirst(5))) ?? false, forKey: key) }
+            else if value.hasPrefix("int:") { store.set(Int(String(value.dropFirst(4))) ?? 0, forKey: key) }
+            else if value.hasPrefix("double:") { store.set(Double(String(value.dropFirst(7))) ?? 0, forKey: key) }
             else if value.hasPrefix("array:") {
                 let body = value.dropFirst(6)
                 store.set(body.isEmpty ? [] : body.split(separator: "\u{1f}").map(String.init), forKey: key)
