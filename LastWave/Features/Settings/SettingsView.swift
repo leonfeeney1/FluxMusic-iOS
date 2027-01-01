@@ -92,7 +92,7 @@ struct SettingsView: View {
         case .playback: return settings.autoplay ? "Autoplay on" : "Autoplay off"
         case .audio: return settings.wifiQuality.title
         case .library: return settings.downloadQuality.title
-        case .appearance: return WaveTheme.current.title
+        case .appearance: return FluxDesignTheme.current.title
         case .content: return settings.showSpeedDial ? "Speed Dial on" : "Speed Dial off"
         case .storage: return "\(services.playCache.count.formatted()) cached"
         case .miscellaneous: return settings.keepScreenOn ? "Screen stays on" : "Standard"
@@ -343,6 +343,7 @@ struct SettingsFolderView: View {
                 .accessibilityAddTraits(settings.appFont == choice ? .isSelected : [])
             }
         }
+        DesignThemePickerGroup(settings: settings)
         ThemePickerGroup(settings: settings)
         AppleGroup(title: "Accent Intensity", footer: "How strong the theme colour reads. The colour itself comes from the theme above — one place, one tap. Long-press your avatar on Home to switch themes from anywhere.") {
             WaveSegments(options: AccentIntensity.allCases, selection: Binding(get: { settings.accentIntensity }, set: { settings.accentIntensity = $0 })) { $0.title }
@@ -739,6 +740,115 @@ private struct ThemePreviewCard: View {
         .scaleEffect(isCurrent ? 1 : 0.97)
         .animation(.snappy(duration: 0.3), value: isCurrent)
         .accessibilityLabel("\(theme.title) theme")
+        .accessibilityAddTraits(isCurrent ? .isSelected : [])
+    }
+}
+
+/// Six complete design themes: palette, type, corners, surfaces,
+/// backdrop, dock and player layout change together, everywhere.
+private struct DesignThemePickerGroup: View {
+    let settings: AppSettings
+    @Environment(\.colorScheme) private var scheme
+    @AppStorage(FluxDesignTheme.defaultsKey) private var picked = FluxDesignTheme.fluxGlass.rawValue
+    @State private var taps = 0
+    private var current: FluxDesignTheme { FluxDesignTheme(rawValue: picked) ?? .fluxGlass }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            SettingsGroupHeader(title: "Design Theme", trailing: current.title)
+            LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
+                ForEach(FluxDesignTheme.allCases) { design in
+                    card(design)
+                }
+            }
+            Text("One tap restyles Home, Explore, Library, Stats, Search, Settings and the player together.")
+                .appTextFont(.footnote).foregroundStyle(Color.waveSecondary).padding(.horizontal, 6)
+        }
+        .sensoryFeedback(.selection, trigger: taps)
+    }
+
+    private func apply(_ design: FluxDesignTheme) {
+        guard design != current else { return }
+        taps += 1
+        settings.iconThemeLinked = false
+        settings.appFont = design.font
+        settings.playerLayout = design.playerLayout
+        withAnimation(.easeInOut(duration: 0.45)) {
+            picked = design.rawValue
+            WaveTheme.apply(design.colorTheme)
+        }
+    }
+
+    private func card(_ design: FluxDesignTheme) -> some View {
+        let isCurrent = design == current
+        let palette = design.colorTheme
+        return Button { apply(design) } label: {
+            VStack(alignment: .leading, spacing: 8) {
+                // Miniature Home + player in this design language.
+                ZStack(alignment: .topLeading) {
+                    palette.preview(\.background, scheme: scheme)
+                    LinearGradient(colors: [palette.preview(\.accent, scheme: scheme).opacity(0.5), .clear],
+                                   startPoint: .topLeading, endPoint: .bottom)
+                    VStack(alignment: .leading, spacing: 6) {
+                        HStack(spacing: 5) {
+                            Image(systemName: design.symbol)
+                                .font(.system(size: 9, weight: .bold))
+                                .foregroundStyle(palette.preview(\.onAccent, scheme: scheme))
+                                .frame(width: 18, height: 18)
+                                .background(palette.preview(\.accent, scheme: scheme),
+                                            in: .rect(cornerRadius: design.radius(6), style: .continuous))
+                            Capsule().fill(Color.primary.opacity(0.75)).frame(width: 34, height: 7)
+                            Spacer(minLength: 0)
+                            Circle().fill(Color.primary.opacity(0.25)).frame(width: 14, height: 14)
+                        }
+                        HStack(spacing: 6) {
+                            ForEach(0..<3, id: \.self) { _ in
+                                RoundedRectangle(cornerRadius: design.radius(8), style: .continuous)
+                                    .fill(palette.preview(\.card, scheme: scheme))
+                                    .frame(height: 34)
+                                    .overlay { RoundedRectangle(cornerRadius: design.radius(8), style: .continuous)
+                                        .strokeBorder(palette.preview(\.accent, scheme: scheme).opacity(design.surface == .outline ? 0.6 : 0.15), lineWidth: 1) }
+                            }
+                        }
+                        HStack(spacing: 6) {
+                            RoundedRectangle(cornerRadius: design.radius(6), style: .continuous)
+                                .fill(palette.preview(\.accent, scheme: scheme)).frame(width: 26, height: 26)
+                            VStack(alignment: .leading, spacing: 3) {
+                                Capsule().fill(Color.primary.opacity(0.7)).frame(width: 44, height: 6)
+                                Capsule().fill(Color.primary.opacity(0.35)).frame(width: 30, height: 5)
+                            }
+                            Spacer(minLength: 0)
+                            Image(systemName: "play.fill").font(.system(size: 11, weight: .bold))
+                                .foregroundStyle(palette.preview(\.accent, scheme: scheme))
+                        }
+                        .padding(6)
+                        .background(palette.preview(\.card, scheme: scheme),
+                                    in: .rect(cornerRadius: design.radius(12), style: .continuous))
+                    }
+                    .padding(9)
+                }
+                .frame(height: 112)
+                .clipShape(.rect(cornerRadius: design.radius(16), style: .continuous))
+                .overlay {
+                    RoundedRectangle(cornerRadius: design.radius(16), style: .continuous)
+                        .strokeBorder(isCurrent ? Color.waveAccent : Color.primary.opacity(0.12),
+                                      lineWidth: isCurrent ? 2.5 : 0.5)
+                }
+                HStack(spacing: 5) {
+                    Text(design.title).appTextFont(.subheadline, weight: .bold).lineLimit(1)
+                    if isCurrent {
+                        Image(systemName: "checkmark.circle.fill").foregroundStyle(Color.waveAccent)
+                            .accessibilityHidden(true)
+                    }
+                }
+                Text(design.detail).appTextFont(.caption).foregroundStyle(Color.waveSecondary)
+                    .lineLimit(2).fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("\(design.title) design theme. \(design.detail)")
         .accessibilityAddTraits(isCurrent ? .isSelected : [])
     }
 }

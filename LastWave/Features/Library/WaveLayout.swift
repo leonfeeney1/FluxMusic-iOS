@@ -36,7 +36,7 @@ extension View {
             .foregroundStyle(isOn ? Color.waveOnAccent : Color.primary)
             .padding(.horizontal, 14)
             .frame(minHeight: 36)
-            .background(isOn ? Color.waveAccent : Color.waveControl, in: .capsule)
+            .background(isOn ? Color.waveAccent : Color.waveControl, in: .rect(cornerRadius: FluxDesignTheme.current.radius(18), style: .continuous))
             .frame(minHeight: Metrics.minTapTarget)
             .contentShape(.rect)
     }
@@ -75,11 +75,12 @@ struct ListHeading: View {
 
 /// Scrolling page of cards and `ConnectedGroup`s.
 struct WaveScrollPage<Content: View>: View {
+    @Environment(\.fluxTheme) private var theme
     @ViewBuilder let content: Content
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: Metrics.sectionGap) { content }
+            VStack(alignment: .leading, spacing: Metrics.sectionGap * theme.spacingScale) { content }
                 .padding(.horizontal, Metrics.margin)
                 .padding(.vertical, 12)
                 .frame(maxWidth: pageWidth)

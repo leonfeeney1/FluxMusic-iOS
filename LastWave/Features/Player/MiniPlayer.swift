@@ -21,6 +21,7 @@ struct MiniPlayer: View {
     @Environment(AppServices.self) private var services
     @Environment(Navigator.self) private var navigator
     @Environment(\.colorScheme) private var scheme
+    @Environment(\.fluxTheme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var palette: ArtworkPalette?
     @GestureState private var pull: CGFloat = 0
@@ -88,7 +89,7 @@ struct MiniPlayer: View {
         .padding(.trailing, 6)
         .frame(height: place == .pill ? Self.height : nil)
         .frame(maxHeight: place == .pill ? nil : .infinity)
-        .bar(surface, zoom: zoom, hasGlass: place == .pill)
+        .bar(surface, zoom: zoom, hasGlass: place == .pill, theme: theme)
         .contentShape(.rect(cornerRadius: 16, style: .continuous))
         // The bar has a fixed height; larger sizes use the large content viewer, as a system tab bar does.
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
@@ -140,11 +141,11 @@ private extension View {
     /// The floating bar's surface: glass where the system offers it, a
     /// rounded rectangle with a hairline edge and a soft shadow before that.
     @ViewBuilder
-    func bar(_ surface: Color, zoom: Namespace.ID, hasGlass: Bool) -> some View {
+    func bar(_ surface: Color, zoom: Namespace.ID, hasGlass: Bool, theme: FluxDesignTheme) -> some View {
         if #available(iOS 26, *) {
             let source = matchedTransitionSource(id: MiniPlayer.zoomID, in: zoom) { $0.clipShape(.rect(cornerRadius: 16, style: .continuous)) }
             // The system's bar brings its own glass.
-            if hasGlass { source.background(surface.opacity(0.35), in: .capsule).liquidGlass(or: surface).overlay { Capsule().strokeBorder(.primary.opacity(0.10), lineWidth: 0.5) }.shadow(color: .black.opacity(0.18), radius: 18, y: 7) } else { source }
+            if hasGlass { source.background(surface.opacity(0.35), in: .rect(cornerRadius: theme.radius(28), style: .continuous)).overlay { RoundedRectangle(cornerRadius: theme.radius(28), style: .continuous).strokeBorder(theme.surface == .outline ? Color.waveAccent.opacity(0.45) : Color.primary.opacity(theme.borderOpacity), lineWidth: theme.surface == .outline ? 1 : 0.5) }.shadow(color: .black.opacity(theme.shadowOpacity), radius: 18, y: 7) } else { source }
         } else {
             background(surface, in: .rect(cornerRadius: 16, style: .continuous))
                 .overlay {

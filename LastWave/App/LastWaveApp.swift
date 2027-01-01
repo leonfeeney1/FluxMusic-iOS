@@ -8,6 +8,7 @@ struct LastWaveApp: App {
     @AppStorage(AccentTheme.defaultsKey) private var accentTheme = AccentTheme.neutral.rawValue
     @AppStorage(WaveTheme.defaultsKey) private var colorTheme = ""
     @AppStorage("appFont") private var appFont = WaveFontChoice.rounded.rawValue
+    @AppStorage(FluxDesignTheme.defaultsKey) private var designTheme = FluxDesignTheme.fluxGlass.rawValue
 
     init() {
         let options = LaunchOptions()
@@ -23,6 +24,7 @@ struct LastWaveApp: App {
         WindowGroup {
             RootView(initialScreen: options.screen)
                 .environment(services)
+                .environment(\.fluxTheme, FluxDesignTheme(rawValue: designTheme) ?? .fluxGlass)
                 .preferredColorScheme(services.settings.appearance.colorScheme)
                 .tint(Color.waveAccent)
                 .fontDesign((WaveFontChoice(rawValue: appFont) ?? .rounded).fontDesign)
@@ -31,6 +33,7 @@ struct LastWaveApp: App {
                 // colour changes only, with no rebuild storm behind it.
                 .animation(.easeInOut(duration: 0.45), value: colorTheme)
                 .animation(.easeInOut(duration: 0.45), value: accentTheme)
+                .animation(.easeInOut(duration: 0.45), value: designTheme)
                 // Navigation titles are UIKit, outside SwiftUI's font
                 // environment, so they take the picked font by appearance.
                 .onChange(of: appFont, initial: true) { _, raw in

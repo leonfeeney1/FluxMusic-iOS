@@ -15,22 +15,8 @@ extension View {
 
     /// A liquid-glass card: real Liquid Glass on iOS 26, a calm tinted
     /// surface before it. For hero and grouped cards, never for rows.
-    @ViewBuilder
     func liquidGlassCard(radius: CGFloat = 16) -> some View {
-        // Clip first: a wash applied with .background before this call is
-        // a square rectangle, and without the clip its corners poke out
-        // past the rounded glass as visible squares at the card edges.
-        if #available(iOS 26, *) {
-            clipShape(.rect(cornerRadius: radius, style: .continuous))
-                .background(Color.waveGlassTint.opacity(0.55), in: .rect(cornerRadius: radius, style: .continuous))
-                .glassEffect(.regular, in: .rect(cornerRadius: radius, style: .continuous))
-                .overlay { RoundedRectangle(cornerRadius: radius, style: .continuous).strokeBorder(.primary.opacity(0.08), lineWidth: 0.5) }
-                .shadow(color: .black.opacity(0.10), radius: 14, y: 6)
-        } else {
-            clipShape(.rect(cornerRadius: radius, style: .continuous))
-                .background(Color.waveCard, in: .rect(cornerRadius: radius, style: .continuous))
-                .overlay { RoundedRectangle(cornerRadius: radius, style: .continuous).strokeBorder(.primary.opacity(0.06), lineWidth: 0.5) }
-        }
+        modifier(FluxSurface(radius: radius))
     }
 
     /// Around glass buttons that sit close together, so that they bend the same light and flow into each other.
@@ -119,10 +105,25 @@ extension View {
     /// Themed page surface: theme background plus the breathing hero
     /// gradient running full-bleed under the status bar.
     func themePageBackdrop(height: CGFloat = 560) -> some View {
-        background(alignment: .top) {
+        modifier(FluxPageBackdrop(height: height))
+    }
+}
+
+private struct FluxPageBackdrop: ViewModifier {
+    var height: CGFloat = 560
+    @Environment(\.fluxTheme) private var theme
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    func body(content: Content) -> some View {
+        content.background(alignment: .top) {
             ZStack(alignment: .top) {
                 Color.waveBackground
-                ThemeBackdrop(height: height)
+                if reduceTransparency {
+                    ThemeBackdrop(height: height)
+                } else if theme == .fluxGlass {
+                    ThemeBackdrop(height: height)
+                } else {
+                    FluxBackdropArt(theme: theme).frame(height: height)
+                }
             }
             .ignoresSafeArea(.container, edges: [.top, .horizontal])
         }

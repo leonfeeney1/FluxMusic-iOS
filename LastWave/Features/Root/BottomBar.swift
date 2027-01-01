@@ -98,6 +98,7 @@ struct BottomBar: View {
 /// or not at all.
 private struct Dock: View {
     static let height: CGFloat = 60
+    @Environment(\.fluxTheme) private var theme
 
     @Environment(AppServices.self) private var services
     @Environment(Navigator.self) private var navigator
@@ -122,6 +123,13 @@ private struct Dock: View {
                     }
                     .foregroundStyle(isOn ? Color.waveAccent : Color.waveSecondary)
                     .frame(maxWidth: .infinity, minHeight: Self.height - 12)
+                    .background {
+                        if isOn {
+                            RoundedRectangle(cornerRadius: theme.radius(18), style: .continuous)
+                                .fill(Color.waveAccent.opacity(theme.surface == .outline ? 0.16 : 0.12))
+                                .padding(.horizontal, 4)
+                        }
+                    }
                     .contentShape(.rect)
                 }
                 .buttonStyle(.plain)
@@ -132,7 +140,7 @@ private struct Dock: View {
         }
         .padding(.horizontal, 8)
         .padding(.vertical, 6)
-        .dockSurface()
+        .dockSurface(theme: theme)
         // The bar has a fixed height; larger sizes use the large content viewer, as a system tab bar does.
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
         .accessibilityElement(children: .contain)
@@ -150,14 +158,15 @@ private struct Dock: View {
 
 private extension View {
     @ViewBuilder
-    func dockSurface() -> some View {
-        if #available(iOS 26, *) {
-            liquidGlass(or: .waveCard)
-                .overlay { Capsule().strokeBorder(.primary.opacity(0.08), lineWidth: 0.5) }
+    func dockSurface(theme: FluxDesignTheme) -> some View {
+        let shape = RoundedRectangle(cornerRadius: theme.radius(30), style: .continuous)
+        if theme.surface == .glass, #available(iOS 26, *) {
+            glassEffect(.regular.interactive(), in: shape)
+                .overlay { shape.strokeBorder(.primary.opacity(theme.borderOpacity), lineWidth: 0.5) }
         } else {
-            background(Color.waveCard, in: .capsule)
-                .overlay { Capsule().strokeBorder(.primary.opacity(0.08), lineWidth: 0.5) }
-                .shadow(color: .black.opacity(0.14), radius: 16, y: 6)
+            background(Color.waveCard, in: shape)
+                .overlay { shape.strokeBorder(theme.surface == .outline ? Color.waveAccent.opacity(0.45) : Color.primary.opacity(theme.borderOpacity), lineWidth: theme.surface == .outline ? 1 : 0.5) }
+                .shadow(color: .black.opacity(theme.shadowOpacity), radius: 16, y: 6)
         }
     }
 }

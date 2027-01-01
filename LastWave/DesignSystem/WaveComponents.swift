@@ -3,9 +3,7 @@ import SwiftUI
 extension View {
     /// A rounded block of content.
     func waveCard(padding: CGFloat = 16) -> some View {
-        self.padding(padding)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color.waveCard, in: .rect(cornerRadius: Metrics.cardRadius, style: .continuous))
+        modifier(WaveCardSurface(padding: padding))
     }
 
     /// One row of a connected list: large corners at the ends of the group, small ones inside. Stack rows with `Metrics.connectedGap`.
@@ -25,7 +23,8 @@ extension View {
 }
 
 private func connectedShape(isFirst: Bool, isLast: Bool) -> UnevenRoundedRectangle {
-    let (large, small) = (Metrics.groupRadius, Metrics.innerRadius)
+    let theme = FluxDesignTheme.current
+    let (large, small) = (theme.radius(Metrics.groupRadius), Metrics.innerRadius)
     return UnevenRoundedRectangle(
         topLeadingRadius: isFirst ? large : small, bottomLeadingRadius: isLast ? large : small,
         bottomTrailingRadius: isLast ? large : small, topTrailingRadius: isFirst ? large : small, style: .continuous
@@ -36,6 +35,7 @@ private func connectedShape(isFirst: Bool, isLast: Bool) -> UnevenRoundedRectang
 struct WavePillStyle: ButtonStyle {
     var isProminent = true
     var fillsWidth = false
+    @Environment(\.fluxTheme) private var theme
 
     func makeBody(configuration: Configuration) -> some View {
         PressableLabel(configuration: configuration) {
@@ -47,8 +47,12 @@ struct WavePillStyle: ButtonStyle {
                 .frame(maxWidth: fillsWidth ? .infinity : nil, minHeight: 44)
                 .background(
                     isProminent ? AnyShapeStyle(Color.waveAccentGradient) : AnyShapeStyle(Color.waveControl),
-                    in: .capsule
+                    in: .rect(cornerRadius: theme.radius(22), style: .continuous)
                 )
+                .overlay {
+                    RoundedRectangle(cornerRadius: theme.radius(22), style: .continuous)
+                        .strokeBorder(Color.waveAccent.opacity(theme.surface == .outline ? 0.5 : 0), lineWidth: 1)
+                }
         }
     }
 }
@@ -113,6 +117,7 @@ private struct PressableLabel<Content: View>: View {
 
 /// A row of connected buttons of which one is on.
 struct WaveSegments<Option: Hashable>: View {
+    @Environment(\.fluxTheme) private var theme
     let options: [Option]
     @Binding var selection: Option
     let title: (Option) -> String
@@ -131,7 +136,7 @@ struct WaveSegments<Option: Hashable>: View {
                         .frame(maxWidth: .infinity, minHeight: 36)
                         .background {
                             if isOn {
-                                Capsule()
+                                RoundedRectangle(cornerRadius: theme.radius(18), style: .continuous)
                                     .fill(Color.waveAccentGradient)
                                     .shadow(color: Color.waveAccent.opacity(0.35), radius: 6, y: 2)
                             }
@@ -143,8 +148,8 @@ struct WaveSegments<Option: Hashable>: View {
             }
         }
         .padding(3)
-        .background(Color.waveControl.opacity(0.65), in: .capsule)
-        .overlay { Capsule().strokeBorder(Color.primary.opacity(0.08), lineWidth: 0.5) }
+        .background(Color.waveControl.opacity(0.65), in: .rect(cornerRadius: theme.radius(21), style: .continuous))
+        .overlay { RoundedRectangle(cornerRadius: theme.radius(21), style: .continuous).strokeBorder(Color.primary.opacity(theme.borderOpacity), lineWidth: 0.5) }
         .sensoryFeedback(.selection, trigger: selection)
     }
 
@@ -156,6 +161,7 @@ extension Text {
 }
 
 struct WaveSearchField: View {
+    @Environment(\.fluxTheme) private var theme
     let hint: String
     @Binding var text: String
     let isFocused: FocusState<Bool>.Binding
@@ -187,9 +193,11 @@ struct WaveSearchField: View {
         }
         .padding(.horizontal, 14)
         .frame(minHeight: 46)
-        .liquidGlass(or: Color.waveControl.opacity(0.65))
-        .overlay { Capsule().strokeBorder(Color.primary.opacity(0.08), lineWidth: 0.5) }
-        .contentShape(.capsule)
+        .background(Color.waveControl.opacity(theme.surface == .glass ? 0.65 : 0.9),
+                    in: .rect(cornerRadius: theme.radius(23), style: .continuous))
+        .overlay { RoundedRectangle(cornerRadius: theme.radius(23), style: .continuous)
+            .strokeBorder(theme.surface == .outline ? Color.waveAccent.opacity(0.45) : Color.primary.opacity(theme.borderOpacity), lineWidth: theme.surface == .outline ? 1 : 0.5) }
+        .contentShape(.rect(cornerRadius: theme.radius(23), style: .continuous))
         .onTapGesture { isFocused.wrappedValue = true }
     }
 }
@@ -228,6 +236,7 @@ struct WaveSectionTitle: View {
 
 /// Apple Music section header: bold title, optional See All, hairline below.
 struct WaveSectionHeader: View {
+    @Environment(\.fluxTheme) private var theme
     let title: String
     var seeAll: (() -> Void)?
 
@@ -239,7 +248,7 @@ struct WaveSectionHeader: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline) {
-                Text(title).waveFont(.section).accessibilityAddTraits(.isHeader)
+                Text(theme.uppercaseHeaders ? title.uppercased() : title).waveFont(.section).tracking(theme.headerTracking).accessibilityAddTraits(.isHeader)
                 Spacer(minLength: 12)
                 if let seeAll {
                     Button(action: seeAll) {
@@ -252,7 +261,17 @@ struct WaveSectionHeader: View {
                     .buttonStyle(.plain)
                 }
             }
-            Rectangle().fill(Color.primary.opacity(0.12)).frame(height: 0.5)
+            Rectangle().fill(theme.surface == .outline ? Color.waveAccent.opacity(0.5) : Color.primary.opacity(0.12)).frame(height: theme.surface == .flat ? 1 : 0.5)
         }
+    }
+}
+
+private struct WaveCardSurface: ViewModifier {
+    var padding: CGFloat = 16
+    @Environment(\.fluxTheme) private var theme
+    func body(content: Content) -> some View {
+        content.padding(padding)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .modifier(FluxSurface(radius: Metrics.cardRadius))
     }
 }

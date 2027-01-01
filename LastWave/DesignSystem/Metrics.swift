@@ -26,6 +26,6 @@ enum Metrics {
         default: 12
         }
         let corner = ArtworkCorner(rawValue: UserDefaults.standard.string(forKey: "artworkCorner") ?? "") ?? .rounded
-        return min(base * corner.factor, side / 2)
+        return min(base * corner.factor * FluxDesignTheme.current.artworkFactor, side / 2)
     }
 }

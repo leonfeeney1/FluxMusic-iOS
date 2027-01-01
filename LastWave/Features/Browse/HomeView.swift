@@ -2,6 +2,7 @@ import Observation
 import SwiftUI
 
 struct HomeView: View {
+    @Environment(\.fluxTheme) private var theme
     @Environment(AppServices.self) private var services
     @Environment(\.scenePhase) private var scenePhase
     /// Nil until the first page is there.
@@ -12,7 +13,7 @@ struct HomeView: View {
 
     var body: some View {
         ScrollView {
-            LazyVStack(alignment: .leading, spacing: 26) {
+            LazyVStack(alignment: .leading, spacing: 26 * theme.spacingScale) {
                 HomeHeader()
                 ForEach(visibleSections) { section in
                     sectionView(section)
@@ -31,8 +32,15 @@ struct HomeView: View {
         // physical top edge, under the status bar, instead of starting
         // below the safe area where the content begins.
         .background(alignment: .top) {
-            HomeHeroBackdrop(url: heroArtworkURL)
-                .ignoresSafeArea(.container, edges: [.top, .horizontal])
+            ZStack(alignment: .top) {
+                Color.waveBackground
+                if theme == .fluxGlass {
+                    HomeHeroBackdrop(url: heroArtworkURL)
+                } else {
+                    FluxBackdropArt(theme: theme)
+                }
+            }
+            .ignoresSafeArea(.container, edges: [.top, .horizontal])
         }
         .refreshable {
             // Pulling down must also retry a first load that never landed;
@@ -249,6 +257,21 @@ private struct HomeHeader: View {
                 // Long-press the avatar to switch theme from Home: one tap
                 // per theme, applied instantly with the app-wide crossfade.
                 .contextMenu {
+                    Menu("Design Theme") {
+                        ForEach(FluxDesignTheme.allCases) { design in
+                            Button {
+                                services.settings.iconThemeLinked = false
+                                services.settings.appFont = design.font
+                                services.settings.playerLayout = design.playerLayout
+                                withAnimation(.easeInOut(duration: 0.45)) {
+                                    UserDefaults.standard.set(design.rawValue, forKey: FluxDesignTheme.defaultsKey)
+                                    WaveTheme.apply(design.colorTheme)
+                                }
+                            } label: {
+                                Label(design.title, systemImage: design == FluxDesignTheme.current ? "checkmark" : design.symbol)
+                            }
+                        }
+                    }
                     Menu("Colour Theme") {
                         ForEach(WaveTheme.allCases) { theme in
                             Button {

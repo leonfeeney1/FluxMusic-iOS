@@ -5,6 +5,7 @@ struct NowPlayingView: View {
     @Environment(AppServices.self) private var services
     @Environment(Navigator.self) private var navigator
     @Environment(\.colorScheme) private var scheme
+    @Environment(\.fluxTheme) private var theme
     @Environment(\.dynamicTypeSize) private var textSize
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -76,6 +77,11 @@ struct NowPlayingView: View {
                             url: track?.artworkURL,
                             animated: canvas == nil && services.settings.showsCanvas && services.settings.canvasMotion && !reduceMotion
                         )
+                    }
+                }
+                .overlay(alignment: .top) {
+                    if theme != .fluxGlass, services.settings.playerLayout != .immersive {
+                        FluxBackdropArt(theme: theme).opacity(0.5).allowsHitTesting(false)
                     }
                 }
                 .overlay { if navigator.nowPlayingPanel == .lyrics { LyricsGlow(colors: colors).transition(.opacity) } }

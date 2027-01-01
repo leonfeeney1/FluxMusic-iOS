@@ -14,6 +14,7 @@ extension View {
 
 /// White outline symbol in a quiet glass tile. No coloured chips.
 struct SettingsIconTile: View {
+    @Environment(\.fluxTheme) private var theme
     let symbol: String
     var side: CGFloat = 40
 
@@ -22,10 +23,10 @@ struct SettingsIconTile: View {
             .font(.system(size: side * 0.46, weight: .light))
             .foregroundStyle(Color.primary)
             .frame(width: side, height: side)
-            .background(Color.waveControl.opacity(0.65), in: .rect(cornerRadius: side * 0.32, style: .continuous))
+            .background(Color.waveControl.opacity(0.65), in: .rect(cornerRadius: theme.radius(side * 0.32), style: .continuous))
             .overlay {
-                RoundedRectangle(cornerRadius: side * 0.32, style: .continuous)
-                    .strokeBorder(Color.primary.opacity(0.10), lineWidth: 0.5)
+                RoundedRectangle(cornerRadius: theme.radius(side * 0.32), style: .continuous)
+                    .strokeBorder(theme.surface == .outline ? Color.waveAccent.opacity(0.4) : Color.primary.opacity(0.10), lineWidth: 0.5)
             }
             .accessibilityHidden(true)
     }
