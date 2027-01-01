@@ -13,6 +13,13 @@
       "tintColor": "10B981",
       "versions": [
         {
+          "version": "1.1.0",
+          "date": "2027-01-01",
+          "downloadURL": "https://github.com/leonfeeney1/FluxMusic-iOS/releases/download/v1.1.0/FluxMusic-1.1.0.ipa",
+          "localizedDescription": "Six complete design themes - Flux Glass, Neon Circuit, Editorial, Sunset Vinyl, Arctic and Midnight Stage. Each theme changes palette, typeface, corners, surfaces, backdrop, dock/mini-player, headers and player layout together.",
+          "size": 20822298
+        },
+        {
           "version": "1.0.14",
           "date": "2026-12-31",
           "downloadURL": "https://github.com/leonfeeney1/FluxMusic-iOS/releases/download/v1.0.14/FluxMusic-1.0.14.ipa",
@@ -38,3 +45,4 @@
   ],
   "news": []
 }
+
