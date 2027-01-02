@@ -13,6 +13,13 @@
       "tintColor": "10B981",
       "versions": [
         {
+          "version": "1.2.1",
+          "date": "2027-01-02",
+          "downloadURL": "https://github.com/leonfeeney1/FluxMusic-iOS/releases/download/v1.2.1/FluxMusic-1.2.1.ipa",
+          "localizedDescription": "Bakes in the Google Drive OAuth client ID, so Google Drive backup works out of the box.",
+          "size": 20852864
+        },
+        {
           "version": "1.2.0",
           "date": "2027-01-02",
           "downloadURL": "https://github.com/leonfeeney1/FluxMusic-iOS/releases/download/v1.2.0/FluxMusic-1.2.0.ipa",
@@ -52,3 +59,4 @@
   ],
   "news": []
 }
+
