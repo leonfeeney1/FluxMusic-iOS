@@ -108,26 +108,52 @@ private struct Dock: View {
         HStack(spacing: 0) {
             ForEach(AppTab.allCases, id: \.self) { tab in
                 let isOn = navigator.tab == tab
-                let showsLabel = services.settings.tabBarLabels == .always
+                let showsLabel = theme.dockStyle == .textTabs
+                    || services.settings.tabBarLabels == .always
                     || (isOn && services.settings.tabBarLabels == .selected)
                 Button { select(tab) } label: {
                     VStack(spacing: 2) {
-                        Image(systemName: tab.symbol)
-                            .font(.system(size: 21, weight: .semibold))
-                            .frame(height: 26)
+                        if theme.dockStyle != .textTabs {
+                            Image(systemName: tab.symbol)
+                                .font(.system(size: theme.dockStyle == .fullBar ? 23 : 21, weight: .semibold))
+                                .frame(height: 26)
+                        }
                         if showsLabel {
                             Text(tab.title)
                                 .appTextFont(.caption2, weight: .medium)
                                 .lineLimit(1)
                         }
                     }
-                    .foregroundStyle(isOn ? Color.waveAccent : Color.waveSecondary)
+                    .foregroundStyle(isOn && theme.dockStyle == .centerOrb ? Color.waveOnAccent : isOn ? Color.waveAccent : Color.waveSecondary)
                     .frame(maxWidth: .infinity, minHeight: Self.height - 12)
                     .background {
                         if isOn {
-                            RoundedRectangle(cornerRadius: theme.radius(18), style: .continuous)
-                                .fill(Color.waveAccent.opacity(theme.surface == .outline ? 0.16 : 0.12))
-                                .padding(.horizontal, 4)
+                            switch theme.dockStyle {
+                            case .centerOrb:
+                                Circle().fill(Color.waveAccentGradient)
+                                    .frame(width: 46, height: 46).offset(y: -12)
+                                    .shadow(color: Color.waveAccent.opacity(0.45), radius: 8, y: 3)
+                            case .bubbleDock:
+                                Capsule().fill(Color.waveAccent.opacity(0.22))
+                                    .overlay { Capsule().strokeBorder(Color.waveAccent.opacity(0.55), lineWidth: 1) }
+                                    .padding(.horizontal, 3).padding(.vertical, 2)
+                            case .fullBar:
+                                Rectangle().fill(Color.waveAccent.opacity(0.2)).padding(.horizontal, 2)
+                                    .overlay(alignment: .top) { Rectangle().fill(Color.waveAccent).frame(height: 3) }
+                            case .textTabs:
+                                Capsule().fill(Color.waveAccent.opacity(0.16)).padding(.horizontal, 6).padding(.vertical, 8)
+                            case .splitBar, .floatingPill:
+                                RoundedRectangle(cornerRadius: theme.radius(18), style: .continuous)
+                                    .fill(Color.waveAccent.opacity(theme.surface == .outline ? 0.16 : 0.12))
+                                    .padding(.horizontal, 4)
+                            }
+                        } else if theme.dockStyle == .bubbleDock {
+                            Capsule().fill(Color.waveControl.opacity(0.55)).padding(.horizontal, 3).padding(.vertical, 2)
+                        }
+                    }
+                    .overlay(alignment: .trailing) {
+                        if theme.dockStyle == .splitBar, tab != AppTab.allCases.last {
+                            Rectangle().fill(Color.primary.opacity(0.14)).frame(width: 0.5, height: 30)
                         }
                     }
                     .contentShape(.rect)
@@ -159,7 +185,7 @@ private struct Dock: View {
 private extension View {
     @ViewBuilder
     func dockSurface(theme: FluxDesignTheme) -> some View {
-        let shape = RoundedRectangle(cornerRadius: theme.radius(30), style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: theme.dockStyle == .fullBar ? 6 : theme.radius(30), style: .continuous)
         if theme.surface == .glass, #available(iOS 26, *) {
             glassEffect(.regular.interactive(), in: shape)
                 .overlay { shape.strokeBorder(.primary.opacity(theme.borderOpacity), lineWidth: 0.5) }

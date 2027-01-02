@@ -248,7 +248,23 @@ struct WaveSectionHeader: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline) {
-                Text(theme.uppercaseHeaders ? title.uppercased() : title).waveFont(.section).tracking(theme.headerTracking).accessibilityAddTraits(.isHeader)
+                if theme.sectionStyle == .verticalLabel {
+                    Capsule().fill(Color.waveAccent).frame(width: 4, height: 22)
+                }
+                Text(theme.uppercaseHeaders ? title.uppercased() : title).waveFont(.section).tracking(theme.headerTracking)
+                    .padding(.horizontal, [.chipHeader, .bubbleHeader, .tapeLabel].contains(theme.sectionStyle) ? 12 : 0)
+                    .padding(.vertical, [.chipHeader, .bubbleHeader, .tapeLabel].contains(theme.sectionStyle) ? 5 : 0)
+                    .background {
+                        switch theme.sectionStyle {
+                        case .chipHeader: Capsule().fill(Color.waveAccent.opacity(0.16))
+                        case .bubbleHeader: Capsule().fill(Color.waveAccentGradient.opacity(0.85))
+                        case .tapeLabel: Rectangle().fill(Color.waveAccent.opacity(0.2))
+                            .overlay(alignment: .leading) { Rectangle().fill(Color.waveAccent).frame(width: 4) }
+                        default: Color.clear
+                        }
+                    }
+                    .foregroundStyle(theme.sectionStyle == .bubbleHeader ? Color.waveOnAccent : Color.primary)
+                    .accessibilityAddTraits(.isHeader)
                 Spacer(minLength: 12)
                 if let seeAll {
                     Button(action: seeAll) {
@@ -261,7 +277,14 @@ struct WaveSectionHeader: View {
                     .buttonStyle(.plain)
                 }
             }
-            Rectangle().fill(theme.surface == .outline ? Color.waveAccent.opacity(0.5) : Color.primary.opacity(0.12)).frame(height: theme.surface == .flat ? 1 : 0.5)
+            if theme.sectionStyle == .ruled {
+                VStack(spacing: 2) {
+                    Rectangle().fill(Color.waveAccent.opacity(0.75)).frame(height: 1.5)
+                    Rectangle().fill(Color.waveAccent.opacity(0.35)).frame(height: 0.5)
+                }
+            } else if theme.sectionStyle != .chipHeader, theme.sectionStyle != .bubbleHeader {
+                Rectangle().fill(theme.surface == .outline ? Color.waveAccent.opacity(0.5) : Color.primary.opacity(0.12)).frame(height: theme.surface == .flat ? 1 : 0.5)
+            }
         }
     }
 }

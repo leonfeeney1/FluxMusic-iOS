@@ -756,12 +756,19 @@ private struct DesignThemePickerGroup: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             SettingsGroupHeader(title: "Design Theme", trailing: current.title)
+            Text("Original six").appTextFont(.footnote, weight: .bold).foregroundStyle(Color.waveSecondary).padding(.horizontal, 6)
             LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
-                ForEach(FluxDesignTheme.allCases) { design in
+                ForEach(FluxDesignTheme.allCases.filter { !$0.isExtravagant }) { design in
                     card(design)
                 }
             }
-            Text("One tap restyles Home, Explore, Library, Stats, Search, Settings and the player together.")
+            Text("Extravagant six — new layouts, docks and players").appTextFont(.footnote, weight: .bold).foregroundStyle(Color.waveSecondary).padding(.horizontal, 6)
+            LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
+                ForEach(FluxDesignTheme.allCases.filter { $0.isExtravagant }) { design in
+                    card(design)
+                }
+            }
+            Text("One tap restyles Home, Explore, Library, Stats, Search, Settings and the player together. Extravagant themes also rearrange Home, the dock, artwork shapes and the player.")
                 .appTextFont(.footnote).foregroundStyle(Color.waveSecondary).padding(.horizontal, 6)
         }
         .sensoryFeedback(.selection, trigger: taps)

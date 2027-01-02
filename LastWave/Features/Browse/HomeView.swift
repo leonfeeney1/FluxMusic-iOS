@@ -15,8 +15,8 @@ struct HomeView: View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 26 * theme.spacingScale) {
                 HomeHeader()
-                ForEach(visibleSections) { section in
-                    sectionView(section)
+                ForEach(Array(visibleSections.enumerated()), id: \.element) { index, section in
+                    homeArranged(index: index) { sectionView(section) }
                 }
                 if let model {
                     continuation(model)
@@ -54,6 +54,48 @@ struct HomeView: View {
         .tabScreen(coversTop: false)
         .navigationTitle("FluxMusic")
         .navigationDestination(item: $seeAllShelf) { ShelfDetailPage(shelf: $0) }
+    }
+
+
+    /// Extravagant themes rearrange Home itself: magazine feature,
+    /// tape rails, staggered poster wall, stacked deck, dune timeline
+    /// spine, or a wide hero carousel rhythm.
+    @ViewBuilder
+    private func homeArranged<Content: View>(index: Int, @ViewBuilder content: () -> Content) -> some View {
+        switch theme.homeLayout {
+        case .standard, .heroCarousel:
+            content()
+        case .magazineGrid:
+            if index == 0 {
+                content().padding(14).modifier(FluxSurface(radius: 10))
+                    .overlay(alignment: .topTrailing) {
+                        Text("FEATURE").appTextFont(.caption2, weight: .bold).tracking(1.6)
+                            .foregroundStyle(Color.waveAccent).padding(10)
+                    }
+            } else { content() }
+        case .railSections:
+            content().padding(.vertical, 10)
+                .background(Color.waveCard.opacity(0.55), in: .rect(cornerRadius: 6))
+                .overlay { RoundedRectangle(cornerRadius: 6).strokeBorder(Color.waveAccent.opacity(0.3), lineWidth: 0.5) }
+        case .posterWall:
+            content().offset(x: index % 2 == 0 ? 0 : 14)
+                .rotationEffect(.degrees(index % 2 == 0 ? -0.4 : 0.4))
+        case .deckStack:
+            content().padding(12).modifier(FluxSurface(radius: 30))
+                .background {
+                    RoundedRectangle(cornerRadius: theme.radius(30), style: .continuous)
+                        .fill(Color.waveAccent.opacity(0.14)).offset(y: 7).padding(.horizontal, 10)
+                }
+        case .timeline:
+            HStack(alignment: .top, spacing: 12) {
+                VStack(spacing: 0) {
+                    Circle().fill(Color.waveAccent).frame(width: 11, height: 11)
+                        .overlay { Circle().strokeBorder(Color.waveBackground, lineWidth: 2) }
+                    Rectangle().fill(Color.waveAccent.opacity(0.4)).frame(width: 2)
+                }
+                content()
+            }
+        }
     }
 
     /// Content Preferences: the listener's order, minus hidden sections

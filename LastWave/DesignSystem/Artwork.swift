@@ -15,6 +15,7 @@ struct Artwork: View {
     var track: Track?
 
     @Environment(AppServices.self) private var services: AppServices?
+    @Environment(\.fluxTheme) private var theme
     @State private var loaded: UIImage?
 
     /// Points, capped: a frameless cover is offered the screen's long side
@@ -31,6 +32,19 @@ struct Artwork: View {
             .frame(width: side, height: side)
             .clipShape(shape)
             .overlay { if hasCorners { shape.stroke(.primary.opacity(0.08), lineWidth: 0.5) } }
+            .overlay {
+                if theme.artworkShape == .cassette, (side ?? 320) > 90 {
+                    HStack(spacing: (side ?? 320) * 0.34) {
+                        ForEach(0..<2, id: \.self) { _ in
+                            Circle().strokeBorder(Color.white.opacity(0.75), lineWidth: 2)
+                                .background(Circle().fill(Color.black.opacity(0.35)))
+                                .frame(width: (side ?? 320) * 0.2, height: (side ?? 320) * 0.2)
+                        }
+                    }
+                    .allowsHitTesting(false)
+                }
+            }
+            .rotationEffect(theme.artworkShape == .tilted && (side ?? 320) > 120 ? .degrees(-2.5) : .zero)
             .accessibilityHidden(true)
             .task(id: track?.id) { if let track, !track.isLocal { await services?.covers.lookUp(track) } }
             .task(id: shownURL) {
@@ -42,7 +56,19 @@ struct Artwork: View {
 
     private var shape: AnyShape {
         if !hasCorners { return AnyShape(Rectangle()) }
-        return isCircle ? AnyShape(Circle()) : AnyShape(RoundedRectangle(cornerRadius: Metrics.artworkRadius(for: side ?? 320), style: .continuous))
+        if isCircle { return AnyShape(Circle()) }
+        let side = side ?? 320
+        switch theme.artworkShape {
+        case .circle: return AnyShape(Circle())
+        case .arch:
+            return AnyShape(UnevenRoundedRectangle(topLeadingRadius: side * 0.5, bottomLeadingRadius: side * 0.06,
+                                                   bottomTrailingRadius: side * 0.06, topTrailingRadius: side * 0.5, style: .continuous))
+        case .cassette:
+            return AnyShape(RoundedRectangle(cornerRadius: side * 0.04, style: .continuous))
+        case .fullBleed: return AnyShape(Rectangle())
+        case .squircle, .tilted:
+            return AnyShape(RoundedRectangle(cornerRadius: Metrics.artworkRadius(for: side) * theme.artworkFactor, style: .continuous))
+        }
     }
 
     @ViewBuilder

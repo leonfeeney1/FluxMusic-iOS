@@ -85,6 +85,7 @@ struct NowPlayingView: View {
                     }
                 }
                 .overlay { if navigator.nowPlayingPanel == .lyrics { LyricsGlow(colors: colors).transition(.opacity) } }
+                .overlay { playerArrangementArt.allowsHitTesting(false) }
                 .overlay {
                     if services.settings.playerLayout == .immersive, navigator.nowPlayingPanel == nil, horizontalSizeClass != .regular, track != nil, canvas != nil {
                         // Frameless means Canvas: a real loop, square or tall,
@@ -127,6 +128,74 @@ struct NowPlayingView: View {
         .accessibilityAction(.escape) { navigator.isNowPlayingOpen = false }
         .onChange(of: track == nil) { _, isEmpty in
             if isEmpty { navigator.isNowPlayingOpen = false }
+        }
+    }
+
+
+    /// Extravagant player arrangements: arch ring, cassette reels,
+    /// bubble cluster, sonar rings, dune arc, petal tilt frame.
+    /// Static shapes only — no timers, no per-frame work.
+    @ViewBuilder
+    private var playerArrangementArt: some View {
+        switch theme.playerArrangement {
+        case .standard:
+            EmptyView()
+        case .archHero:
+            UnevenRoundedRectangle(topLeadingRadius: 190, bottomLeadingRadius: 18, bottomTrailingRadius: 18, topTrailingRadius: 190)
+                .strokeBorder(Color.waveAccent.opacity(0.65), lineWidth: 1.5)
+                .padding(.horizontal, 26).padding(.top, 64).padding(.bottom, 150)
+        case .cassetteDeck:
+            VStack {
+                HStack(spacing: 90) {
+                    ForEach(0..<2, id: \.self) { _ in
+                        ZStack {
+                            Circle().strokeBorder(Color.white.opacity(0.7), lineWidth: 2).frame(width: 54, height: 54)
+                            Image(systemName: "gearshape.fill").font(.title3).foregroundStyle(Color.white.opacity(0.7))
+                        }
+                    }
+                }
+                .padding(.top, 86)
+                Spacer()
+                HStack(spacing: 6) {
+                    ForEach(0..<5, id: \.self) { _ in
+                        RoundedRectangle(cornerRadius: 4).fill(Color.white.opacity(0.16)).frame(height: 8)
+                    }
+                }.padding(.horizontal, 30).padding(.bottom, 26)
+            }
+        case .bubbleControls:
+            ZStack {
+                ForEach(0..<6, id: \.self) { i in
+                    Circle().strokeBorder(Color.waveAccent.opacity(0.5), lineWidth: 1.5)
+                        .background(Circle().fill(Color.white.opacity(0.12)))
+                        .frame(width: 46 + CGFloat(i % 3) * 34, height: 46 + CGFloat(i % 3) * 34)
+                        .offset(x: CGFloat((i * 97) % 300) - 150, y: CGFloat((i * 131) % 520) - 260)
+                }
+            }
+        case .sonarRings:
+            ZStack {
+                ForEach(0..<5, id: \.self) { i in
+                    Circle().strokeBorder(Color.waveAccent.opacity(0.55 - Double(i) * 0.09), lineWidth: 1.5)
+                        .frame(width: 250 + CGFloat(i) * 74, height: 250 + CGFloat(i) * 74)
+                }
+            }.offset(y: -90)
+        case .duneArc:
+            VStack {
+                Spacer()
+                Canvas { ctx, size in
+                    for i in 0..<3 {
+                        var dune = Path(); let base = CGFloat(i) * 26
+                        dune.move(to: CGPoint(x: 0, y: 120 - base))
+                        dune.addQuadCurve(to: CGPoint(x: size.width, y: 70 - base),
+                                          control: CGPoint(x: size.width * 0.45, y: -30 - base))
+                        ctx.stroke(dune, with: .color(Color.waveAccent.opacity(0.65 - Double(i) * 0.18)), lineWidth: 2)
+                    }
+                }.frame(height: 130)
+            }
+        case .petalTilt:
+            RoundedRectangle(cornerRadius: theme.radius(28), style: .continuous)
+                .strokeBorder(Color.waveAccent.opacity(0.55), lineWidth: 1.5)
+                .rotationEffect(.degrees(-2.5))
+                .padding(.horizontal, 30).padding(.top, 78).padding(.bottom, 170)
         }
     }
 
