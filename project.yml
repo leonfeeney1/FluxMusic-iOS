@@ -10,8 +10,8 @@ settings:
     SWIFT_VERSION: "6.0"
     SWIFT_STRICT_CONCURRENCY: complete
     TARGETED_DEVICE_FAMILY: "1,2"
-    MARKETING_VERSION: "1.2.0"
-    CURRENT_PROJECT_VERSION: "15"
+    MARKETING_VERSION: "1.2.1"
+    CURRENT_PROJECT_VERSION: "16"
     CODE_SIGNING_ALLOWED: "NO"
     CODE_SIGNING_REQUIRED: "NO"
     CODE_SIGN_IDENTITY: ""
@@ -38,7 +38,7 @@ targets:
         LSRequiresIPhoneOS: true
         UILaunchScreen: {}
         UIAppFonts: [GoogleSansFlex.ttf]
-        GoogleDriveClientID: ""
+        GoogleDriveClientID: "145225565127-qoi1rp7butmr35pstdukt86trmb6q1v8.apps.googleusercontent.com"
         CADisableMinimumFrameDurationOnPhone: true
         NSSupportsLiveActivities: true
         NSMicrophoneUsageDescription: FluxMusic listens for a few seconds to find out which song is playing.
@@ -65,7 +65,7 @@ targets:
           - UIInterfaceOrientationLandscapeRight
         CFBundleURLTypes:
           - CFBundleURLName: me.starford.fluxmusic
-            CFBundleURLSchemes: [fluxmusic, lastwave]
+            CFBundleURLSchemes: [fluxmusic, lastwave, com.googleusercontent.apps.145225565127-qoi1rp7butmr35pstdukt86trmb6q1v8]
     entitlements:
       path: LastWave/LastWave.entitlements
       properties:
