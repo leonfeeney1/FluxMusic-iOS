@@ -13,6 +13,13 @@
       "tintColor": "10B981",
       "versions": [
         {
+          "version": "1.2.0",
+          "date": "2027-01-02",
+          "downloadURL": "https://github.com/leonfeeney1/FluxMusic-iOS/releases/download/v1.2.0/FluxMusic-1.2.0.ipa",
+          "localizedDescription": "Six extravagant layout themes - Gilded Noir, Chrome Tape, Kyoto Bloom, Y2K Bubble, Sahara Mirage and Abyssal.",
+          "size": 20852820
+        },
+        {
           "version": "1.1.0",
           "date": "2027-01-01",
           "downloadURL": "https://github.com/leonfeeney1/FluxMusic-iOS/releases/download/v1.1.0/FluxMusic-1.1.0.ipa",
@@ -45,4 +52,3 @@
   ],
   "news": []
 }
-
